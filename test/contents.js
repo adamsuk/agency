@@ -1,4 +1,4 @@
-/* Behaviour checks for the overview contents list and chunk sidebar.
+/* Behaviour checks for the overview contents list, chunk sidebar and chunk pager.
    Run: node test/contents.js
    Uses a small DOM stand-in so the site's own app.js can be loaded with no dependencies. */
 "use strict";
@@ -342,7 +342,9 @@ function loadPage(opts) {
   };
   var windowObj = {
     location: location,
-    addEventListener: function () {}
+    scrolled: null,
+    addEventListener: function () {},
+    scrollTo: function (x, y) { windowObj.scrolled = [x, y]; }
   };
   var sandbox = {
     document: doc,
@@ -362,7 +364,7 @@ function loadPage(opts) {
     function poll() {
       var main = doc.getElementById("main");
       if (location.replaced) {
-        resolve({ doc: doc, location: location, storage: storage });
+        resolve({ doc: doc, location: location, storage: storage, window: windowObj });
         return;
       }
       if (main && main.textContent.indexOf("Could not load") !== -1) {
@@ -370,7 +372,7 @@ function loadPage(opts) {
         return;
       }
       if (doc.body.getAttribute("data-ready") === "true") {
-        resolve({ doc: doc, location: location, storage: storage });
+        resolve({ doc: doc, location: location, storage: storage, window: windowObj });
         return;
       }
       if (Date.now() > deadline) {
@@ -421,6 +423,7 @@ async function main() {
   var sidebar = doc.getElementById("sidebar");
   var pill = doc.getElementById("progressPill");
   assert(course.chunkOrder.length === 38, "course has 38 chunks");
+  assert(doc.title === course.title, "index title, got " + doc.title);
   assert(pill.textContent === "0 of 38 chunks done", "empty pill, got " + pill.textContent);
   assert(doc.getElementById("progressText").textContent === "0 of 38 chunks done", "progress text");
 
@@ -542,7 +545,7 @@ async function main() {
   var chunk = await loadPage({ pathname: "/chunk.html", search: "?id=2.2" });
   var chunkMain = chunk.doc.getElementById("main");
   var chunkSide = chunk.doc.getElementById("sidebar");
-  assert(chunk.doc.title === "2.2 Faded example: add tools and a transcript", "chunk title, got " + chunk.doc.title);
+  assert(chunk.doc.title === "2.2 Faded example: add tools and a transcript | " + course.title, "chunk title, got " + chunk.doc.title);
   assert(chunkMain.textContent.indexOf("Start from your 2.1 loop.") !== -1, "chunk body");
   assert((chunkMain.innerHTML.match(/<article/g) || []).length === 1, "one article on the chunk page");
   assert(chunkMain.innerHTML.indexOf('data-chunk="2.2"') !== -1, "current chunk id");
@@ -577,8 +580,72 @@ async function main() {
   var missing = await loadPage({ pathname: "/chunk.html", search: "?id=missing" });
   assert(missing.doc.getElementById("main").textContent.indexOf("Chunk not found") !== -1, "unknown chunk");
   assert(activeLinks(missing.doc.getElementById("sidebar")).length === 0, "unknown chunk highlights nothing");
+  var missingBack = missing.doc.getElementById("main").querySelector("a");
+  assert(missingBack && missingBack.getAttribute("href") === "index.html", "unknown chunk links back, got " + (missingBack && missingBack.getAttribute("href")));
 
-  console.log("ok: contents page, sidebar, redirect and progress");
+  function chunkFile(id) {
+    return JSON.parse(fs.readFileSync(path.join(siteDir, "data", "chunks", id + ".json"), "utf8"));
+  }
+  function pagersOf(root) {
+    return root.querySelectorAll("nav.pager");
+  }
+  function sideLink(nav, rel) {
+    return nav.querySelector('a[rel="' + rel + '"]');
+  }
+  function assertPager(nav, prevId, nextId) {
+    var prev = sideLink(nav, "prev");
+    var next = sideLink(nav, "next");
+    var back = nav.querySelector('a[href="index.html#contents"]');
+    assert(back && back.textContent.indexOf("Back to contents") !== -1, "pager back link");
+    if (prevId) {
+      var prevFile = chunkFile(prevId);
+      assert(prev && prev.getAttribute("href") === "chunk.html?id=" + encodeURIComponent(prevId), "previous href " + prevId);
+      assert(prev.getAttribute("href").indexOf("#") === -1, "previous link stays on the chunk page");
+      assert(prev.textContent.indexOf("Previous") === 0, "previous label");
+      assert(prev.textContent.indexOf(prevFile.id) !== -1 && prev.textContent.indexOf(prevFile.title) !== -1, "previous id and title");
+    } else {
+      assert(!prev, "no previous link");
+    }
+    if (nextId) {
+      var nextFile = chunkFile(nextId);
+      assert(next && next.getAttribute("href") === "chunk.html?id=" + encodeURIComponent(nextId), "next href " + nextId);
+      assert(next.getAttribute("href").indexOf("#") === -1, "next link stays on the chunk page");
+      assert(next.textContent.indexOf("Next") === 0, "next label");
+      assert(next.textContent.indexOf(nextFile.id) !== -1 && next.textContent.indexOf(nextFile.title) !== -1, "next id and title");
+    } else {
+      assert(!next, "no next link");
+    }
+  }
+  function assertChunkPager(page, id) {
+    var root = page.doc.getElementById("main");
+    var html = root.innerHTML;
+    var articleAt = html.indexOf("<article");
+    var navs = pagersOf(root);
+    assert(navs.length === 2, "pager above and below " + id + ", found " + navs.length);
+    assert(html.indexOf('class="pager"') !== -1 && html.indexOf('class="pager"') < articleAt, "pager above " + id);
+    assert(html.indexOf('class="pager"', articleAt) > articleAt, "pager below " + id);
+    var backAt = html.indexOf('href="index.html#contents"');
+    assert(backAt !== -1 && backAt < articleAt, "back to contents near the top of " + id);
+    var order = course.chunkOrder;
+    var i = order.indexOf(id);
+    navs.forEach(function (nav) { assertPager(nav, order[i - 1], order[i + 1]); });
+    assert(page.window.scrolled && page.window.scrolled[0] === 0 && page.window.scrolled[1] === 0, id + " scrolls to the top");
+    assert(root.innerHTML.indexOf('data-chunk="' + id + '"') !== -1, "loaded chunk " + id);
+  }
+
+  assertChunkPager(chunk, "2.2");
+  var across = await loadPage({ pathname: "/chunk.html", search: "?id=1.3" });
+  assertChunkPager(across, "1.3");
+  var first = await loadPage({ pathname: "/chunk.html", search: "?id=" + encodeURIComponent(course.chunkOrder[0]) });
+  assertChunkPager(first, course.chunkOrder[0]);
+  var lastId = course.chunkOrder[course.chunkOrder.length - 1];
+  var last = await loadPage({ pathname: "/chunk.html", search: "?id=" + encodeURIComponent(lastId) });
+  assertChunkPager(last, lastId);
+  var followed = await loadPage({ pathname: "/chunk.html", search: "?id=2.3" });
+  assert(followed.doc.title === "2.3 Deliberate practice: break your agent on purpose | " + course.title, "followed title");
+  assert(followed.window.scrolled[1] === 0, "followed page scrolls to the top");
+
+  console.log("ok: contents page, sidebar, pager, redirect and progress");
 }
 
 main().then(function () {

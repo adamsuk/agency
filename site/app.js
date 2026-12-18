@@ -274,6 +274,33 @@
     try { return decodeURIComponent(v.replace(/\+/g, " ")); } catch (e) { return v; }
   }
 
+  function orderedChunk(id, delta) {
+    var order = course.chunkOrder || [];
+    var i = order.indexOf(id);
+    if (i < 0) return null;
+    var nextId = order[i + delta];
+    if (!nextId) return null;
+    var found = chunkById[nextId];
+    return found && found.id === nextId ? found : null;
+  }
+
+  function neighborLink(c, label, rel) {
+    if (!c) return "<span></span>";
+    return '<a rel="' + rel + '" href="' + esc(chunkHref(c.id)) + '">' + esc(label + " " + c.id + " " + c.title) + "</a>";
+  }
+
+  function pagerHtml(c) {
+    return '<nav class="pager" aria-label="Nearby chunks">' +
+      neighborLink(orderedChunk(c.id, -1), "Previous", "prev") +
+      '<a href="index.html#contents">Back to contents</a>' +
+      neighborLink(orderedChunk(c.id, 1), "Next", "next") +
+      "</nav>";
+  }
+
+  function scrollToTop() {
+    if (typeof window.scrollTo === "function") window.scrollTo(0, 0);
+  }
+
   function prepareChunkSidebar(activeId) {
     var brand = document.querySelector("a.brand");
     if (brand) brand.setAttribute("href", "index.html#overview");
@@ -297,10 +324,13 @@
     prepareChunkSidebar(c ? c.id : "");
     if (!c) {
       main.innerHTML = '<p>Chunk not found. <a href="index.html">Back to the course</a></p>';
+      scrollToTop();
       return;
     }
-    document.title = c.id + " " + c.title;
-    main.innerHTML = chunkHtml(c);
+    document.title = c.id + " " + c.title + " | " + course.title;
+    main.innerHTML = '<p><a href="index.html#contents">Back to contents</a></p>' +
+      pagerHtml(c) + chunkHtml(c) + pagerHtml(c);
+    scrollToTop();
   }
 
   function goToHash() {
@@ -375,6 +405,7 @@
     chunks = list;
     chunks.forEach(function (c) { chunkById[c.id] = c; });
     sidebar.innerHTML = sidebarHtml();
+    document.title = course.title;
     if (isChunkPage()) renderChunkPage();
     else main.innerHTML = overview() + contentsHtml() + closing();
     wire();
