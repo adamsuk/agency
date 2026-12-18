@@ -68,9 +68,20 @@ h2 { font-size: 23px; margin: 40px 0 10px; padding-top: 8px; border-top: 1px sol
 h3 { font-size: 18px; margin: 22px 0 8px; }
 .meta { color: var(--muted); margin: 0 0 20px; }
 section.block { scroll-margin-top: 64px; }
-.module-head { margin-top: 44px; }
+.module-head { margin-top: 44px; scroll-margin-top: 64px; }
 .module-head h2 { border-top: none; margin-top: 0; }
 .module-goal { color: var(--muted); }
+ul.contents { list-style: none; padding: 0; margin: 0; }
+ul.contents li { border-bottom: 1px solid var(--line); }
+ul.contents a {
+  display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline;
+  padding: 8px 4px; color: var(--ink); text-decoration: none;
+}
+ul.contents a:hover { background: var(--accent-soft); }
+ul.contents .tick { color: var(--done); width: 1em; flex: none; text-align: center; }
+ul.contents .cid { width: 2.6em; flex: none; font-weight: 650; }
+ul.contents .ctitle { flex: 1 1 12em; min-width: 10em; }
+ul.contents .ctime { margin-left: auto; color: var(--muted); font-size: 13px; }
 article.chunk {
   background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 18px 20px; margin: 18px 0; scroll-margin-top: 64px;
