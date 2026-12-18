@@ -1,0 +1,48 @@
+{
+  "id": "4.3",
+  "mod": "m4",
+  "title": "The tool-calling harness",
+  "objective": "Start Part 2: build the tool registry and tool-call format, and wrap your Part 1 pipelines as tools.",
+  "prereq": "Chunk 4.2.",
+  "time": "90 minutes",
+  "approach": "Project-based learning",
+  "why": "Building the harness yourself, after your own small loop in Module 2, is where the core engineering skill develops.",
+  "explain": [
+    "Part 2 builds an assistant for employees of a fictional company. It runs on a tool-calling loop you write. You build a tool registry, which maps tool names to functions and their descriptions, and a text format for tool calls that your code parses from model output.",
+    "Then you wrap your Part 1 pipelines as tools, so the agent can choose when to prioritise, summarise or search, and add document retrieval.",
+    "Compare this with your Module 2 loop. The ideas are the same: the model asks, your code runs, results go back. The assignment adds structure and tests around them."
+  ],
+  "repo": [
+    "In the milestone repo: registry, tool-call parsing and wrapped pipelines, plus design-notes.md.",
+    "In agents-learning: notes/4.3-harness.md comparing this harness with your Module 2 loop."
+  ],
+  "commit": "git add -A\ngit commit -m \"4.3 tool registry and harness loop\"\ngit push",
+  "done": [
+    "The agent loop runs with the registry and your pipelines as tools.",
+    "Related tests pass.",
+    "Comparison notes committed in agents-learning."
+  ],
+  "quiz": [
+    {
+      "q": "What does a tool registry hold?",
+      "a": "Each tool's name, description and input details, and the function to run."
+    },
+    {
+      "q": "Why wrap pipelines as tools?",
+      "a": "So the agent decides when to use them, rather than you fixing the order in code."
+    }
+  ],
+  "deeper": [
+    {
+      "title": "Stanford CS329Z Assignment 1: Building an Agent Harness",
+      "href": "https://github.com/cs329z/assignment1-harness",
+      "note": "From the post"
+    },
+    {
+      "title": "Stanford CS329Z, Lecture 6: Agent Design Patterns",
+      "href": "https://cs329z.stanford.edu/",
+      "note": "From the post"
+    }
+  ],
+  "reviewPrompt": "Review my work for chunk 4.3, The tool-calling harness.\nLearning objective: Start Part 2: build the tool registry and tool-call format, and wrap your Part 1 pipelines as tools.\nLearning approach: Project-based learning.\n\nFiles and repos for this chunk:\n- In the milestone repo: registry, tool-call parsing and wrapped pipelines, plus design-notes.md.\n- In agents-learning: notes/4.3-harness.md comparing this harness with your Module 2 loop.\n\nDefinition of done:\n- The agent loop runs with the registry and your pipelines as tools.\n- Related tests pass.\n- Comparison notes committed in agents-learning.\n\nReview focus:\n- Do a code review of the exercise or project files: correctness, tests, error handling, tool design and safety.\n- Then ask viva-style questions about the design decisions: why this way, what alternatives, what trade-offs.\n- Check the notes or reflections explain failures and fixes in my own words.\n\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGrade each definition-of-done item as pass, needs work or fail, with a reason, then give an overall verdict and suggest additions to reviews/revisit.md."
+}

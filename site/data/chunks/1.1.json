@@ -1,0 +1,67 @@
+{
+  "id": "1.1",
+  "mod": "m1",
+  "title": "Workflows, agents and compound systems",
+  "objective": "Explain the difference between a workflow and an agent, and describe the parts of an agent.",
+  "prereq": "Chunk 0.1.",
+  "time": "45 to 60 minutes",
+  "approach": "Elaboration and self-explanation",
+  "why": "The core skill is judging which design fits a problem, and explaining why in your own words builds that judgement.",
+  "explain": [
+    "Most useful LLM apps are compound systems: several parts working together, such as model calls, retrievers, tools and checks. Within that, there are two broad shapes.",
+    "A workflow is a program where you write the control flow. The LLM is called at fixed points to classify, extract, summarise or write, and your code decides what happens next. Workflows are predictable, easy to test and cheap to reason about.",
+    "An agent is a loop where the model decides the next step: which tool to call, what to look at, when it's finished. That flexibility lets it handle tasks you didn't plan for, but it also makes behaviour less predictable, so it needs limits, guardrails and evaluation.",
+    "An agent is usually described as having five parts. The LLM core does the reasoning. Reasoning is how it plans or decides. Memory holds what it knows within and across sessions. Tools let it read and change the world. The environment is whatever it acts in, such as a terminal, a browser or an inbox.",
+    "A good rule of thumb: start with the simplest workflow that could work, and move to an agent only when the steps can't be known in advance."
+  ],
+  "concepts": [
+    "Compound AI system",
+    "Workflow versus agent",
+    "LLM core, reasoning, memory, tools, environment",
+    "Reliability, safety and evaluation as the hard parts"
+  ],
+  "example": "A daily email digest is a workflow: fetch mail, ask the model to summarise, send. A support assistant that decides whether to search the docs, look up an order or ask a question is an agent, because the next step depends on what it finds.",
+  "repo": [
+    "notes/1.1-workflows-agents.md: your explanation of workflows versus agents, plus a sketch of your software factory marking each step as workflow or agent.",
+    "retrieval/1.1.md: answers to the self-check, written from memory.",
+    "README.md: add a log row."
+  ],
+  "commit": "git add notes/1.1-workflows-agents.md retrieval/1.1.md README.md\ngit commit -m \"1.1 workflows, agents and compound systems\"\ngit push",
+  "done": [
+    "Your notes explain workflows versus agents in your own words with one example of each.",
+    "Your factory sketch marks workflow and agent steps.",
+    "Self-check answered from memory and committed."
+  ],
+  "quiz": [
+    {
+      "q": "Who decides the next step in a workflow, and in an agent?",
+      "a": "In a workflow, your code. In an agent, the model, inside a loop."
+    },
+    {
+      "q": "Name the five parts usually used to describe an agent.",
+      "a": "LLM core, reasoning, memory, tools and environment."
+    },
+    {
+      "q": "Why start with a workflow when you can?",
+      "a": "It's more predictable, easier to test and cheaper to debug. Agents earn their complexity only when the steps can't be known ahead of time."
+    }
+  ],
+  "deeper": [
+    {
+      "title": "Stanford CS329Z, Lecture 1: Foundations and Landscape",
+      "href": "https://cs329z.stanford.edu/",
+      "note": "From the post"
+    },
+    {
+      "title": "The Shift from Models to Compound AI Systems, BAIR Blog, 2024",
+      "href": "https://bair.berkeley.edu/blog/2024/02/18/compound-ai-systems/",
+      "note": "Addition"
+    },
+    {
+      "title": "LLM Powered Autonomous Agents, Lilian Weng, 2023",
+      "href": "https://lilianweng.github.io/posts/2023-06-23-agent/",
+      "note": "Addition"
+    }
+  ],
+  "reviewPrompt": "Review my work for chunk 1.1, Workflows, agents and compound systems.\nLearning objective: Explain the difference between a workflow and an agent, and describe the parts of an agent.\nLearning approach: Elaboration and self-explanation.\n\nFiles and repos for this chunk:\n- notes/1.1-workflows-agents.md: your explanation of workflows versus agents, plus a sketch of your software factory marking each step as workflow or agent.\n- retrieval/1.1.md: answers to the self-check, written from memory.\n- README.md: add a log row.\n\nDefinition of done:\n- Your notes explain workflows versus agents in your own words with one example of each.\n- Your factory sketch marks workflow and agent steps.\n- Self-check answered from memory and committed.\n\nReview focus:\n- Probe my reasoning: ask why I made each claim, what alternative I rejected, and when my choice would be wrong.\n- Ask for an example from my own work for each main idea.\n\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGrade each definition-of-done item as pass, needs work or fail, with a reason, then give an overall verdict and suggest additions to reviews/revisit.md."
+}

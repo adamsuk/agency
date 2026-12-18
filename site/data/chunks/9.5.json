@@ -1,0 +1,39 @@
+{
+  "id": "9.5",
+  "mod": "m9",
+  "title": "Final review, about 21 days after the start of later modules",
+  "objective": "Recall key ideas from across the plan about three weeks after learning them.",
+  "prereq": "Earlier modules. About 21 days after Modules 4 to 7.",
+  "time": "45 minutes",
+  "approach": "Spaced retrieval (about 21 days)",
+  "why": "A later review checks long-term retention, and spacing reviews out improves retention more than one massed session.",
+  "explain": [
+    "Mix questions from every module. Answer cold, then check against your retrieval files.",
+    "Questions: What separates a workflow from an agent? Why return tool errors to the model? When does BM25 beat embeddings? What makes a good tool description? What are the four memory types? Why do multi-agent systems fail? What are the four parts of an eval task? What is pass^k? What is indirect prompt injection? Why does the scaffold matter?",
+    "Update the revisit list. Anything still missed is worth one more short review a week later."
+  ],
+  "repo": [
+    "reviews/9.5-final-21d.md: answers, marked.",
+    "reviews/revisit.md: final state.",
+    "README.md: final learning log update."
+  ],
+  "commit": "git add reviews/ README.md\ngit commit -m \"9.5 final spaced review, 21 days\"\ngit push",
+  "done": [
+    "All questions answered cold and marked.",
+    "Revisit list updated.",
+    "Learning log complete."
+  ],
+  "quiz": [
+    {
+      "q": "Why review again after 21 days?",
+      "a": "To check what you still remember after a longer gap, and catch what needs another pass."
+    }
+  ],
+  "deeper": [
+    {
+      "title": "Spaced retrieval meta-analysis, Educational Psychology Review, 2020",
+      "href": "https://link.springer.com/article/10.1007/s10648-020-09572-8"
+    }
+  ],
+  "reviewPrompt": "Review my work for chunk 9.5, Final review, about 21 days after the start of later modules.\nLearning objective: Recall key ideas from across the plan about three weeks after learning them.\nLearning approach: Spaced retrieval (about 21 days).\n\nFiles and repos for this chunk:\n- reviews/9.5-final-21d.md: answers, marked.\n- reviews/revisit.md: final state.\n- README.md: final learning log update.\n\nDefinition of done:\n- All questions answered cold and marked.\n- Revisit list updated.\n- Learning log complete.\n\nReview focus:\n- Quiz me from memory, one question at a time, on this chunk's topic and on anything due for review. Do not show my notes or earlier answers first.\n- Then compare my answers with my review file and earlier retrieval files, and note what I forgot or got wrong.\n- For interleaved scenarios, ask why I chose that approach over the alternatives.\n\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGrade each definition-of-done item as pass, needs work or fail, with a reason, then give an overall verdict and suggest additions to reviews/revisit.md."
+}

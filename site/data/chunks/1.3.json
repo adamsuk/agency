@@ -1,0 +1,44 @@
+{
+  "id": "1.3",
+  "mod": "m1",
+  "title": "Review: foundations, about 1 day later",
+  "objective": "Recall the Module 1 ideas from memory a day after learning them.",
+  "prereq": "Chunks 1.1 and 1.2, done about a day earlier.",
+  "time": "30 minutes",
+  "approach": "Spaced retrieval (about 1 day)",
+  "why": "A first review soon after learning catches what's already fading, and spaced retrieval beats doing it all at once (2020 meta-analysis).",
+  "explain": [
+    "Don't open your notes first. Answer the questions below from memory, then compare with retrieval/1.1.md and retrieval/1.2.md.",
+    "Mark each answer right, partly right or wrong. Anything not fully right goes on a revisit list at the top of reviews/revisit.md, and you'll retry those first in the next review."
+  ],
+  "repo": [
+    "reviews/1.3-foundations-1d.md: your cold answers, marked.",
+    "reviews/revisit.md: create it if needed, and list questions you missed."
+  ],
+  "commit": "git add reviews/\ngit commit -m \"1.3 spaced review, foundations, 1 day\"\ngit push",
+  "done": [
+    "All review questions answered cold and marked.",
+    "Missed questions added to the revisit list."
+  ],
+  "quiz": [
+    {
+      "q": "Explain compound AI system, workflow and agent in one sentence each.",
+      "a": "A compound system combines models, retrievers, tools and checks. A workflow has fixed control flow in code. An agent lets the model choose the next step in a loop."
+    },
+    {
+      "q": "What does context engineering decide?",
+      "a": "What goes into the model's context on each step, and what gets trimmed, summarised or kept elsewhere."
+    },
+    {
+      "q": "Give one reason an agent is harder to make reliable than a workflow.",
+      "a": "The model picks the path, so runs vary, errors can compound across steps, and you need evaluation to know if it works."
+    }
+  ],
+  "deeper": [
+    {
+      "title": "Spaced retrieval meta-analysis, Educational Psychology Review, 2020",
+      "href": "https://link.springer.com/article/10.1007/s10648-020-09572-8"
+    }
+  ],
+  "reviewPrompt": "Review my work for chunk 1.3, Review: foundations, about 1 day later.\nLearning objective: Recall the Module 1 ideas from memory a day after learning them.\nLearning approach: Spaced retrieval (about 1 day).\n\nFiles and repos for this chunk:\n- reviews/1.3-foundations-1d.md: your cold answers, marked.\n- reviews/revisit.md: create it if needed, and list questions you missed.\n\nDefinition of done:\n- All review questions answered cold and marked.\n- Missed questions added to the revisit list.\n\nReview focus:\n- Quiz me from memory, one question at a time, on this chunk's topic and on anything due for review. Do not show my notes or earlier answers first.\n- Then compare my answers with my review file and earlier retrieval files, and note what I forgot or got wrong.\n- For interleaved scenarios, ask why I chose that approach over the alternatives.\n\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGrade each definition-of-done item as pass, needs work or fail, with a reason, then give an overall verdict and suggest additions to reviews/revisit.md."
+}

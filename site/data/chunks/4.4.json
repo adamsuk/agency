@@ -1,0 +1,47 @@
+{
+  "id": "4.4",
+  "mod": "m4",
+  "title": "Terminal, compaction, memory and approval",
+  "objective": "Finish the harness features: a terminal tool, a context budget over long sessions, memory across sessions, user approval and guardrails.",
+  "prereq": "Chunk 4.3.",
+  "time": "90 minutes, possibly two sittings",
+  "approach": "Elaboration and self-explanation",
+  "why": "Each feature comes with a design decision the tests don't settle, so explaining your choice and the alternatives is the real learning.",
+  "explain": [
+    "The handout leaves judgement calls to you and marks them as design decisions. Examples: how much of a long tool output the model sees, what a summary must keep when the conversation is compacted, and which actions are safe to run without asking.",
+    "A terminal tool is powerful and risky, so it needs limits such as a sandbox, timeouts and output caps. Memory across sessions means saving useful facts or lessons and loading them next time, which raises questions about what to save and when it's stale.",
+    "Approval lets a user approve, deny or redirect an action. Guardrails block or check actions that break rules. For each decision, write down your choice, the alternative you rejected and why."
+  ],
+  "repo": [
+    "In the milestone repo: the features, and design-notes.md with choice, alternative and reason for each decision.",
+    "In agents-learning: reflections/4.4-tradeoffs.md."
+  ],
+  "commit": "git add -A\ngit commit -m \"4.4 terminal, compaction, memory, approval, guardrails\"\ngit push",
+  "done": [
+    "Part 2 feature tests pass.",
+    "Every design decision has a written choice, alternative and reason."
+  ],
+  "quiz": [
+    {
+      "q": "What must a compaction summary preserve?",
+      "a": "Whatever later steps need: the user's goal, decisions made, key results and open tasks. Exactly what is a design decision."
+    },
+    {
+      "q": "Which actions should usually need approval?",
+      "a": "Hard-to-undo actions or ones that affect things outside the task, such as sending, deleting or changing shared state."
+    }
+  ],
+  "deeper": [
+    {
+      "title": "Stanford CS329Z Assignment 1: Building an Agent Harness",
+      "href": "https://github.com/cs329z/assignment1-harness",
+      "note": "From the post"
+    },
+    {
+      "title": "Building Effective Agents, Anthropic, December 2024",
+      "href": "https://www.anthropic.com/engineering/building-effective-agents",
+      "note": "Addition"
+    }
+  ],
+  "reviewPrompt": "Review my work for chunk 4.4, Terminal, compaction, memory and approval.\nLearning objective: Finish the harness features: a terminal tool, a context budget over long sessions, memory across sessions, user approval and guardrails.\nLearning approach: Elaboration and self-explanation.\n\nFiles and repos for this chunk:\n- In the milestone repo: the features, and design-notes.md with choice, alternative and reason for each decision.\n- In agents-learning: reflections/4.4-tradeoffs.md.\n\nDefinition of done:\n- Part 2 feature tests pass.\n- Every design decision has a written choice, alternative and reason.\n\nReview focus:\n- Do a code review of the exercise or project files: correctness, tests, error handling, tool design and safety.\n- Then ask viva-style questions about the design decisions: why this way, what alternatives, what trade-offs.\n- Check the notes or reflections explain failures and fixes in my own words.\n\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGrade each definition-of-done item as pass, needs work or fail, with a reason, then give an overall verdict and suggest additions to reviews/revisit.md."
+}

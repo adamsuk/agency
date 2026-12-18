@@ -1,0 +1,46 @@
+{
+  "id": "4.1",
+  "mod": "m4",
+  "title": "Milestone 1 setup and email pipelines",
+  "objective": "Set up Stanford Assignment 1 in its own repo and build the single-call email prioritiser and daily digest.",
+  "prereq": "Modules 2 and 3.",
+  "time": "90 minutes",
+  "approach": "Project-based learning",
+  "why": "A real assignment with tests gives a meaningful goal and honest feedback on whether your pipelines work.",
+  "explain": [
+    "Assignment 1 asks you to build agentic systems from the ground up. Part 1 is LLM pipelines, or workflows: a single-call email prioritiser, a daily digest generator, a BM25 retriever built from scratch, and a multi-hop RAG pipeline over an email archive. Part 2 is an assistant built on a tool-calling loop you write yourself.",
+    "The starter repo uses uv and Python 3.11 or newer, and an OpenRouter API key in .env. Deterministic tests run without calling a model. Live tests call a real model, cost money, and compare against score thresholds.",
+    "Start by reading the handout PDF in the repo. It lists every problem and marks the design decisions that are yours to make. Keep a running note of each one."
+  ],
+  "code": [
+    {
+      "lang": "bash",
+      "text": "gh repo fork cs329z/assignment1-harness --clone --fork-name agents-milestone-1-harness\ncd agents-milestone-1-harness\ncp .env.example .env          # add OPENROUTER_API_KEY, never commit .env\nuv run python data/download.py\nuv run pytest                 # deterministic tests, all fail at first\nCS329Z_EVAL_SLICE=5 uv run pytest -m live -s   # small live slice while iterating"
+    }
+  ],
+  "repo": [
+    "This milestone lives in its own repo, agents-milestone-1-harness.",
+    "In that repo: design-notes.md with a line for each design decision as you make it.",
+    "In agents-learning: add the milestone repo link under Milestone projects in README.md."
+  ],
+  "commit": "git add -A\ngit commit -m \"4.1 setup and email pipelines\"\ngit push",
+  "done": [
+    "The fork is set up and deterministic tests run.",
+    "Prioritiser and digest pass their deterministic tests, and live scores are recorded.",
+    "Milestone repo linked from the learning log."
+  ],
+  "quiz": [
+    {
+      "q": "What is the difference between the deterministic and live tests?",
+      "a": "Deterministic tests check your code's mechanics without model calls, using scripted replies. Live tests call a real model and check task scores."
+    }
+  ],
+  "deeper": [
+    {
+      "title": "Stanford CS329Z Assignment 1: Building an Agent Harness",
+      "href": "https://github.com/cs329z/assignment1-harness",
+      "note": "From the post"
+    }
+  ],
+  "reviewPrompt": "Review my work for chunk 4.1, Milestone 1 setup and email pipelines.\nLearning objective: Set up Stanford Assignment 1 in its own repo and build the single-call email prioritiser and daily digest.\nLearning approach: Project-based learning.\n\nFiles and repos for this chunk:\n- This milestone lives in its own repo, agents-milestone-1-harness.\n- In that repo: design-notes.md with a line for each design decision as you make it.\n- In agents-learning: add the milestone repo link under Milestone projects in README.md.\n\nDefinition of done:\n- The fork is set up and deterministic tests run.\n- Prioritiser and digest pass their deterministic tests, and live scores are recorded.\n- Milestone repo linked from the learning log.\n\nReview focus:\n- Do a code review of the exercise or project files: correctness, tests, error handling, tool design and safety.\n- Then ask viva-style questions about the design decisions: why this way, what alternatives, what trade-offs.\n- Check the notes or reflections explain failures and fixes in my own words.\n\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGrade each definition-of-done item as pass, needs work or fail, with a reason, then give an overall verdict and suggest additions to reviews/revisit.md."
+}

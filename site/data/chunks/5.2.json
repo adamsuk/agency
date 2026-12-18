@@ -1,0 +1,45 @@
+{
+  "id": "5.2",
+  "mod": "m5",
+  "title": "Reflection and checking its own work",
+  "objective": "Explain reflection and metacognition patterns and their costs.",
+  "prereq": "Chunk 5.1.",
+  "time": "45 minutes",
+  "approach": "Elaboration",
+  "why": "The value is knowing when extra self-checking is worth the cost, which comes from weighing trade-offs.",
+  "explain": [
+    "Reflection means the agent reviews its own output or a failed attempt, writes down what went wrong, and uses that on the next try. Reflexion is a well-known version that stores these reflections as feedback.",
+    "Metacognition is the broader idea of an agent monitoring and judging its own work: checking confidence, spotting missing information, deciding to retry or ask for help.",
+    "The trade-off is cost and time against quality. Self-review helps when there's a clear signal to check against, such as tests. Without one, a model can confidently approve its own mistakes."
+  ],
+  "concepts": [
+    "Reflection",
+    "Reflexion",
+    "Metacognition",
+    "Self-review without external signal"
+  ],
+  "example": "A coding agent runs tests after each change and feeds failures back. The tests are the external signal, so reflection is useful. Asking the same model \"is this correct?\" with no tests is weaker.",
+  "repo": [
+    "notes/5.2-reflection.md",
+    "retrieval/5.2.md"
+  ],
+  "commit": "git add notes/5.2-reflection.md retrieval/5.2.md README.md\ngit commit -m \"5.2 reflection and metacognition\"\ngit push",
+  "done": [
+    "Notes explain reflection and when it's worth the cost.",
+    "Self-check answered from memory."
+  ],
+  "quiz": [
+    {
+      "q": "When is self-review most reliable?",
+      "a": "When there's an external signal to check against, like tests or a verified result."
+    }
+  ],
+  "deeper": [
+    {
+      "title": "Microsoft AI Agents for Beginners, Lesson 9: Metacognition",
+      "href": "https://github.com/microsoft/ai-agents-for-beginners/blob/main/09-metacognition/README.md",
+      "note": "From the post (the repo)"
+    }
+  ],
+  "reviewPrompt": "Review my work for chunk 5.2, Reflection and checking its own work.\nLearning objective: Explain reflection and metacognition patterns and their costs.\nLearning approach: Elaboration.\n\nFiles and repos for this chunk:\n- notes/5.2-reflection.md\n- retrieval/5.2.md\n\nDefinition of done:\n- Notes explain reflection and when it's worth the cost.\n- Self-check answered from memory.\n\nReview focus:\n- Probe my reasoning: ask why I made each claim, what alternative I rejected, and when my choice would be wrong.\n- Ask for an example from my own work for each main idea.\n\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGrade each definition-of-done item as pass, needs work or fail, with a reason, then give an overall verdict and suggest additions to reviews/revisit.md."
+}

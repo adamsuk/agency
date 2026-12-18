@@ -1,0 +1,50 @@
+{
+  "id": "2.2",
+  "mod": "m2",
+  "title": "Faded example: add tools and a transcript",
+  "objective": "Extend the loop with two more tools and a saved transcript, filling in the missing parts yourself.",
+  "prereq": "Chunk 2.1.",
+  "time": "60 to 75 minutes",
+  "approach": "Faded example",
+  "why": "Removing help step by step moves you from following a solution to producing it, which is where the skill sticks.",
+  "explain": [
+    "Start from your 2.1 loop. Add list_files, which lists a directory, and edit_file, which replaces one exact string in a file. Then save the full message history to a JSON file at the end of each run, so you can read what the agent did.",
+    "The skeleton below leaves gaps marked TODO. Fill them in without looking back at 2.1 if you can."
+  ],
+  "code": [
+    {
+      "lang": "python",
+      "text": "def list_files(path=\".\"):\n    # TODO: return the names in the directory, one per line\n    ...\n\ndef edit_file(path, old, new):\n    text = open(path).read()\n    if text.count(old) != 1:\n        # TODO: return a helpful error instead of editing the wrong place\n        ...\n    # TODO: write the file with old replaced by new, return \"ok\"\n    ...\n\n# TODO: register both tools in TOOLS and RUN\n\n# at the end of run_agent:\n# TODO: write messages to transcript.json"
+    }
+  ],
+  "example": "Test task: \"In README.md, change the heading from Draft to Final.\" A good run lists files, reads the README, edits it once and reports done. Check the transcript to see each step.",
+  "repo": [
+    "exercises/2.2-faded/: your extended agent and one transcript from a test run.",
+    "notes/2.2-faded.md: what broke and how you fixed it.",
+    "retrieval/2.2.md"
+  ],
+  "commit": "git add exercises/2.2-faded notes/2.2-faded.md retrieval/2.2.md README.md\ngit commit -m \"2.2 faded example, more tools and transcript\"\ngit push",
+  "done": [
+    "The agent completes the edit task.",
+    "edit_file refuses when the target string isn't found exactly once.",
+    "A transcript is saved and you've read it."
+  ],
+  "quiz": [
+    {
+      "q": "Why should edit_file check that the old string appears exactly once?",
+      "a": "Zero matches means nothing changes; more than one means it could edit the wrong place. An error message lets the model retry with more context."
+    },
+    {
+      "q": "What is a transcript useful for?",
+      "a": "Seeing each model decision and tool result, which is how you debug and later build evals."
+    }
+  ],
+  "deeper": [
+    {
+      "title": "How to Build an Agent, Thorsten Ball",
+      "href": "https://ampcode.com/notes/how-to-build-an-agent",
+      "note": "From the post"
+    }
+  ],
+  "reviewPrompt": "Review my work for chunk 2.2, Faded example: add tools and a transcript.\nLearning objective: Extend the loop with two more tools and a saved transcript, filling in the missing parts yourself.\nLearning approach: Faded example.\n\nFiles and repos for this chunk:\n- exercises/2.2-faded/: your extended agent and one transcript from a test run.\n- notes/2.2-faded.md: what broke and how you fixed it.\n- retrieval/2.2.md\n\nDefinition of done:\n- The agent completes the edit task.\n- edit_file refuses when the target string isn't found exactly once.\n- A transcript is saved and you've read it.\n\nReview focus:\n- Check that I completed the worked or faded steps myself: look at the commit history and ask me to explain each TODO or step I filled in.\n- Check my reasoning is sound, and that any code runs as the definition of done requires.\n- If a step looks copied without understanding, ask me to explain it.\n\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGrade each definition-of-done item as pass, needs work or fail, with a reason, then give an overall verdict and suggest additions to reviews/revisit.md."
+}

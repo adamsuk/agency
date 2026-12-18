@@ -1,0 +1,39 @@
+{
+  "id": "4.2",
+  "mod": "m4",
+  "title": "BM25 from scratch and multi-hop RAG",
+  "objective": "Finish Part 1: build the BM25 retriever and the multi-hop RAG pipeline over the email archive.",
+  "prereq": "Chunk 4.1 and chunk 3.1.",
+  "time": "90 minutes",
+  "approach": "Faded example and deliberate practice",
+  "why": "You built BM25 in 3.1 with help, so doing it again inside the assignment, with less guidance, tests whether you really learned it.",
+  "explain": [
+    "Reuse what you learned in 3.1, but don't copy your old code straight in until you've tried from memory. Write the scoring from recall first, then compare.",
+    "Multi-hop RAG answers questions that need more than one retrieval. A simple pattern: retrieve, ask the model whether it has enough and what to search next, retrieve again, then answer with all the evidence. Cap the number of hops.",
+    "When live scores are low, read the retrieved emails, not just the score. Most failures are retrieval misses or evidence that never reached the final prompt."
+  ],
+  "repo": [
+    "In the milestone repo: your retriever and RAG code, and design-notes.md updated.",
+    "In agents-learning: notes/4.2-rag-assignment.md with what failed and why."
+  ],
+  "commit": "git add -A\ngit commit -m \"4.2 BM25 and multi-hop RAG\"\ngit push",
+  "done": [
+    "Part 1 tests pass.",
+    "You wrote BM25 from memory before checking.",
+    "Notes record at least one RAG failure and its fix."
+  ],
+  "quiz": [
+    {
+      "q": "How can a multi-hop RAG pipeline decide to search again?",
+      "a": "After reading results, ask the model if the evidence is enough and, if not, what to search for next, up to a hop limit."
+    }
+  ],
+  "deeper": [
+    {
+      "title": "Stanford CS329Z Assignment 1: Building an Agent Harness",
+      "href": "https://github.com/cs329z/assignment1-harness",
+      "note": "From the post"
+    }
+  ],
+  "reviewPrompt": "Review my work for chunk 4.2, BM25 from scratch and multi-hop RAG.\nLearning objective: Finish Part 1: build the BM25 retriever and the multi-hop RAG pipeline over the email archive.\nLearning approach: Faded example and deliberate practice.\n\nFiles and repos for this chunk:\n- In the milestone repo: your retriever and RAG code, and design-notes.md updated.\n- In agents-learning: notes/4.2-rag-assignment.md with what failed and why.\n\nDefinition of done:\n- Part 1 tests pass.\n- You wrote BM25 from memory before checking.\n- Notes record at least one RAG failure and its fix.\n\nReview focus:\n- Do a code review of the exercise or project files: correctness, tests, error handling, tool design and safety.\n- Then ask viva-style questions about the design decisions: why this way, what alternatives, what trade-offs.\n- Check the notes or reflections explain failures and fixes in my own words.\n\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGrade each definition-of-done item as pass, needs work or fail, with a reason, then give an overall verdict and suggest additions to reviews/revisit.md."
+}

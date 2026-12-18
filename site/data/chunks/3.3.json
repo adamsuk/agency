@@ -1,0 +1,61 @@
+{
+  "id": "3.3",
+  "mod": "m3",
+  "title": "Designing tools agents can use",
+  "objective": "Apply tool design principles to improve a tool's name, description, inputs and output.",
+  "prereq": "Module 2.",
+  "time": "60 minutes",
+  "approach": "Worked example with self-explanation",
+  "why": "Seeing a before and after tool, and explaining why the changes help, teaches the design judgement better than a list of rules.",
+  "explain": [
+    "Tools are the contract between the model and your systems. Unlike an API for developers, a tool is read by a model that decides from its name, description and schema, so small wording changes affect behaviour.",
+    "Principles worth using: build a few well-chosen tools around tasks, not a wrapper for every endpoint. Namespace related tools, for example repo_list_prs and repo_get_pr. Return meaningful context, such as names rather than bare IDs. Keep responses token efficient with pagination, filters and truncation. Write descriptions as if for a new starter, with formats and examples. And evaluate tools by running agents on realistic tasks and reading the transcripts."
+  ],
+  "concepts": [
+    "Task-focused tools",
+    "Namespacing",
+    "Meaningful responses",
+    "Token efficiency",
+    "Clear descriptions",
+    "Tool evaluation"
+  ],
+  "code": [
+    {
+      "lang": "json",
+      "text": "// Before\n{ \"name\": \"get\", \"description\": \"Gets data\",\n  \"input_schema\": { \"type\": \"object\", \"properties\": { \"id\": { \"type\": \"string\" } } } }\n\n// After\n{ \"name\": \"ci_get_failed_jobs\",\n  \"description\": \"List failed CI jobs for a GitHub repo in the last N runs (default 5). Returns job name, step that failed and a short log excerpt.\",\n  \"input_schema\": { \"type\": \"object\",\n    \"properties\": {\n      \"repo\": { \"type\": \"string\", \"description\": \"owner/name\" },\n      \"runs\": { \"type\": \"integer\", \"minimum\": 1, \"maximum\": 20 } },\n    \"required\": [\"repo\"] } }"
+    }
+  ],
+  "example": "The before tool leaves the model guessing what it returns and what id means. The after tool says what it does, which inputs it takes and in what format, and limits how much it returns.",
+  "repo": [
+    "exercises/3.3-tools/tools-before-after.md: one tool you use, rewritten with the principles.",
+    "notes/3.3-tools.md: why each change helps.",
+    "retrieval/3.3.md"
+  ],
+  "commit": "git add exercises/3.3-tools notes/3.3-tools.md retrieval/3.3.md README.md\ngit commit -m \"3.3 tool design\"\ngit push",
+  "done": [
+    "A real tool rewritten, with reasons for each change.",
+    "Self-check answered from memory."
+  ],
+  "quiz": [
+    {
+      "q": "Why namespace tools?",
+      "a": "Clear prefixes group related tools and help the model pick the right one among many."
+    },
+    {
+      "q": "Why return names instead of bare IDs?",
+      "a": "Names give the model meaningful context it can reason about and show to users."
+    },
+    {
+      "q": "How do you know a tool is well designed?",
+      "a": "Run agents on realistic tasks with it and check success and transcripts."
+    }
+  ],
+  "deeper": [
+    {
+      "title": "Writing Effective Tools for AI Agents, Anthropic, September 2025",
+      "href": "https://www.anthropic.com/research/writing-tools-for-agents",
+      "note": "From the post"
+    }
+  ],
+  "reviewPrompt": "Review my work for chunk 3.3, Designing tools agents can use.\nLearning objective: Apply tool design principles to improve a tool's name, description, inputs and output.\nLearning approach: Worked example with self-explanation.\n\nFiles and repos for this chunk:\n- exercises/3.3-tools/tools-before-after.md: one tool you use, rewritten with the principles.\n- notes/3.3-tools.md: why each change helps.\n- retrieval/3.3.md\n\nDefinition of done:\n- A real tool rewritten, with reasons for each change.\n- Self-check answered from memory.\n\nReview focus:\n- Check that I completed the worked or faded steps myself: look at the commit history and ask me to explain each TODO or step I filled in.\n- Check my reasoning is sound, and that any code runs as the definition of done requires.\n- If a step looks copied without understanding, ask me to explain it.\n\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGrade each definition-of-done item as pass, needs work or fail, with a reason, then give an overall verdict and suggest additions to reviews/revisit.md."
+}

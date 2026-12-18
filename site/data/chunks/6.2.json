@@ -1,0 +1,44 @@
+{
+  "id": "6.2",
+  "mod": "m6",
+  "title": "Human approval in a graph",
+  "objective": "Build or trace an email assistant that pauses for human approval, and compare it with your own approval step.",
+  "prereq": "Chunk 6.1 and Milestone 1.",
+  "time": "75 to 90 minutes",
+  "approach": "Worked example, then compare",
+  "why": "Following a worked framework example, then comparing it with your hand-built version, shows what the abstraction saves and hides.",
+  "explain": [
+    "Agents From Scratch builds an email assistant in LangGraph, adding triage, tool calls, human approval and memory step by step.",
+    "Human-in-the-loop means the graph pauses before a sensitive action, such as sending an email, and waits for a person to accept, edit or reject it. In a graph this is an interrupt: state is saved, and the run resumes with the person's answer.",
+    "Work through the notebooks. If you don't want to set up API keys, read the code and trace the flow on paper instead."
+  ],
+  "code": [
+    {
+      "lang": "bash",
+      "text": "git clone https://github.com/langchain-ai/agents-from-scratch exercises/6.2-agents-from-scratch\ncd exercises/6.2-agents-from-scratch\nls notebooks   # langgraph_101, agent, evaluation, hitl, memory"
+    }
+  ],
+  "repo": [
+    "exercises/6.2-agents-from-scratch/: your run or trace notes.",
+    "reflections/6.2-approval-comparison.md: how the framework approval compares with your Milestone 1 approval step."
+  ],
+  "commit": "git add exercises/6.2-agents-from-scratch reflections/6.2-approval-comparison.md README.md\ngit commit -m \"6.2 human approval in a graph\"\ngit push",
+  "done": [
+    "You traced or ran the approval flow.",
+    "Comparison written with what the framework handled and what it hid."
+  ],
+  "quiz": [
+    {
+      "q": "What happens at an interrupt?",
+      "a": "The run pauses and saves state until a person responds, then resumes with their answer."
+    }
+  ],
+  "deeper": [
+    {
+      "title": "Agents From Scratch, LangChain",
+      "href": "https://github.com/langchain-ai/agents-from-scratch",
+      "note": "From the post"
+    }
+  ],
+  "reviewPrompt": "Review my work for chunk 6.2, Human approval in a graph.\nLearning objective: Build or trace an email assistant that pauses for human approval, and compare it with your own approval step.\nLearning approach: Worked example, then compare.\n\nFiles and repos for this chunk:\n- exercises/6.2-agents-from-scratch/: your run or trace notes.\n- reflections/6.2-approval-comparison.md: how the framework approval compares with your Milestone 1 approval step.\n\nDefinition of done:\n- You traced or ran the approval flow.\n- Comparison written with what the framework handled and what it hid.\n\nReview focus:\n- Check that I completed the worked or faded steps myself: look at the commit history and ask me to explain each TODO or step I filled in.\n- Check my reasoning is sound, and that any code runs as the definition of done requires.\n- If a step looks copied without understanding, ask me to explain it.\n\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGrade each definition-of-done item as pass, needs work or fail, with a reason, then give an overall verdict and suggest additions to reviews/revisit.md."
+}

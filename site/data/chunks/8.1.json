@@ -1,0 +1,49 @@
+{
+  "id": "8.1",
+  "mod": "m8",
+  "title": "Observability and cost",
+  "objective": "Trace an agent's model and tool calls and measure tokens and cost per run.",
+  "prereq": "Module 7.",
+  "time": "60 minutes",
+  "approach": "Worked example, then deliberate practice",
+  "why": "Tracing is a practical skill best learned by adding it to a working agent and reading the results.",
+  "explain": [
+    "Agents fail in the middle of runs: a bad tool result, a wrong turn, a loop. Tracing records each step, including prompts, responses, tool calls, timings and token counts, so you can see where things went wrong. Traces also become material for evals.",
+    "Cost is mostly tokens. Every step resends the context, so long histories and big tool outputs add up. Track input and output tokens per run, and look for steps that send more than they need."
+  ],
+  "code": [
+    {
+      "lang": "python",
+      "text": "import json, time\n\ndef log_step(path, kind, **data):\n    with open(path, \"a\") as f:\n        f.write(json.dumps({\"t\": time.time(), \"kind\": kind, **data}) + \"\\n\")\n\n# around a model call\n# log_step(\"trace.jsonl\", \"model\", input_tokens=usage.input, output_tokens=usage.output)\n# around a tool call\n# log_step(\"trace.jsonl\", \"tool\", name=call.name, ok=True, result_chars=len(result))"
+    }
+  ],
+  "repo": [
+    "exercises/8.1-tracing/: your Module 2 agent with tracing, and one trace.",
+    "notes/8.1-observability.md: tokens per run and the most expensive step.",
+    "retrieval/8.1.md"
+  ],
+  "commit": "git add exercises/8.1-tracing notes/8.1-observability.md retrieval/8.1.md README.md\ngit commit -m \"8.1 tracing and cost\"\ngit push",
+  "done": [
+    "Every model and tool call is logged.",
+    "Tokens per run recorded and the costliest step identified."
+  ],
+  "quiz": [
+    {
+      "q": "Why does context size drive cost?",
+      "a": "Each step resends the context, so large histories and tool outputs are paid for repeatedly."
+    }
+  ],
+  "deeper": [
+    {
+      "title": "Hugging Face AI Agents Course, Bonus Unit 2: Observability and Evaluation",
+      "href": "https://huggingface.co/learn/agents-course/bonus-unit2/introduction",
+      "note": "From the post (the course)"
+    },
+    {
+      "title": "Microsoft AI Agents for Beginners, Lesson 10: AI Agents in Production",
+      "href": "https://github.com/microsoft/ai-agents-for-beginners/blob/main/10-ai-agents-production/README.md",
+      "note": "From the post (the repo)"
+    }
+  ],
+  "reviewPrompt": "Review my work for chunk 8.1, Observability and cost.\nLearning objective: Trace an agent's model and tool calls and measure tokens and cost per run.\nLearning approach: Worked example, then deliberate practice.\n\nFiles and repos for this chunk:\n- exercises/8.1-tracing/: your Module 2 agent with tracing, and one trace.\n- notes/8.1-observability.md: tokens per run and the most expensive step.\n- retrieval/8.1.md\n\nDefinition of done:\n- Every model and tool call is logged.\n- Tokens per run recorded and the costliest step identified.\n\nReview focus:\n- Do a code review of the exercise or project files: correctness, tests, error handling, tool design and safety.\n- Then ask viva-style questions about the design decisions: why this way, what alternatives, what trade-offs.\n- Check the notes or reflections explain failures and fixes in my own words.\n\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGrade each definition-of-done item as pass, needs work or fail, with a reason, then give an overall verdict and suggest additions to reviews/revisit.md."
+}

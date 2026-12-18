@@ -1,0 +1,54 @@
+{
+  "id": "5.4",
+  "mod": "m5",
+  "title": "Multi-agent systems",
+  "objective": "Explain multi-agent orchestration patterns and why multi-agent systems fail.",
+  "prereq": "Chunk 5.3.",
+  "time": "60 minutes",
+  "approach": "Elaboration and self-explanation",
+  "why": "Whether to split work across agents is an architecture trade-off, best learned by arguing both sides.",
+  "explain": [
+    "Multi-agent systems split work across several agents. Common patterns: an orchestrator that assigns tasks to workers and combines results; a swarm where agents hand off to each other; and hybrids. Agents communicate through handoffs, shared message boards or protocols such as A2A. Coordination can use task ledgers, shared memory and isolation, such as separate git worktrees for parallel coding agents.",
+    "More agents can help when subtasks are independent and benefit from separate context. They hurt when tasks need shared context, because handoffs lose information, errors compound, and costs rise.",
+    "Reported failure causes group into poor specification, weak coordination between agents, and weak verification of results."
+  ],
+  "concepts": [
+    "Orchestrator, swarm, hybrid",
+    "Handoffs and A2A",
+    "Task ledgers and worktrees",
+    "Failure categories"
+  ],
+  "example": "A reviewer agent checking a builder agent's pull request can help, because review is a separate job with a clear output. Splitting one tightly coupled code change across three agents often causes conflicts.",
+  "repo": [
+    "notes/5.4-multi-agent.md: one case where more agents would help your factory and one where it would hurt, with reasons.",
+    "retrieval/5.4.md"
+  ],
+  "commit": "git add notes/5.4-multi-agent.md retrieval/5.4.md README.md\ngit commit -m \"5.4 multi-agent systems\"\ngit push",
+  "done": [
+    "Notes give one helpful and one harmful multi-agent case with reasons.",
+    "Self-check answered from memory."
+  ],
+  "quiz": [
+    {
+      "q": "Name three groups of reasons multi-agent systems fail.",
+      "a": "Poor specification, weak coordination between agents, and weak verification."
+    },
+    {
+      "q": "When can multiple agents hurt?",
+      "a": "When tasks need shared context, since handoffs lose information and errors compound."
+    }
+  ],
+  "deeper": [
+    {
+      "title": "Stanford CS329Z, Lecture 8: Multi-Agent Systems",
+      "href": "https://cs329z.stanford.edu/",
+      "note": "From the post"
+    },
+    {
+      "title": "Microsoft AI Agents for Beginners, Lesson 8: Multi-Agent",
+      "href": "https://github.com/microsoft/ai-agents-for-beginners/blob/main/08-multi-agent/README.md",
+      "note": "From the post (the repo)"
+    }
+  ],
+  "reviewPrompt": "Review my work for chunk 5.4, Multi-agent systems.\nLearning objective: Explain multi-agent orchestration patterns and why multi-agent systems fail.\nLearning approach: Elaboration and self-explanation.\n\nFiles and repos for this chunk:\n- notes/5.4-multi-agent.md: one case where more agents would help your factory and one where it would hurt, with reasons.\n- retrieval/5.4.md\n\nDefinition of done:\n- Notes give one helpful and one harmful multi-agent case with reasons.\n- Self-check answered from memory.\n\nReview focus:\n- Probe my reasoning: ask why I made each claim, what alternative I rejected, and when my choice would be wrong.\n- Ask for an example from my own work for each main idea.\n\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGrade each definition-of-done item as pass, needs work or fail, with a reason, then give an overall verdict and suggest additions to reviews/revisit.md."
+}

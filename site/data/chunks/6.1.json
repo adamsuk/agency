@@ -1,0 +1,57 @@
+{
+  "id": "6.1",
+  "mod": "m6",
+  "title": "What frameworks add",
+  "objective": "Compare orchestration frameworks and optimisation frameworks, and say what they handle for you.",
+  "prereq": "Module 5.",
+  "time": "45 to 60 minutes",
+  "approach": "Elaboration",
+  "why": "After building a harness by hand, comparing frameworks is about trade-offs, which elaboration brings out.",
+  "explain": [
+    "Frameworks package common agent machinery. Orchestration frameworks such as LangGraph model an app as a graph: state that flows through, nodes that do work, and edges that decide what runs next. They can persist state and pause for a human.",
+    "Optimisation frameworks such as DSPy take a different angle. You describe LLM calls as modules with inputs and outputs, and optimisers tune prompts or examples against a metric.",
+    "Frameworks save time on plumbing, but they hide details and add their own concepts. Knowing what your hand-built harness did makes it easier to judge whether a framework helps."
+  ],
+  "concepts": [
+    "State, nodes, edges",
+    "Persistence and interrupts",
+    "DSPy modules and optimisers",
+    "Harness versus framework"
+  ],
+  "repo": [
+    "notes/6.1-frameworks.md: a table comparing your harness, LangGraph and DSPy.",
+    "retrieval/6.1.md"
+  ],
+  "commit": "git add notes/6.1-frameworks.md retrieval/6.1.md README.md\ngit commit -m \"6.1 what frameworks add\"\ngit push",
+  "done": [
+    "Comparison table committed.",
+    "Self-check answered from memory."
+  ],
+  "quiz": [
+    {
+      "q": "What are the core parts of a LangGraph app?",
+      "a": "State, nodes and edges."
+    },
+    {
+      "q": "How is DSPy different from LangGraph?",
+      "a": "DSPy focuses on describing and optimising LLM calls; LangGraph orchestrates stateful flows."
+    }
+  ],
+  "deeper": [
+    {
+      "title": "Stanford CS329Z, Lecture 5: Frameworks and Orchestration",
+      "href": "https://cs329z.stanford.edu/",
+      "note": "From the post"
+    },
+    {
+      "title": "CS329Z Lecture 5 code",
+      "href": "https://github.com/cs329z/lecture5-frameworks"
+    },
+    {
+      "title": "Hugging Face AI Agents Course, Unit 2: Frameworks",
+      "href": "https://huggingface.co/learn/agents-course/unit2/introduction",
+      "note": "From the post (the course)"
+    }
+  ],
+  "reviewPrompt": "Review my work for chunk 6.1, What frameworks add.\nLearning objective: Compare orchestration frameworks and optimisation frameworks, and say what they handle for you.\nLearning approach: Elaboration.\n\nFiles and repos for this chunk:\n- notes/6.1-frameworks.md: a table comparing your harness, LangGraph and DSPy.\n- retrieval/6.1.md\n\nDefinition of done:\n- Comparison table committed.\n- Self-check answered from memory.\n\nReview focus:\n- Probe my reasoning: ask why I made each claim, what alternative I rejected, and when my choice would be wrong.\n- Ask for an example from my own work for each main idea.\n\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGrade each definition-of-done item as pass, needs work or fail, with a reason, then give an overall verdict and suggest additions to reviews/revisit.md."
+}

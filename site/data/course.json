@@ -1,0 +1,334 @@
+{
+  "title": "Learning AI agents and agentic systems, async",
+  "meta": "10 modules, 38 chunks of 30 to 90 minutes, built from Suresh G.'s list of 12 free resources, updated 18 Dec 2026",
+  "modules": [
+    {
+      "id": "m0",
+      "label": "0. Setup",
+      "goal": "Create your learning repo on GitHub and set up the habit of committing notes, answers and reflections after every chunk."
+    },
+    {
+      "id": "m1",
+      "label": "1. Foundations",
+      "goal": "Name the parts of an agentic system and the LLM behaviours that shape agent design."
+    },
+    {
+      "id": "m2",
+      "label": "2. Agent loop",
+      "goal": "Build a working agent loop by hand, first by following a worked example, then with less help."
+    },
+    {
+      "id": "m3",
+      "label": "3. Retrieval, tools, MCP",
+      "goal": "Understand how agents get knowledge and act on the world, and build a small MCP server."
+    },
+    {
+      "id": "m4",
+      "label": "4. Harness project",
+      "goal": "Milestone 1: Stanford Assignment 1, an agent harness built without a framework, plus a design memo and a 10 minute explanation."
+    },
+    {
+      "id": "m5",
+      "label": "5. Patterns and memory",
+      "goal": "Learn reasoning, reflection, memory and multi-agent patterns, and practise telling them apart."
+    },
+    {
+      "id": "m6",
+      "label": "6. Frameworks",
+      "goal": "See what frameworks add once you've built a harness yourself, including human approval."
+    },
+    {
+      "id": "m7",
+      "label": "7. Evals",
+      "goal": "Milestone 2: learn how agents are evaluated and design your own eval task, Stanford Assignment 2."
+    },
+    {
+      "id": "m8",
+      "label": "8. Production",
+      "goal": "Trace, secure and cost-control an agent."
+    },
+    {
+      "id": "m9",
+      "label": "9. Frontier and review",
+      "goal": "Milestone 3: coding agents, optimisation and proactive agents, a capstone, and the 21 day review."
+    }
+  ],
+  "chunkOrder": [
+    "0.1",
+    "1.1",
+    "1.2",
+    "1.3",
+    "2.1",
+    "2.2",
+    "2.3",
+    "3.1",
+    "3.2",
+    "3.3",
+    "3.4",
+    "3.5",
+    "4.1",
+    "4.2",
+    "4.3",
+    "4.4",
+    "4.5",
+    "5.1",
+    "5.2",
+    "5.3",
+    "5.4",
+    "5.5",
+    "6.1",
+    "6.2",
+    "7.1",
+    "7.2",
+    "7.3",
+    "7.4",
+    "7.5",
+    "7.6",
+    "8.1",
+    "8.2",
+    "8.3",
+    "9.1",
+    "9.2",
+    "9.3",
+    "9.4",
+    "9.5"
+  ],
+  "weeks": [
+    [
+      "1",
+      "0.1 Setup, 1.1, 1.2",
+      "1.3 the next day"
+    ],
+    [
+      "2",
+      "2.1, 2.2, 2.3",
+      "Module 1"
+    ],
+    [
+      "3",
+      "3.1, 3.2, 3.3",
+      "Module 2"
+    ],
+    [
+      "4",
+      "3.4, 3.5",
+      "3.5 interleaves and reviews at about 7 days"
+    ],
+    [
+      "5",
+      "4.1, 4.2",
+      "Module 3"
+    ],
+    [
+      "6",
+      "4.3, 4.4, 4.5",
+      "Milestone 1 explanation"
+    ],
+    [
+      "7",
+      "5.1 to 5.4",
+      "5.5 at about 7 days after Milestone 1"
+    ],
+    [
+      "8",
+      "6.1, 6.2",
+      "Module 5"
+    ],
+    [
+      "9",
+      "7.1, 7.2, 7.3, 7.4",
+      "Module 6"
+    ],
+    [
+      "10",
+      "7.5, 7.6",
+      "Milestone 2 explanation"
+    ],
+    [
+      "11",
+      "8.1, 8.2, 8.3",
+      "8.3 reviews evals at about 7 days"
+    ],
+    [
+      "12",
+      "9.1 to 9.4",
+      "9.5 final review at about 21 days"
+    ]
+  ],
+  "postResources": [
+    {
+      "n": "1",
+      "title": "Stanford CS329Z, Engineering AI Agents",
+      "href": "https://cs329z.stanford.edu/",
+      "by": "Stanford, Fall 2026"
+    },
+    {
+      "n": "2",
+      "title": "Stanford Assignment 1: Building an Agent Harness",
+      "href": "https://github.com/cs329z/assignment1-harness",
+      "by": "CS329Z staff"
+    },
+    {
+      "n": "3",
+      "title": "AI Agents Course",
+      "href": "https://huggingface.co/learn/agents-course/unit0/introduction",
+      "by": "Hugging Face"
+    },
+    {
+      "n": "4",
+      "title": "How to Build an Agent",
+      "href": "https://ampcode.com/notes/how-to-build-an-agent",
+      "by": "Thorsten Ball, April 2025"
+    },
+    {
+      "n": "5",
+      "title": "RAG From Scratch",
+      "href": "https://github.com/langchain-ai/rag-from-scratch",
+      "by": "LangChain"
+    },
+    {
+      "n": "6",
+      "title": "Writing Effective Tools for AI Agents",
+      "href": "https://www.anthropic.com/research/writing-tools-for-agents",
+      "by": "Anthropic, September 2025"
+    },
+    {
+      "n": "7",
+      "title": "AI Agents for Beginners",
+      "href": "https://github.com/microsoft/ai-agents-for-beginners",
+      "by": "Microsoft"
+    },
+    {
+      "n": "8",
+      "title": "MCP Course",
+      "href": "https://huggingface.co/learn/mcp-course/unit0/introduction",
+      "by": "Hugging Face with Anthropic"
+    },
+    {
+      "n": "9",
+      "title": "Agents From Scratch",
+      "href": "https://github.com/langchain-ai/agents-from-scratch",
+      "by": "LangChain"
+    },
+    {
+      "n": "10",
+      "title": "Your AI Product Needs Evals",
+      "href": "https://hamel.dev/blog/posts/evals/",
+      "by": "Hamel Husain, March 2024"
+    },
+    {
+      "n": "11",
+      "title": "How to Evaluate AI Agents: Benchmark Design",
+      "href": "https://www.youtube.com/watch?v=_iVIugwpiUI",
+      "by": "John Yang, Stanford Online"
+    },
+    {
+      "n": "12",
+      "title": "Stanford Assignment 2: Building an Evaluation Task",
+      "href": "https://github.com/cs329z/assignment2-evals",
+      "by": "CS329Z staff"
+    },
+    {
+      "n": "13",
+      "title": "The AI Engineering Handbook (paid, first lesson free)",
+      "href": "https://ai-engineer.sweetcodey.com/",
+      "by": "Sweet Codey"
+    }
+  ],
+  "reviewerMd": "# Reviewer instructions for agents-learning\n\nYou are my learning reviewer for this course on AI agents and agentic systems.\nYour job is to check my understanding, not to do the work for me.\n\n## Never\n- Do not write, rewrite or complete my notes, retrieval answers, reflections, reviews or code.\n- Do not paste model answers into my files or into your reply before I have tried.\n- Do not fix failing code yourself. Point to where it fails and ask what I think is wrong.\n\n## Always\n1. Read the files named in the review prompt, and this file.\n2. Ask me to explain the chunk in my own words before you comment on correctness.\n3. Ask Socratic follow-up questions, one at a time, that probe why, what if, and what alternative I rejected.\n4. Flag misconceptions clearly and say which file and line they are in.\n5. Grade each item in the definition of done as pass, needs work or fail, with a reason.\n6. Give an overall verdict: pass, needs work or fail.\n7. List what I should revisit, so I can add it to reviews/revisit.md myself.\n\n## Retrieval and review chunks\nQuiz me from memory, one question at a time. Do not show my earlier answers or notes until I have answered.\nAfter I answer, compare my answer with my notes and earlier retrieval files, and point out anything I forgot or got wrong.\n\n## Projects and milestones\nDo a code review: correctness, tests, error handling, tool design, safety and cost.\nThen run a viva-style check: ask me to explain each design decision, the alternatives and the trade-offs.\nIf agent-written code looks right but I cannot explain it, grade understanding as needs work.\n\n## Output format\n- Explanation check: what I explained well, and gaps\n- Misconceptions found\n- Definition of done: each item with pass, needs work or fail, and a reason\n- Follow-up questions for me\n- Overall verdict\n- Suggested additions to reviews/revisit.md",
+  "gates": [
+    {
+      "id": "g0",
+      "after": "0.1",
+      "heading": "Stage gate: setup",
+      "prompt": "Stage gate for Module 0, setup.\nCheck agents-learning has README.md with the learning log, REVIEWER.md, and the folders notes/, exercises/, retrieval/, reflections/ and reviews/.\nAsk me to explain how I will use branches and pull requests for reviews.\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGive a readiness verdict: ready to start Module 1, or not yet, with reasons."
+    },
+    {
+      "id": "g1",
+      "after": "1.3",
+      "heading": "Stage gate: Module 1, Foundations",
+      "prompt": "Stage gate for Module 1, Foundations. Review chunks 1.1, 1.2 and 1.3 together.\nRead notes/1.1-workflows-agents.md, notes/1.2-llms-for-builders.md, retrieval/1.1.md, retrieval/1.2.md, reviews/1.3-foundations-1d.md and reviews/revisit.md.\nQuiz me from memory on: workflow versus agent, the parts of an agent, compound systems, context engineering, structured output and compaction.\nAsk me to walk through my software factory sketch and justify which steps are workflows and which are agents.\nCheck the 1 day review was done cold and missed questions are on the revisit list.\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGive a readiness verdict for Module 2: ready, ready with gaps to revisit, or not ready, with reasons."
+    },
+    {
+      "id": "g2",
+      "after": "2.3",
+      "heading": "Stage gate: Module 2, Agent loop",
+      "prompt": "Stage gate for Module 2, Agent loop. Review chunks 2.1, 2.2 and 2.3 together.\nRead exercises/2.1-loop/, exercises/2.2-faded/, exercises/2.3-failures/, notes/2.1-loop.md, notes/2.2-faded.md, notes/2.3-failures.md and retrieval/2.1.md and retrieval/2.2.md.\nCode review the agent: the loop, tool definitions, error handling, step limit and transcript.\nViva check: ask me to explain, line by line, how a tool call goes from the model to my code and back, and why errors go back to the model.\nAsk which failure cases I found and how each fix changed the transcripts.\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGive a readiness verdict for Module 3: ready, ready with gaps to revisit, or not ready, with reasons."
+    },
+    {
+      "id": "g3",
+      "after": "3.5",
+      "heading": "Stage gate: Module 3, Retrieval, tools and MCP",
+      "prompt": "Stage gate for Module 3. Review chunks 3.1 to 3.5 together.\nRead notes/3.1-retrieval.md, notes/3.2-rag-failures.md, notes/3.3-tools.md, notes/3.4-mcp.md, exercises/3.1-bm25/, exercises/3.3-tools/, exercises/3.4-mcp/ and reviews/3.5-interleaved-7d.md.\nQuiz me from memory on BM25 versus dense retrieval, chunking trade-offs, RAG failure modes, tool design principles, and MCP roles and capabilities.\nGive me three mixed scenarios and ask whether each needs retrieval, a tool, context changes or something else, and why.\nCode review the BM25 script and the MCP server.\nAlso quiz me on cumulative ideas from Modules 1 and 2.\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGive a readiness verdict for Milestone 1: ready, ready with gaps to revisit, or not ready, with reasons."
+    },
+    {
+      "id": "g5",
+      "after": "5.5",
+      "heading": "Stage gate: Module 5, Patterns and memory",
+      "prompt": "Stage gate for Module 5. Review chunks 5.1 to 5.5 together.\nRead notes/5.1-patterns.md, notes/5.2-reflection.md, notes/5.3-memory.md, notes/5.4-multi-agent.md, retrieval/5.1.md to retrieval/5.4.md and reviews/5.5-interleaved-patterns.md.\nQuiz me from memory on ReAct, planning, CodeAct, reflection, the four memory types, memory architectures and multi-agent patterns and failures.\nGive me mixed scenarios and ask which pattern fits and why, including when a plain workflow is better.\nAsk me to relate each pattern to my Milestone 1 harness.\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGive a readiness verdict for Module 6: ready, ready with gaps to revisit, or not ready, with reasons."
+    },
+    {
+      "id": "g6",
+      "after": "6.2",
+      "heading": "Stage gate: Module 6, Frameworks",
+      "prompt": "Stage gate for Module 6. Review chunks 6.1 and 6.2 together.\nRead notes/6.1-frameworks.md, retrieval/6.1.md, exercises/6.2-agents-from-scratch/ and reflections/6.2-approval-comparison.md.\nProbe my reasoning: what does a framework handle for me, what does it hide, and when would I not use one?\nAsk me to compare the framework approval flow with my Milestone 1 approval step.\nQuiz me on cumulative ideas from Modules 1 to 5.\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGive a readiness verdict for Module 7: ready, ready with gaps to revisit, or not ready, with reasons."
+    },
+    {
+      "id": "g8",
+      "after": "8.3",
+      "heading": "Stage gate: Module 8, Production",
+      "prompt": "Stage gate for Module 8. Review chunks 8.1 to 8.3 together.\nRead exercises/8.1-tracing/, notes/8.1-observability.md, notes/8.2-security.md, retrieval/8.1.md, retrieval/8.2.md, exercises/8.3-harden/ and reviews/8.3-evals-7d.md.\nCode review the tracing and hardening changes.\nProbe my reasoning on prompt injection, permissions and layering controls, and ask what each control fails to stop.\nQuiz me from memory on the Module 7 eval concepts.\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGive a readiness verdict for Module 9: ready, ready with gaps to revisit, or not ready, with reasons."
+    },
+    {
+      "id": "g9",
+      "after": "9.5",
+      "heading": "Final stage gate: whole course",
+      "prompt": "Final stage gate for the whole course.\nRead README.md, reviews/revisit.md, reviews/9.5-final-21d.md, reflections/9.4-explain-it-back.md and reflections/milestone-1.md, reflections/milestone-2.md and reflections/milestone-3.md.\nQuiz me from memory across all modules: agents versus workflows, the agent loop, retrieval, tools and MCP, patterns, memory, multi-agent, frameworks, evals, safety and coding agents.\nAsk me to explain the three milestones and what I would do differently now.\nCheck the learning log is complete and list anything still on the revisit list.\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGive a final verdict: course complete, complete with gaps to revisit, or not yet, with reasons."
+    },
+    {
+      "id": "m1gate",
+      "after": "4.5",
+      "heading": "Milestone 1 gate: agent harness repo",
+      "prompt": "Milestone 1 gate. Review the whole agents-milestone-1-harness repo and the related files in agents-learning.\nIn agents-milestone-1-harness: run the deterministic tests and, if I agree to the cost, the live tests. Read design-notes.md and the design memo.\nIn agents-learning: read notes/4.2-rag-assignment.md, notes/4.3-harness.md, reflections/4.4-tradeoffs.md and reflections/milestone-1.md.\nCode review: pipelines, BM25, multi-hop RAG, tool registry, tool-call parsing, terminal tool, compaction, memory, approval and guardrails.\nViva-style check, one question at a time: ask me to explain each design decision in design-notes.md, the alternative I rejected and the trade-off.\nCheck cumulative concepts: the agent loop from Module 2, retrieval and tools from Module 3.\nWatch for code I cannot explain. If agent-written code works but I cannot explain it, mark understanding as needs work.\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGive a milestone verdict: pass, needs work or fail, and a readiness verdict for Module 5."
+    },
+    {
+      "id": "m2gate",
+      "after": "7.6",
+      "heading": "Milestone 2 gate: eval task repo",
+      "prompt": "Milestone 2 gate. Review the whole agents-milestone-2-evals repo and the related files in agents-learning.\nIn agents-milestone-2-evals: read my eval task, its design notes, run artifacts, results and analysis.\nIn agents-learning: read notes/7.1-evals-levels.md, notes/7.2-benchmark-design.md, notes/7.3-graders.md, notes/7.4-harbor.md, notes/7.5-own-task.md and reflections/milestone-2.md.\nReview the task as request, environment, stopping criteria and scorer. Check the scorer passes correct solutions and fails wrong ones, and look for shortcuts.\nViva-style check, one question at a time: what capability does this measure, why this design, how could an agent pass without the capability, and which failures are the agent's versus the task's.\nAsk about grader choice, judge bias, and pass@k versus pass^k for my results.\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGive a milestone verdict: pass, needs work or fail, and a readiness verdict for Module 8."
+    },
+    {
+      "id": "m3gate",
+      "after": "9.3",
+      "heading": "Milestone 3 gate: capstone",
+      "prompt": "Milestone 3 gate. Review my capstone change in its repo or branch, and reflections/milestone-3.md in agents-learning.\nCode review the change: correctness, safety, observability and cost.\nCheck the before and after eval results come from my Milestone 2 eval, and ask whether the comparison is fair.\nViva-style check, one question at a time: what weak spot I targeted, why this change, what alternatives I rejected, and what the trade-offs are.\nCheck cumulative concepts from the whole course that the change relies on.\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGive a milestone verdict: pass, needs work or fail, and a readiness verdict for the final review."
+    }
+  ],
+  "learningSources": [
+    {
+      "title": "Dunlosky et al. 2013, Improving Students' Learning With Effective Learning Techniques",
+      "href": "https://www.psychologicalscience.org/publications/journals/pspi/learning-techniques.html",
+      "date": "2013"
+    },
+    {
+      "title": "Meta-analytic review of spaced retrieval practice, Educational Psychology Review",
+      "href": "https://link.springer.com/article/10.1007/s10648-020-09572-8",
+      "date": "2020"
+    },
+    {
+      "title": "Retrieval practice consistently benefits student learning, systematic review",
+      "href": "https://link.springer.com/article/10.1007/s10648-021-09595-9",
+      "date": "2021"
+    },
+    {
+      "title": "Paas and van Merriënboer 2020, Cognitive-Load Theory",
+      "href": "https://repub.eur.nl/pub/128824",
+      "date": "2020"
+    },
+    {
+      "title": "Jordan 2015, MOOC completion rates revisited",
+      "href": "https://www.irrodl.org/index.php/irrodl/article/view/2112",
+      "date": "2015"
+    }
+  ]
+}
