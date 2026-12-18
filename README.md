@@ -30,7 +30,7 @@ site/
       0.1.json        one file per chunk, named by chunk id
       1.1.json
       ...
-.github/workflows/pages.yml   deploys site/ to GitHub Pages on push to main
+.github/workflows/pages.yml   validates the site, uploads a preview, and deploys to Pages when public
 CHANGELOG.md
 ```
 
@@ -41,16 +41,41 @@ CHANGELOG.md
 - To change modules, the schedule, stage-gate prompts, `REVIEWER.md` text or resource lists, edit `site/data/course.json`. A stage gate appears after the chunk whose id matches its `after` field.
 - The intro sections (How this works, Using your own agentic reviewer, How this Page teaches, Your GitHub learning repo) are written in `site/app.js`.
 
-To preview locally, serve the folder and open it in a browser:
+## Preview locally
+
+Check out the pull request and serve the site:
 
 ```sh
-cd site
-python3 -m http.server 8000
-# then open http://localhost:8000/
+gh pr checkout 1
+python3 -m http.server -d site 8000
 ```
 
-Opening `index.html` directly from disk won't work, because browsers block loading the JSON files that way.
+Then open http://localhost:8000/ in a browser. Opening `site/index.html` directly from disk won't work, because browsers block loading the JSON files that way.
 
-## Deployment
+You can also download the built site from the pull request's checks:
 
-`.github/workflows/pages.yml` deploys `site/` whenever `main` changes, or when run by hand from the Actions tab. In the repo settings, Pages must use "GitHub Actions" as its source.
+1. Open the pull request and go to its Checks tab, or open the workflow run from the checks list at the bottom of the Conversation tab.
+2. Open the "Build and deploy learning site" run.
+3. In the Artifacts section at the bottom of the run summary, download `site-preview`.
+4. Unzip it, then run `python3 -m http.server -d <unzipped folder> 8000` and open http://localhost:8000/.
+
+## Checks and deployment
+
+`.github/workflows/pages.yml` has two jobs:
+
+- **Validate site** runs on every pull request and push. It checks that the JSON parses, that all 38 chunk files load, and that there are no em or en dashes. It then uploads `site/` as the `site-preview` artifact.
+- **Deploy to GitHub Pages** runs only on a push to `main`, or when started by hand, and only when the repo is public. While the repo is private it is skipped, so runs stay green.
+
+## Going live
+
+The repo is private for now. To publish the site:
+
+1. Make the repo public: Settings, then General, then Danger Zone, then Change visibility.
+2. Enable Pages with GitHub Actions as the source. Either go to Settings, then Pages, and set Source to "GitHub Actions", or run:
+
+   ```sh
+   gh api -X POST repos/adamsuk/agency/pages -f build_type=workflow
+   ```
+
+3. Merge the pull request, or re-run the "Build and deploy learning site" workflow on `main` from the Actions tab.
+4. The site appears at https://adamsuk.github.io/agency/.

@@ -15,3 +15,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - 2026-12-18: README rewritten to describe the site, its file structure, how to edit the content and how deployment works.
+- 2026-12-18: Workflow now validates the site on every pull request and push (JSON parses, all 38 chunk files load, no em or en dashes) and uploads a downloadable `site-preview` artifact. Deployment to GitHub Pages runs only on push to `main` or by hand, and only when the repo is public, so runs stay green while it is private.
+- 2026-12-18: README now explains how to preview the site locally or from the `site-preview` artifact, and has a "Going live" checklist for making the repo public and enabling Pages.
