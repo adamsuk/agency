@@ -11,7 +11,7 @@ What the site includes:
 - All 10 modules and 38 chunks, each with its objective, prerequisites, time estimate, learning approach, explanation, examples, code, GitHub files, definition of done, self-check questions and go deeper links.
 - A reviewer prompt for every chunk and 11 stage-gate prompts, plus the full `REVIEWER.md` instructions.
 - The "How this Page teaches" section, the 12 week schedule, the resources from the original post and the sources on learning.
-- An overview page with a contents list grouped by module. Each chunk opens on its own page, for example `chunk.html?id=2.2`. An older `index.html#chunk-2.2` link still opens that page.
+- An overview page with a contents list grouped by module. Each chunk opens on its own page, for example `chunk.html?id=2.2`, with previous/next links and a Back to contents link. An older `index.html#chunk-2.2` link still opens that page.
 - A contents sidebar. On the overview, a module name jumps to that module in the contents list and a chunk name opens its page. On a chunk page, the sidebar links to every chunk and highlights the one you are reading.
 - Progress checkboxes in the progress tracker and on each chunk page, saved in the browser with localStorage. The contents list shows a tick when a chunk is marked done.
 - Copy buttons on every code block, prompt and command.
