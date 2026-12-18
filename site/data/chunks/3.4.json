@@ -1,0 +1,66 @@
+{
+  "id": "3.4",
+  "mod": "m3",
+  "title": "MCP: build a small server",
+  "objective": "Explain the Model Context Protocol and build a small MCP server with one tool.",
+  "prereq": "Chunk 3.3.",
+  "time": "75 to 90 minutes",
+  "approach": "Project-based learning",
+  "why": "MCP is best learned by building something you'll use, and connecting it to a real client gives immediate feedback.",
+  "explain": [
+    "The Model Context Protocol (MCP) is a standard way for AI apps to connect to tools and data. Without it, every app needs its own integration for every service. With it, one server can work with many clients.",
+    "There are three roles. The host is the AI app, such as Claude Code. The client, inside the host, keeps a connection to a server. The server exposes capabilities: tools the model can call, resources it can read, and prompts, which are reusable templates. Messages use JSON-RPC.",
+    "Servers run locally over standard input and output, or remotely over HTTP. A local server is the easiest start."
+  ],
+  "concepts": [
+    "Host, client, server",
+    "Tools, resources, prompts",
+    "JSON-RPC",
+    "Local versus remote servers"
+  ],
+  "code": [
+    {
+      "lang": "bash",
+      "text": "mkdir -p exercises/3.4-mcp && cd exercises/3.4-mcp\nuv init\nuv add \"mcp[cli]\"\nclaude mcp add learning-mcp -- uv run server.py   # optional: connect to Claude Code"
+    },
+    {
+      "lang": "python",
+      "text": "# server.py\nfrom mcp.server.fastmcp import FastMCP\n\nmcp = FastMCP(\"learning-mcp\")\n\n@mcp.tool()\ndef recent_notes(limit: int = 5) -> str:\n    \"\"\"List the most recently changed notes in the learning repo.\"\"\"\n    import pathlib\n    notes = sorted(pathlib.Path(\"../../notes\").glob(\"*.md\"),\n                   key=lambda p: p.stat().st_mtime, reverse=True)\n    return \"\\n\".join(p.name for p in notes[:limit]) or \"No notes yet\"\n\nif __name__ == \"__main__\":\n    mcp.run()"
+    }
+  ],
+  "example": "Once connected, ask the client \"which notes did I change most recently?\" It should call recent_notes and answer from the list.",
+  "repo": [
+    "exercises/3.4-mcp/: your server and a note of how you tested it.",
+    "notes/3.4-mcp.md: host, client and server in your own words.",
+    "retrieval/3.4.md"
+  ],
+  "commit": "git add exercises/3.4-mcp notes/3.4-mcp.md retrieval/3.4.md README.md\ngit commit -m \"3.4 small MCP server\"\ngit push",
+  "done": [
+    "The server starts and exposes at least one tool.",
+    "A client calls the tool successfully, or you tested it with the MCP inspector.",
+    "Notes explain the three roles."
+  ],
+  "quiz": [
+    {
+      "q": "What problem does MCP solve?",
+      "a": "It standardises how AI apps connect to tools and data, so integrations are reusable across clients."
+    },
+    {
+      "q": "Name the three server capabilities.",
+      "a": "Tools, resources and prompts."
+    }
+  ],
+  "deeper": [
+    {
+      "title": "Hugging Face MCP Course",
+      "href": "https://huggingface.co/learn/mcp-course/unit0/introduction",
+      "note": "From the post"
+    },
+    {
+      "title": "Microsoft AI Agents for Beginners, Lesson 11: Agentic Protocols",
+      "href": "https://github.com/microsoft/ai-agents-for-beginners/blob/main/11-agentic-protocols/README.md",
+      "note": "From the post (the repo)"
+    }
+  ],
+  "reviewPrompt": "Review my work for chunk 3.4, MCP: build a small server.\nLearning objective: Explain the Model Context Protocol and build a small MCP server with one tool.\nLearning approach: Project-based learning.\n\nFiles and repos for this chunk:\n- exercises/3.4-mcp/: your server and a note of how you tested it.\n- notes/3.4-mcp.md: host, client and server in your own words.\n- retrieval/3.4.md\n\nDefinition of done:\n- The server starts and exposes at least one tool.\n- A client calls the tool successfully, or you tested it with the MCP inspector.\n- Notes explain the three roles.\n\nReview focus:\n- Do a code review of the exercise or project files: correctness, tests, error handling, tool design and safety.\n- Then ask viva-style questions about the design decisions: why this way, what alternatives, what trade-offs.\n- Check the notes or reflections explain failures and fixes in my own words.\n\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGrade each definition-of-done item as pass, needs work or fail, with a reason, then give an overall verdict and suggest additions to reviews/revisit.md."
+}

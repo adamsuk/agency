@@ -1,0 +1,62 @@
+{
+  "id": "1.2",
+  "mod": "m1",
+  "title": "LLMs for agent builders",
+  "objective": "Describe how context, sampling, structured output and context engineering affect agent behaviour.",
+  "prereq": "Chunk 1.1.",
+  "time": "60 minutes",
+  "approach": "Retrieval practice",
+  "why": "These are concepts you'll reuse constantly, and recalling them from memory beats rereading (Dunlosky et al., 2013).",
+  "explain": [
+    "An LLM predicts the next token given the tokens before it. Sampling settings such as temperature control how random that choice is. Lower temperature gives more consistent output, which is usually what you want for tool calls.",
+    "The context window is everything the model sees on a call: system instructions, conversation history, tool results and retrieved text. It is limited, and longer context costs more and can make the model pay less attention to details in the middle. So what you put in, and what you leave out, matters a lot.",
+    "Structured output means asking the model to reply in a fixed format, such as JSON matching a schema. Constrained decoding can force the output to follow that schema. Agents rely on this so your code can parse tool calls reliably.",
+    "Context engineering is the practice of deciding what goes into the context on each step: instructions, examples, memory, tool output, retrieved documents. Common moves are trimming long tool output, summarising old history (compaction) and keeping separate contexts for separate subtasks.",
+    "Models also differ in how they were trained. Post-training, including training on tool use, affects how well a model follows instructions and calls tools."
+  ],
+  "concepts": [
+    "Tokens and next-token prediction",
+    "Temperature",
+    "Context window",
+    "Structured output and constrained decoding",
+    "Context engineering",
+    "Compaction"
+  ],
+  "example": "A terminal tool returns 20,000 lines of logs. Passing all of it wastes context and money, and buries the error. A better tool returns the last 50 lines plus any lines matching error, and says how much it cut.",
+  "repo": [
+    "notes/1.2-llms-for-builders.md: one line per concept in your own words.",
+    "retrieval/1.2.md: self-check answers from memory."
+  ],
+  "commit": "git add notes/1.2-llms-for-builders.md retrieval/1.2.md README.md\ngit commit -m \"1.2 LLMs for agent builders\"\ngit push",
+  "done": [
+    "Notes cover all six concepts.",
+    "Self-check answered from memory, then checked and corrected in a different way (for example a comment under each answer)."
+  ],
+  "quiz": [
+    {
+      "q": "Why does long tool output hurt an agent?",
+      "a": "It fills the context window, costs more tokens, and can bury the important details."
+    },
+    {
+      "q": "Why do agents want structured output?",
+      "a": "So tool calls and decisions come back in a format your code can parse reliably."
+    },
+    {
+      "q": "What is compaction?",
+      "a": "Summarising older parts of a conversation so a long session stays within the context budget."
+    }
+  ],
+  "deeper": [
+    {
+      "title": "Stanford CS329Z, Lecture 2: LLMs for Builders",
+      "href": "https://cs329z.stanford.edu/",
+      "note": "From the post"
+    },
+    {
+      "title": "Effective Context Engineering for AI Agents, Anthropic, 2025",
+      "href": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+      "note": "Addition"
+    }
+  ],
+  "reviewPrompt": "Review my work for chunk 1.2, LLMs for agent builders.\nLearning objective: Describe how context, sampling, structured output and context engineering affect agent behaviour.\nLearning approach: Retrieval practice.\n\nFiles and repos for this chunk:\n- notes/1.2-llms-for-builders.md: one line per concept in your own words.\n- retrieval/1.2.md: self-check answers from memory.\n\nDefinition of done:\n- Notes cover all six concepts.\n- Self-check answered from memory, then checked and corrected in a different way (for example a comment under each answer).\n\nReview focus:\n- Quiz me from memory, one question at a time, on this chunk's topic and on anything due for review. Do not show my notes or earlier answers first.\n- Then compare my answers with my review file and earlier retrieval files, and note what I forgot or got wrong.\n- For interleaved scenarios, ask why I chose that approach over the alternatives.\n\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGrade each definition-of-done item as pass, needs work or fail, with a reason, then give an overall verdict and suggest additions to reviews/revisit.md."
+}

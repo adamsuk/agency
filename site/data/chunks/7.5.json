@@ -1,0 +1,39 @@
+{
+  "id": "7.5",
+  "mod": "m7",
+  "title": "Design your own eval task",
+  "objective": "Choose a capability to measure and build an eval task for it.",
+  "prereq": "Chunk 7.4.",
+  "time": "90 minutes, possibly two sittings",
+  "approach": "Project-based learning with self-explanation",
+  "why": "Designing a task is the core skill of the assignment, and writing down why you chose each part makes the reasoning explicit.",
+  "explain": [
+    "Pick a capability you care about. For you, a good choice is whether an agent-written change meets its definition of done, or whether an agent handles a failing CI job correctly.",
+    "Write the four parts before building: the request, the environment, the stopping criteria and the scorer. Decide what a correct result looks like and how the scorer checks it without being fooled.",
+    "Then build the task and check it by hand: run a correct solution and a deliberately wrong one, and confirm the scorer passes one and fails the other."
+  ],
+  "repo": [
+    "In the milestone repo: your task and a design note for each of the four parts.",
+    "In agents-learning: notes/7.5-own-task.md."
+  ],
+  "commit": "git add -A\ngit commit -m \"7.5 design own eval task\"\ngit push",
+  "done": [
+    "Your task runs.",
+    "The scorer passes a correct solution and fails a wrong one.",
+    "Each of the four parts has a written reason."
+  ],
+  "quiz": [
+    {
+      "q": "How do you check a scorer isn't fooled?",
+      "a": "Run known-correct and known-wrong solutions, and check it grades both correctly."
+    }
+  ],
+  "deeper": [
+    {
+      "title": "Stanford CS329Z Assignment 2: Building an Evaluation Task",
+      "href": "https://github.com/cs329z/assignment2-evals",
+      "note": "From the post"
+    }
+  ],
+  "reviewPrompt": "Review my work for chunk 7.5, Design your own eval task.\nLearning objective: Choose a capability to measure and build an eval task for it.\nLearning approach: Project-based learning with self-explanation.\n\nFiles and repos for this chunk:\n- In the milestone repo: your task and a design note for each of the four parts.\n- In agents-learning: notes/7.5-own-task.md.\n\nDefinition of done:\n- Your task runs.\n- The scorer passes a correct solution and fails a wrong one.\n- Each of the four parts has a written reason.\n\nReview focus:\n- Do a code review of the exercise or project files: correctness, tests, error handling, tool design and safety.\n- Then ask viva-style questions about the design decisions: why this way, what alternatives, what trade-offs.\n- Check the notes or reflections explain failures and fixes in my own words.\n\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGrade each definition-of-done item as pass, needs work or fail, with a reason, then give an overall verdict and suggest additions to reviews/revisit.md."
+}

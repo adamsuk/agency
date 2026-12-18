@@ -1,0 +1,68 @@
+{
+  "id": "3.1",
+  "mod": "m3",
+  "title": "Retrieval: indexing and search",
+  "objective": "Explain the retrieval pipeline and implement a tiny BM25 search.",
+  "prereq": "Module 2.",
+  "time": "75 to 90 minutes",
+  "approach": "Worked example, then faded example",
+  "why": "Retrieval has several new moving parts, so a worked pipeline first, then building a piece yourself, keeps the load manageable.",
+  "explain": [
+    "LLMs only know their training data. Retrieval-augmented generation (RAG) finds relevant documents and puts them in the context so answers are grounded in your own or recent data.",
+    "Indexing prepares documents for search. Documents are split into chunks. Chunk size is a trade-off: small chunks are precise but lose context, large chunks keep context but add noise. Each chunk is stored, either as text for keyword search or as an embedding, a vector that captures meaning, in a vector index.",
+    "Keyword search such as BM25 scores chunks by how often query words appear, adjusted for word rarity and chunk length. It is strong on exact terms like error codes and function names. Dense retrieval uses embeddings and finds related meaning even when words differ. Hybrid search combines both. Reranking then reorders the top results with a stronger model.",
+    "Generation puts the retrieved chunks into the prompt with the question, ideally asking the model to answer from them and say when they don't contain the answer."
+  ],
+  "concepts": [
+    "Chunking",
+    "Embeddings and vector search",
+    "BM25",
+    "Dense retrieval",
+    "Hybrid search",
+    "Reranking"
+  ],
+  "code": [
+    {
+      "lang": "python",
+      "text": "import math, re\nfrom collections import Counter\n\ndef tok(s):\n    return re.findall(r\"[a-z0-9]+\", s.lower())\n\ndef bm25(query, docs, k1=1.5, b=0.75):\n    docs_t = [tok(d) for d in docs]\n    n = len(docs)\n    avg = sum(map(len, docs_t)) / n\n    df = Counter(t for d in docs_t for t in set(d))\n    scores = []\n    for d in docs_t:\n        tf = Counter(d)\n        s = 0.0\n        for q in tok(query):\n            if q not in tf:\n                continue\n            idf = math.log(1 + (n - df[q] + 0.5) / (df[q] + 0.5))\n            denom = tf[q] + k1 * (1 - b + b * len(d) / avg)\n            s += idf * tf[q] * (k1 + 1) / denom\n        scores.append(s)\n    return sorted(range(n), key=lambda i: -scores[i])"
+    }
+  ],
+  "example": "Docs: \"restart the worker after a config change\", \"database backups run nightly\", \"worker crash loop error E42\". Query \"worker E42\" should rank the third doc first, because E42 is rare and exact.",
+  "repo": [
+    "exercises/3.1-bm25/bm25.py: the search above, run on 10 short docs of your own.",
+    "notes/3.1-retrieval.md: the pipeline in your own words and one chunking trade-off.",
+    "retrieval/3.1.md"
+  ],
+  "commit": "git add exercises/3.1-bm25 notes/3.1-retrieval.md retrieval/3.1.md README.md\ngit commit -m \"3.1 retrieval and BM25\"\ngit push",
+  "done": [
+    "BM25 runs and ranks sensible docs first for three queries.",
+    "Notes explain keyword versus dense retrieval and when each helps."
+  ],
+  "quiz": [
+    {
+      "q": "When is BM25 likely to beat embeddings?",
+      "a": "When the query has exact terms like IDs, error codes or names that must match."
+    },
+    {
+      "q": "What is the chunk size trade-off?",
+      "a": "Small chunks are precise but lose context; large chunks keep context but add irrelevant text."
+    },
+    {
+      "q": "What does reranking do?",
+      "a": "Reorders the top retrieved results with a stronger relevance model."
+    }
+  ],
+  "deeper": [
+    {
+      "title": "RAG From Scratch, LangChain",
+      "href": "https://github.com/langchain-ai/rag-from-scratch",
+      "note": "From the post"
+    },
+    {
+      "title": "Stanford CS329Z, Lecture 3: RAG",
+      "href": "https://cs329z.stanford.edu/",
+      "note": "From the post"
+    }
+  ],
+  "reviewPrompt": "Review my work for chunk 3.1, Retrieval: indexing and search.\nLearning objective: Explain the retrieval pipeline and implement a tiny BM25 search.\nLearning approach: Worked example, then faded example.\n\nFiles and repos for this chunk:\n- exercises/3.1-bm25/bm25.py: the search above, run on 10 short docs of your own.\n- notes/3.1-retrieval.md: the pipeline in your own words and one chunking trade-off.\n- retrieval/3.1.md\n\nDefinition of done:\n- BM25 runs and ranks sensible docs first for three queries.\n- Notes explain keyword versus dense retrieval and when each helps.\n\nReview focus:\n- Check that I completed the worked or faded steps myself: look at the commit history and ask me to explain each TODO or step I filled in.\n- Check my reasoning is sound, and that any code runs as the definition of done requires.\n- If a step looks copied without understanding, ask me to explain it.\n\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGrade each definition-of-done item as pass, needs work or fail, with a reason, then give an overall verdict and suggest additions to reviews/revisit.md."
+}

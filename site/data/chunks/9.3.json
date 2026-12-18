@@ -1,0 +1,45 @@
+{
+  "id": "9.3",
+  "mod": "m9",
+  "title": "Milestone 3: capstone on your own tooling",
+  "objective": "Improve one weak spot in your software factory or viva-skills, and measure it with your Milestone 2 eval.",
+  "prereq": "Chunks 9.1, 9.2 and Milestone 2.",
+  "time": "90 minutes, possibly more sittings",
+  "approach": "Project-based learning",
+  "why": "Applying everything to your own system, with a measurement, is the strongest test of what you've learned.",
+  "explain": [
+    "Choose one weak spot you noticed during the plan, such as an agent that ignores the definition of done, tool output that floods context, or missing approval before risky steps.",
+    "Measure it with your eval before the change. Make the change, then measure again. Keep the change small enough to explain.",
+    "Keep the capstone in its own repo or a branch of the tooling repo, whichever suits that project."
+  ],
+  "code": [
+    {
+      "lang": "bash",
+      "text": "# option A: a branch in your tooling repo\ngit checkout -b learning-capstone\n# option B: a separate repo\ngh repo create agents-milestone-3-capstone --private --clone"
+    }
+  ],
+  "repo": [
+    "Capstone repo or branch: the change.",
+    "In agents-learning: reflections/milestone-3.md with before and after eval results and the trade-offs."
+  ],
+  "commit": "git add -A\ngit commit -m \"9.3 capstone change and results\"\ngit push",
+  "done": [
+    "Before and after eval results recorded.",
+    "Change committed in its repo or branch.",
+    "Trade-offs written down."
+  ],
+  "quiz": [
+    {
+      "q": "Why measure before and after?",
+      "a": "Without a baseline you can't tell whether the change helped."
+    }
+  ],
+  "deeper": [
+    {
+      "title": "Stanford CS329Z course site",
+      "href": "https://cs329z.stanford.edu/",
+      "note": "From the post"
+    }
+  ],
+  "reviewPrompt": "Review my work for chunk 9.3, Milestone 3: capstone on your own tooling.\nLearning objective: Improve one weak spot in your software factory or viva-skills, and measure it with your Milestone 2 eval.\nLearning approach: Project-based learning.\n\nFiles and repos for this chunk:\n- Capstone repo or branch: the change.\n- In agents-learning: reflections/milestone-3.md with before and after eval results and the trade-offs.\n\nDefinition of done:\n- Before and after eval results recorded.\n- Change committed in its repo or branch.\n- Trade-offs written down.\n\nReview focus:\n- Do a full code review of the milestone repo, including tests and the design notes or memo.\n- Run a viva-style oral check: ask me to explain the main design decisions, alternatives and trade-offs, one question at a time.\n- Check the self-review of my 10 minute explanation, if there is one, and ask about any point I flagged as weak.\n\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGrade each definition-of-done item as pass, needs work or fail, with a reason, then give an overall verdict and suggest additions to reviews/revisit.md."
+}

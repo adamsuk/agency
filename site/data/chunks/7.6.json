@@ -1,0 +1,39 @@
+{
+  "id": "7.6",
+  "mod": "m7",
+  "title": "Milestone 2: run, analyse and explain",
+  "objective": "Run agents on your task, analyse the results, and give a 10 minute explanation of your eval design.",
+  "prereq": "Chunk 7.5.",
+  "time": "90 minutes",
+  "approach": "Deliberate practice and self-explanation",
+  "why": "Analysis of real runs, followed by explaining the design, turns a working eval into understanding.",
+  "explain": [
+    "Run more than one model or agent if you can, several times each. Record success rates and look at failures in the run artifacts.",
+    "Ask whether failures come from the agent or from your task: an unclear request, a broken environment or a scorer that's too strict. Fix task problems and rerun.",
+    "Write the analysis, then record a 10 minute explanation of what capability you measured, why you designed the task that way, and what the results show."
+  ],
+  "repo": [
+    "In the milestone repo: results, analysis and write-up.",
+    "In agents-learning: reflections/milestone-2.md with your self-review of the explanation."
+  ],
+  "commit": "git add -A\ngit commit -m \"7.6 milestone 2 analysis and explanation\"\ngit push",
+  "done": [
+    "Agents run on your task several times.",
+    "Analysis separates agent failures from task problems.",
+    "10 minute explanation recorded and self-reviewed."
+  ],
+  "quiz": [
+    {
+      "q": "Why check whether a failure comes from the task?",
+      "a": "A flawed task measures the wrong thing, so agent scores can't be trusted."
+    }
+  ],
+  "deeper": [
+    {
+      "title": "Stanford CS329Z Assignment 2: Building an Evaluation Task",
+      "href": "https://github.com/cs329z/assignment2-evals",
+      "note": "From the post"
+    }
+  ],
+  "reviewPrompt": "Review my work for chunk 7.6, Milestone 2: run, analyse and explain.\nLearning objective: Run agents on your task, analyse the results, and give a 10 minute explanation of your eval design.\nLearning approach: Deliberate practice and self-explanation.\n\nFiles and repos for this chunk:\n- In the milestone repo: results, analysis and write-up.\n- In agents-learning: reflections/milestone-2.md with your self-review of the explanation.\n\nDefinition of done:\n- Agents run on your task several times.\n- Analysis separates agent failures from task problems.\n- 10 minute explanation recorded and self-reviewed.\n\nReview focus:\n- Do a full code review of the milestone repo, including tests and the design notes or memo.\n- Run a viva-style oral check: ask me to explain the main design decisions, alternatives and trade-offs, one question at a time.\n- Check the self-review of my 10 minute explanation, if there is one, and ask about any point I flagged as weak.\n\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGrade each definition-of-done item as pass, needs work or fail, with a reason, then give an overall verdict and suggest additions to reviews/revisit.md."
+}

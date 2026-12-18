@@ -1,0 +1,39 @@
+{
+  "id": "4.5",
+  "mod": "m4",
+  "title": "Milestone 1: design memo and 10 minute explanation",
+  "objective": "Finish Assignment 1, write the design memo, and record a 10 minute explanation of your design decisions and trade-offs.",
+  "prereq": "Chunk 4.4.",
+  "time": "60 to 90 minutes",
+  "approach": "Self-explanation and Feynman-style write-up",
+  "why": "Stanford's own check is a short oral defence, and explaining your choices out loud shows whether you understand them.",
+  "explain": [
+    "Run the full test suites, including the final evaluation where simulated users talk to your agent. Try your agent yourself on requests you choose.",
+    "Write the design memo from your design notes. Then record yourself for 10 minutes explaining the main decisions, the alternatives and the trade-offs, as if a Stanford instructor were asking why.",
+    "Listen back. Any point where you hesitated or couldn't justify a choice goes on the revisit list and into notes for a follow-up fix."
+  ],
+  "repo": [
+    "In the milestone repo: final code, write-ups and design memo.",
+    "In agents-learning: reflections/milestone-1.md with your self-review of the recording, and a link to the recording if you keep one."
+  ],
+  "commit": "git add -A\ngit commit -m \"4.5 milestone 1 memo and explanation\"\ngit push",
+  "done": [
+    "All assignment tests pass.",
+    "Design memo written by you.",
+    "10 minute explanation recorded and self-reviewed."
+  ],
+  "quiz": [
+    {
+      "q": "Why explain design decisions out loud?",
+      "a": "It exposes gaps that working code hides, and forces you to justify choices against alternatives."
+    }
+  ],
+  "deeper": [
+    {
+      "title": "Stanford CS329Z Assignment 1: Building an Agent Harness",
+      "href": "https://github.com/cs329z/assignment1-harness",
+      "note": "From the post"
+    }
+  ],
+  "reviewPrompt": "Review my work for chunk 4.5, Milestone 1: design memo and 10 minute explanation.\nLearning objective: Finish Assignment 1, write the design memo, and record a 10 minute explanation of your design decisions and trade-offs.\nLearning approach: Self-explanation and Feynman-style write-up.\n\nFiles and repos for this chunk:\n- In the milestone repo: final code, write-ups and design memo.\n- In agents-learning: reflections/milestone-1.md with your self-review of the recording, and a link to the recording if you keep one.\n\nDefinition of done:\n- All assignment tests pass.\n- Design memo written by you.\n- 10 minute explanation recorded and self-reviewed.\n\nReview focus:\n- Do a full code review of the milestone repo, including tests and the design notes or memo.\n- Run a viva-style oral check: ask me to explain the main design decisions, alternatives and trade-offs, one question at a time.\n- Check the self-review of my 10 minute explanation, if there is one, and ask about any point I flagged as weak.\n\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGrade each definition-of-done item as pass, needs work or fail, with a reason, then give an overall verdict and suggest additions to reviews/revisit.md."
+}

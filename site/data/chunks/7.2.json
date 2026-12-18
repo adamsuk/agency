@@ -1,0 +1,55 @@
+{
+  "id": "7.2",
+  "mod": "m7",
+  "title": "Benchmark design",
+  "objective": "Describe an agent eval task as a request, environment, stopping criteria and scorer, and judge benchmark quality.",
+  "prereq": "Chunk 7.1.",
+  "time": "60 minutes",
+  "approach": "Elaboration",
+  "why": "Designing evals is a judgement skill, and explaining each component's choices builds it.",
+  "explain": [
+    "An agent eval gives the agent a problem statement, lets it act in an environment over multiple turns, and grades the result. A useful way to design one is as four parts: the request, the environment the agent works in, the stopping criteria, and the scorer.",
+    "The request should be realistic and unambiguous. The environment should reflect real conditions, such as a terminal with a real repo. Stopping criteria say when an attempt ends, such as the agent saying it's done or a step limit. The scorer checks the end state, with tests or a rubric.",
+    "Good benchmarks are reliable, hard enough to separate systems, resistant to shortcuts or memorised answers, and cheap enough to run often."
+  ],
+  "concepts": [
+    "Request",
+    "Environment",
+    "Stopping criteria",
+    "Scorer",
+    "Benchmark quality"
+  ],
+  "example": "Task: fix a failing test. Request: the issue text. Environment: a container with the repo at the buggy commit. Stopping: the agent submits or hits 30 steps. Scorer: run the test suite; the previously failing tests must pass and others must still pass.",
+  "repo": [
+    "notes/7.2-benchmark-design.md: one eval task from your work described as the four parts.",
+    "retrieval/7.2.md"
+  ],
+  "commit": "git add notes/7.2-benchmark-design.md retrieval/7.2.md README.md\ngit commit -m \"7.2 benchmark design\"\ngit push",
+  "done": [
+    "One task described with all four parts.",
+    "Self-check answered from memory."
+  ],
+  "quiz": [
+    {
+      "q": "What are the four parts of an agent eval task?",
+      "a": "Request, environment, stopping criteria and scorer."
+    },
+    {
+      "q": "Why check that other tests still pass?",
+      "a": "To catch fixes that break something else or pass by cheating the target test."
+    }
+  ],
+  "deeper": [
+    {
+      "title": "How to Evaluate AI Agents: Benchmark Design, John Yang (CS329Z Lecture 12)",
+      "href": "https://www.youtube.com/watch?v=_iVIugwpiUI",
+      "note": "From the post"
+    },
+    {
+      "title": "Demystifying Evals for AI Agents, Anthropic, January 2026",
+      "href": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+      "note": "Addition"
+    }
+  ],
+  "reviewPrompt": "Review my work for chunk 7.2, Benchmark design.\nLearning objective: Describe an agent eval task as a request, environment, stopping criteria and scorer, and judge benchmark quality.\nLearning approach: Elaboration.\n\nFiles and repos for this chunk:\n- notes/7.2-benchmark-design.md: one eval task from your work described as the four parts.\n- retrieval/7.2.md\n\nDefinition of done:\n- One task described with all four parts.\n- Self-check answered from memory.\n\nReview focus:\n- Do a code review of the exercise or project files: correctness, tests, error handling, tool design and safety.\n- Then ask viva-style questions about the design decisions: why this way, what alternatives, what trade-offs.\n- Check the notes or reflections explain failures and fixes in my own words.\n\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGrade each definition-of-done item as pass, needs work or fail, with a reason, then give an overall verdict and suggest additions to reviews/revisit.md."
+}

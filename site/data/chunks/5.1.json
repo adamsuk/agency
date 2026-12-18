@@ -1,0 +1,60 @@
+{
+  "id": "5.1",
+  "mod": "m5",
+  "title": "Reasoning and acting patterns",
+  "objective": "Explain ReAct, planning patterns and CodeAct, and when each fits.",
+  "prereq": "Milestone 1.",
+  "time": "60 minutes",
+  "approach": "Worked examples",
+  "why": "Patterns are easier to grasp from short worked traces than from definitions.",
+  "explain": [
+    "ReAct alternates reasoning and acting: the model writes a short thought, takes an action such as a tool call, reads the observation, and repeats. Your Module 2 loop is close to this.",
+    "Planning patterns ask the model to make a plan first, then carry it out, sometimes revising the plan as results come in. This helps on longer tasks but adds calls, and plans go stale.",
+    "CodeAct has the model act by writing code that runs, instead of calling fixed tools. One code action can do what several tool calls would, which suits data work and automation.",
+    "Workflows have their own composable patterns, such as chaining steps, routing to different paths, running steps in parallel, and a loop where one call generates and another checks."
+  ],
+  "concepts": [
+    "ReAct",
+    "Plan then execute",
+    "CodeAct",
+    "Workflow patterns: chain, route, parallel, evaluator loop"
+  ],
+  "code": [
+    {
+      "lang": "text",
+      "text": "ReAct trace (illustrative)\nThought: I need the failing test name first.\nAction: run_command(\"pytest -q\")\nObservation: 1 failed, tests/test_api.py::test_timeout\nThought: Look at that test.\nAction: read_file(\"tests/test_api.py\")\nObservation: assert elapsed < 1.0\nAnswer: The timeout test fails because ..."
+    }
+  ],
+  "repo": [
+    "notes/5.1-patterns.md: each pattern, a trace in your own words, and when you'd use it.",
+    "retrieval/5.1.md"
+  ],
+  "commit": "git add notes/5.1-patterns.md retrieval/5.1.md README.md\ngit commit -m \"5.1 reasoning and acting patterns\"\ngit push",
+  "done": [
+    "Notes cover all four pattern groups with when each fits.",
+    "Self-check answered from memory."
+  ],
+  "quiz": [
+    {
+      "q": "What are the three repeating parts of ReAct?",
+      "a": "Thought, action and observation."
+    },
+    {
+      "q": "When does CodeAct help?",
+      "a": "When one piece of generated code can do what many fixed tool calls would, such as data processing."
+    }
+  ],
+  "deeper": [
+    {
+      "title": "Stanford CS329Z, Lecture 6: Agent Design Patterns",
+      "href": "https://cs329z.stanford.edu/",
+      "note": "From the post"
+    },
+    {
+      "title": "Microsoft AI Agents for Beginners, Lesson 7: Planning",
+      "href": "https://github.com/microsoft/ai-agents-for-beginners/blob/main/07-planning-design/README.md",
+      "note": "From the post (the repo)"
+    }
+  ],
+  "reviewPrompt": "Review my work for chunk 5.1, Reasoning and acting patterns.\nLearning objective: Explain ReAct, planning patterns and CodeAct, and when each fits.\nLearning approach: Worked examples.\n\nFiles and repos for this chunk:\n- notes/5.1-patterns.md: each pattern, a trace in your own words, and when you'd use it.\n- retrieval/5.1.md\n\nDefinition of done:\n- Notes cover all four pattern groups with when each fits.\n- Self-check answered from memory.\n\nReview focus:\n- Check that I completed the worked or faded steps myself: look at the commit history and ask me to explain each TODO or step I filled in.\n- Check my reasoning is sound, and that any code runs as the definition of done requires.\n- If a step looks copied without understanding, ask me to explain it.\n\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGrade each definition-of-done item as pass, needs work or fail, with a reason, then give an overall verdict and suggest additions to reviews/revisit.md."
+}

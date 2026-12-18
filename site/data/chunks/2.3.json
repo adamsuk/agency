@@ -1,0 +1,39 @@
+{
+  "id": "2.3",
+  "mod": "m2",
+  "title": "Deliberate practice: break your agent on purpose",
+  "objective": "Find and handle the failure cases a simple loop hits: missing files, bad arguments, repeated calls and runaway loops.",
+  "prereq": "Chunk 2.2.",
+  "time": "60 minutes",
+  "approach": "Deliberate practice",
+  "why": "Targeted practice on specific weak spots, with quick feedback from transcripts, improves the parts that matter most.",
+  "explain": [
+    "Give your agent tasks designed to fail: a file that doesn't exist, a path outside the project, an edit that matches twice, and a task it can't do. Watch what it does in the transcript.",
+    "Then improve the loop. Useful changes: clear error messages, a check for the same failing call repeated several times, a cap on tool output size, and asking for confirmation before edits if you want.",
+    "Rerun the same failing tasks and compare transcripts before and after."
+  ],
+  "repo": [
+    "exercises/2.3-failures/: the agent after fixes, plus before and after transcripts.",
+    "notes/2.3-failures.md: a table of failure, what happened, what you changed."
+  ],
+  "commit": "git add exercises/2.3-failures notes/2.3-failures.md README.md\ngit commit -m \"2.3 deliberate practice on agent failures\"\ngit push",
+  "done": [
+    "At least four failure tasks tried.",
+    "Each failure has a recorded fix or a reason it's left alone.",
+    "Before and after transcripts committed."
+  ],
+  "quiz": [
+    {
+      "q": "What does a transcript show that a final answer doesn't?",
+      "a": "Where the run went wrong: which tool call, which error, and how the model reacted."
+    }
+  ],
+  "deeper": [
+    {
+      "title": "Microsoft AI Agents for Beginners, Lesson 3: Agentic Design Patterns",
+      "href": "https://github.com/microsoft/ai-agents-for-beginners/blob/main/03-agentic-design-patterns/README.md",
+      "note": "From the post (the repo)"
+    }
+  ],
+  "reviewPrompt": "Review my work for chunk 2.3, Deliberate practice: break your agent on purpose.\nLearning objective: Find and handle the failure cases a simple loop hits: missing files, bad arguments, repeated calls and runaway loops.\nLearning approach: Deliberate practice.\n\nFiles and repos for this chunk:\n- exercises/2.3-failures/: the agent after fixes, plus before and after transcripts.\n- notes/2.3-failures.md: a table of failure, what happened, what you changed.\n\nDefinition of done:\n- At least four failure tasks tried.\n- Each failure has a recorded fix or a reason it's left alone.\n- Before and after transcripts committed.\n\nReview focus:\n- Do a code review of the exercise or project files: correctness, tests, error handling, tool design and safety.\n- Then ask viva-style questions about the design decisions: why this way, what alternatives, what trade-offs.\n- Check the notes or reflections explain failures and fixes in my own words.\n\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGrade each definition-of-done item as pass, needs work or fail, with a reason, then give an overall verdict and suggest additions to reviews/revisit.md."
+}

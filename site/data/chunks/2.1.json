@@ -1,0 +1,60 @@
+{
+  "id": "2.1",
+  "mod": "m2",
+  "title": "Worked example: a minimal agent loop",
+  "objective": "Read and run a complete, minimal agent loop and explain every line.",
+  "prereq": "Module 1.",
+  "time": "60 to 75 minutes",
+  "approach": "Worked example",
+  "why": "For a new technical pattern, studying a full solution first lowers cognitive load before you write your own (Paas and van Merriënboer, 2020).",
+  "explain": [
+    "A minimal agent is a loop. You send the conversation and a list of tools to the model. If the model replies with text, you're done. If it asks for a tool, your code runs the tool, adds the result to the conversation and calls the model again. Stop when the model answers or a step limit is hit.",
+    "The model never runs anything itself. It only asks. Your code decides whether to run the tool, what to return and what to do on errors.",
+    "The example below is written for this Page in Python-style pseudocode, so it works with any provider's tool-calling API. Thorsten Ball's article builds the same idea in Go with real API calls, and is worth typing out afterwards."
+  ],
+  "concepts": [
+    "The loop",
+    "Tool definitions (name, description, input schema)",
+    "Tool results fed back as messages",
+    "Step limit"
+  ],
+  "code": [
+    {
+      "lang": "python",
+      "text": "TOOLS = [{\n    \"name\": \"read_file\",\n    \"description\": \"Read a text file and return its contents.\",\n    \"input_schema\": {\"type\": \"object\",\n        \"properties\": {\"path\": {\"type\": \"string\"}},\n        \"required\": [\"path\"]},\n}]\n\ndef read_file(path):\n    with open(path) as f:\n        return f.read()\n\nRUN = {\"read_file\": read_file}\n\ndef run_agent(task, max_steps=10):\n    messages = [{\"role\": \"user\", \"content\": task}]\n    for step in range(max_steps):\n        reply = call_model(messages, tools=TOOLS)   # provider SDK call\n        messages.append(reply.as_message())\n        if not reply.tool_calls:\n            return reply.text                       # model is done\n        for call in reply.tool_calls:\n            try:\n                result = RUN[call.name](**call.args)\n            except Exception as e:\n                result = f\"Error: {e}\"              # let the model see and recover\n            messages.append(tool_result(call.id, result))\n    return \"Stopped: step limit reached\""
+    }
+  ],
+  "example": "Task: \"What does config.yaml say about retries?\" Step 1: the model asks for read_file with path config.yaml. Your code reads it and returns the text. Step 2: the model answers from that text with no tool call, and the loop ends.",
+  "repo": [
+    "exercises/2.1-loop/agent.py: the worked example, typed out by you and wired to a real model.",
+    "notes/2.1-loop.md: a line-by-line explanation in your own words.",
+    "retrieval/2.1.md"
+  ],
+  "commit": "git add exercises/2.1-loop notes/2.1-loop.md retrieval/2.1.md README.md\ngit commit -m \"2.1 worked example, minimal agent loop\"\ngit push",
+  "done": [
+    "The loop runs and answers a question that needs reading a file.",
+    "Your notes explain every part, including why errors are returned to the model."
+  ],
+  "quiz": [
+    {
+      "q": "Who executes a tool call?",
+      "a": "Your code. The model only requests it."
+    },
+    {
+      "q": "Why return tool errors to the model instead of crashing?",
+      "a": "The model can often recover, for example by trying a different path or command."
+    },
+    {
+      "q": "Why have a step limit?",
+      "a": "To stop loops that never finish and cap cost."
+    }
+  ],
+  "deeper": [
+    {
+      "title": "How to Build an Agent, Thorsten Ball, April 2025",
+      "href": "https://ampcode.com/notes/how-to-build-an-agent",
+      "note": "From the post"
+    }
+  ],
+  "reviewPrompt": "Review my work for chunk 2.1, Worked example: a minimal agent loop.\nLearning objective: Read and run a complete, minimal agent loop and explain every line.\nLearning approach: Worked example.\n\nFiles and repos for this chunk:\n- exercises/2.1-loop/agent.py: the worked example, typed out by you and wired to a real model.\n- notes/2.1-loop.md: a line-by-line explanation in your own words.\n- retrieval/2.1.md\n\nDefinition of done:\n- The loop runs and answers a question that needs reading a file.\n- Your notes explain every part, including why errors are returned to the model.\n\nReview focus:\n- Check that I completed the worked or faded steps myself: look at the commit history and ask me to explain each TODO or step I filled in.\n- Check my reasoning is sound, and that any code runs as the definition of done requires.\n- If a step looks copied without understanding, ask me to explain it.\n\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGrade each definition-of-done item as pass, needs work or fail, with a reason, then give an overall verdict and suggest additions to reviews/revisit.md."
+}

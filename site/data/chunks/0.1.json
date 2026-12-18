@@ -1,0 +1,52 @@
+{
+  "id": "0.1",
+  "mod": "m0",
+  "title": "Set up your learning repo",
+  "objective": "Create a private GitHub repo that holds your notes, exercise code, retrieval answers and reflections for the whole plan.",
+  "prereq": "Git and the GitHub CLI (gh) installed and signed in (gh auth login).",
+  "time": "30 to 40 minutes",
+  "approach": "Accountability and a visible record",
+  "why": "Self-paced courses have low completion (Jordan, 2015), and a dated commit history plus a learning log gives you deadlines and proof of progress.",
+  "explain": [
+    "You'll keep one repo, agents-learning, for notes and small exercises. The three milestone projects get their own repos later, and your learning log links to them.",
+    "The README is your learning log: one row per chunk with the date, what you committed and how the self-check went. The notes folder gets one file per chunk. Retrieval answers go in their own folder so reviews are easy to find. Reflections hold the longer explain-it-back pieces.",
+    "Commit at the end of every chunk, even if the work is rough. The commit dates are what make the spaced reviews easy to schedule: look back at what you committed 1, 7 and 21 days ago."
+  ],
+  "code": [
+    {
+      "lang": "bash",
+      "text": "gh repo create agents-learning --private --clone\ncd agents-learning\nmkdir -p notes exercises retrieval reflections reviews\ntouch notes/.gitkeep exercises/.gitkeep retrieval/.gitkeep reflections/.gitkeep reviews/.gitkeep"
+    },
+    {
+      "lang": "text",
+      "text": "agents-learning/\n  README.md                 learning log, one row per chunk\n  notes/                    one file per chunk, e.g. notes/1.1-foundations.md\n  exercises/                small code, one folder per chunk\n  retrieval/                answers to self-check questions, written from memory\n  reflections/              explain-it-back write-ups and design memos\n  reviews/                  spaced review answers (1, 7 and 21 days)"
+    },
+    {
+      "lang": "markdown",
+      "text": "# Learning log\n\nPlan: Learning AI agents and agentic systems (async)\n\n| Chunk | Date | What I committed | Self-check score | Revisit on |\n|---|---|---|---|---|\n| 0.1 Setup | YYYY-MM-DD | repo structure | n/a | |\n\n## Milestone projects\n- Milestone 1 (Assignment 1 harness): link\n- Milestone 2 (Assignment 2 evals): link\n- Milestone 3 (capstone): link"
+    }
+  ],
+  "repo": [
+    "Create the repo and folders above.",
+    "Add README.md with the learning log table.",
+    "Add a row for chunk 0.1."
+  ],
+  "commit": "git add .\ngit commit -m \"0.1 set up learning repo\"\ngit push -u origin main",
+  "done": [
+    "The private repo agents-learning exists on your GitHub.",
+    "The folder structure and learning log are committed and pushed."
+  ],
+  "quiz": [
+    {
+      "q": "Why keep retrieval answers in their own folder?",
+      "a": "So that on review days you can find your earlier answers quickly, retry the questions cold and compare."
+    }
+  ],
+  "deeper": [
+    {
+      "title": "GitHub CLI manual, gh repo create",
+      "href": "https://cli.github.com/manual/gh_repo_create"
+    }
+  ],
+  "reviewPrompt": "Review my work for chunk 0.1, Set up your learning repo.\nLearning objective: Create a private GitHub repo that holds your notes, exercise code, retrieval answers and reflections for the whole plan.\nLearning approach: Accountability and a visible record.\n\nFiles and repos for this chunk:\n- Create the repo and folders above.\n- Add README.md with the learning log table.\n- Add a row for chunk 0.1.\n\nDefinition of done:\n- The private repo agents-learning exists on your GitHub.\n- The folder structure and learning log are committed and pushed.\n\nReview focus:\n- Check the repo structure, the README.md learning log and REVIEWER.md exist and are pushed.\n- Ask me how I plan to use the log and the review branches.\n\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGrade each definition-of-done item as pass, needs work or fail, with a reason, then give an overall verdict and suggest additions to reviews/revisit.md."
+}

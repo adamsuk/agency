@@ -1,0 +1,46 @@
+{
+  "id": "7.4",
+  "mod": "m7",
+  "title": "Milestone 2 setup: run existing eval tasks",
+  "objective": "Set up Stanford Assignment 2 in its own repo and run agents on existing benchmark tasks.",
+  "prereq": "Chunks 7.1 to 7.3.",
+  "time": "90 minutes",
+  "approach": "Worked example and project-based learning",
+  "why": "Running existing tasks first shows how a task, run and verification fit together before you design your own.",
+  "explain": [
+    "Assignment 2 asks you to build an evaluation task for an agent from the ground up: decide what capability to measure, design a task that measures it, and analyse model performance.",
+    "It uses the Harbor framework to represent tasks and run agents, including mini-SWE-agent, in containers. You need uv and Docker.",
+    "The early sections walk you through how a task is represented, how an attempt runs, how verification is isolated, and what artifacts a run produces. Then you run models on tasks from existing benchmarks."
+  ],
+  "code": [
+    {
+      "lang": "bash",
+      "text": "gh repo fork cs329z/assignment2-evals --clone --fork-name agents-milestone-2-evals\ncd agents-milestone-2-evals\ncp .env.example .env      # add your API key, never commit .env\nuv sync\nuv run harbor --version"
+    }
+  ],
+  "repo": [
+    "This milestone lives in its own repo, agents-milestone-2-evals.",
+    "In agents-learning: link it under Milestone projects in README.md.",
+    "In agents-learning: notes/7.4-harbor.md describing a task, a run and its artifacts in the four-part frame."
+  ],
+  "commit": "git add -A\ngit commit -m \"7.4 milestone 2 setup and existing tasks\"\ngit push",
+  "done": [
+    "Harbor runs.",
+    "At least one existing task run, with its artifacts read.",
+    "Notes describe the run using request, environment, stopping and scorer."
+  ],
+  "quiz": [
+    {
+      "q": "Why run existing tasks before writing your own?",
+      "a": "They show the structure and artifacts of a working eval, which your own task needs to match."
+    }
+  ],
+  "deeper": [
+    {
+      "title": "Stanford CS329Z Assignment 2: Building an Evaluation Task",
+      "href": "https://github.com/cs329z/assignment2-evals",
+      "note": "From the post"
+    }
+  ],
+  "reviewPrompt": "Review my work for chunk 7.4, Milestone 2 setup: run existing eval tasks.\nLearning objective: Set up Stanford Assignment 2 in its own repo and run agents on existing benchmark tasks.\nLearning approach: Worked example and project-based learning.\n\nFiles and repos for this chunk:\n- This milestone lives in its own repo, agents-milestone-2-evals.\n- In agents-learning: link it under Milestone projects in README.md.\n- In agents-learning: notes/7.4-harbor.md describing a task, a run and its artifacts in the four-part frame.\n\nDefinition of done:\n- Harbor runs.\n- At least one existing task run, with its artifacts read.\n- Notes describe the run using request, environment, stopping and scorer.\n\nReview focus:\n- Do a code review of the exercise or project files: correctness, tests, error handling, tool design and safety.\n- Then ask viva-style questions about the design decisions: why this way, what alternatives, what trade-offs.\n- Check the notes or reflections explain failures and fixes in my own words.\n\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGrade each definition-of-done item as pass, needs work or fail, with a reason, then give an overall verdict and suggest additions to reviews/revisit.md."
+}

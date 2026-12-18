@@ -1,0 +1,49 @@
+{
+  "id": "9.1",
+  "mod": "m9",
+  "title": "How coding agents work",
+  "objective": "Explain the architecture of coding agents and why the scaffold matters.",
+  "prereq": "Module 8.",
+  "time": "60 minutes",
+  "approach": "Elaboration",
+  "why": "You use coding agents daily, so explaining their design choices connects new ideas to what you already know.",
+  "explain": [
+    "Coding agents such as SWE-agent, Claude Code and OpenHands share a shape: a model, a loop, and tools for reading, searching, editing and running commands, inside a scaffold that manages context, permissions and limits.",
+    "The scaffold is a design decision. How files are shown, how edits are applied, how output is trimmed and how errors are reported all change how well the same model performs.",
+    "Long-running work adds problems: keeping track of progress across context windows, leaving clear state for the next session, and checking work before declaring it done."
+  ],
+  "concepts": [
+    "Coding agent architecture",
+    "Agent-computer interface",
+    "Scaffold as a design decision",
+    "Long-running harnesses"
+  ],
+  "repo": [
+    "notes/9.1-coding-agents.md: the scaffold choices in a coding agent you use, and what you'd change.",
+    "retrieval/9.1.md"
+  ],
+  "commit": "git add notes/9.1-coding-agents.md retrieval/9.1.md README.md\ngit commit -m \"9.1 how coding agents work\"\ngit push",
+  "done": [
+    "Notes describe scaffold choices and one change you'd make.",
+    "Self-check answered from memory."
+  ],
+  "quiz": [
+    {
+      "q": "What is a scaffold?",
+      "a": "The harness around the model: tools, prompts, loop, context handling and limits."
+    }
+  ],
+  "deeper": [
+    {
+      "title": "How Coding Agents Work, Stanford CS329Z Lecture 15",
+      "href": "https://youtu.be/kx6314HoVPI",
+      "note": "From the post (course schedule)"
+    },
+    {
+      "title": "Effective Harnesses for Long-Running Agents, Anthropic, 2025",
+      "href": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents",
+      "note": "Addition"
+    }
+  ],
+  "reviewPrompt": "Review my work for chunk 9.1, How coding agents work.\nLearning objective: Explain the architecture of coding agents and why the scaffold matters.\nLearning approach: Elaboration.\n\nFiles and repos for this chunk:\n- notes/9.1-coding-agents.md: the scaffold choices in a coding agent you use, and what you'd change.\n- retrieval/9.1.md\n\nDefinition of done:\n- Notes describe scaffold choices and one change you'd make.\n- Self-check answered from memory.\n\nReview focus:\n- Probe my reasoning: ask why I made each claim, what alternative I rejected, and when my choice would be wrong.\n- Ask for an example from my own work for each main idea.\n\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGrade each definition-of-done item as pass, needs work or fail, with a reason, then give an overall verdict and suggest additions to reviews/revisit.md."
+}

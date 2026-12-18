@@ -1,0 +1,36 @@
+{
+  "id": "9.4",
+  "mod": "m9",
+  "title": "Consolidation: explain it back",
+  "objective": "Write a Feynman-style explanation of how to build and evaluate an agent, as if teaching a colleague.",
+  "prereq": "Chunk 9.3.",
+  "time": "45 to 60 minutes",
+  "approach": "Feynman-style write-up, optionally learning in public",
+  "why": "Teaching the whole topic in plain words exposes gaps across modules and consolidates them.",
+  "explain": [
+    "Write a short guide, 500 to 800 words, explaining to a colleague how an agent works, how to build one, and how to know it works. Use plain words and your own examples.",
+    "Where you get stuck or vague, note the gap, go back to that chunk, and rewrite.",
+    "If you want, share it with your team or as a draft post later. That's optional."
+  ],
+  "repo": [
+    "reflections/9.4-explain-it-back.md: the guide and a list of gaps you found."
+  ],
+  "commit": "git add reflections/9.4-explain-it-back.md README.md\ngit commit -m \"9.4 explain it back\"\ngit push",
+  "done": [
+    "Guide written in plain words.",
+    "Gaps listed and revisited."
+  ],
+  "quiz": [
+    {
+      "q": "What does getting stuck while explaining show?",
+      "a": "A gap in understanding to go back and fix."
+    }
+  ],
+  "deeper": [
+    {
+      "title": "The LinkedIn post by Suresh G.",
+      "href": "https://www.linkedin.com/posts/suresh-g-688608191_stanford-allows-students-to-use-ai-to-write-share-7539561974200709120-vSuf/"
+    }
+  ],
+  "reviewPrompt": "Review my work for chunk 9.4, Consolidation: explain it back.\nLearning objective: Write a Feynman-style explanation of how to build and evaluate an agent, as if teaching a colleague.\nLearning approach: Feynman-style write-up, optionally learning in public.\n\nFiles and repos for this chunk:\n- reflections/9.4-explain-it-back.md: the guide and a list of gaps you found.\n\nDefinition of done:\n- Guide written in plain words.\n- Gaps listed and revisited.\n\nReview focus:\n- Check my write-up for gaps, vague spots and jargon that isn't explained.\n- Ask me to explain any jargon in plain words, and check the listed gaps were revisited.\n\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGrade each definition-of-done item as pass, needs work or fail, with a reason, then give an overall verdict and suggest additions to reviews/revisit.md."
+}
