@@ -218,7 +218,73 @@
     menuBtn.setAttribute("aria-expanded", "false");
   }
 
+  function isChunkPage() {
+    return /(?:^|\/)chunk\.html$/.test(location.pathname || "");
+  }
+
+  function pageQuery(name) {
+    var q = location.search.charAt(0) === "?" ? location.search.slice(1) : location.search;
+    if (!q) return "";
+    var parts = q.split("&");
+    for (var i = 0; i < parts.length; i++) {
+      var eq = parts[i].indexOf("=");
+      var k = eq < 0 ? parts[i] : parts[i].slice(0, eq);
+      var v = eq < 0 ? "" : parts[i].slice(eq + 1);
+      try { k = decodeURIComponent(k.replace(/\+/g, " ")); } catch (e) { /* keep raw key */ }
+      if (k !== name) continue;
+      try { return decodeURIComponent(v.replace(/\+/g, " ")); } catch (e2) { return v; }
+    }
+    return "";
+  }
+
+  function hashChunkId(order) {
+    var raw = (location.hash || "").slice(1);
+    if (!raw) return "";
+    try { raw = decodeURIComponent(raw); } catch (e) { /* keep raw hash */ }
+    if (raw.indexOf("chunk-") === 0) raw = raw.slice(6);
+    return order.indexOf(raw) === -1 ? "" : raw;
+  }
+
+  // Old index links (#chunk-3.2 or #3.2) open the matching chunk page.
+  function redirectHashChunk() {
+    if (isChunkPage() || !course || !course.chunkOrder) return false;
+    var id = hashChunkId(course.chunkOrder);
+    if (!id) return false;
+    location.replace("chunk.html?id=" + encodeURIComponent(id));
+    return true;
+  }
+
+  function prepareChunkSidebar(activeId) {
+    var brand = document.querySelector("a.brand");
+    if (brand) brand.setAttribute("href", "index.html#overview");
+    sidebar.querySelectorAll("a").forEach(function (a) {
+      var href = a.getAttribute("href") || "";
+      var cid = href.indexOf("#chunk-") === 0 ? href.slice("#chunk-".length) : "";
+      if (cid) {
+        a.setAttribute("href", "chunk.html?id=" + encodeURIComponent(cid));
+        a.classList.toggle("active", cid === activeId);
+      } else if (href.charAt(0) === "#") {
+        a.setAttribute("href", "index.html" + href);
+        a.classList.remove("active");
+      }
+    });
+  }
+
+  function renderChunkPage() {
+    var id = pageQuery("id");
+    var rec = id ? chunkById[id] : null;
+    var c = rec && rec.id === id ? rec : null;
+    prepareChunkSidebar(c ? c.id : "");
+    if (!c) {
+      main.innerHTML = '<p>Chunk not found. <a href="index.html">Back to the course</a></p>';
+      return;
+    }
+    document.title = c.id + " " + c.title;
+    main.innerHTML = chunkHtml(c);
+  }
+
   function goToHash() {
+    if (redirectHashChunk()) return;
     var id = decodeURIComponent((location.hash || "").slice(1));
     if (!id) return;
     var el = document.getElementById(id);
@@ -282,15 +348,18 @@
 
   getJson("data/course.json").then(function (c) {
     course = c;
+    // Hold the promise so the long page does not flash before the browser leaves.
+    if (redirectHashChunk()) return new Promise(function () {});
     return Promise.all(course.chunkOrder.map(function (id) { return getJson("data/chunks/" + id + ".json"); }));
   }).then(function (list) {
     chunks = list;
     chunks.forEach(function (c) { chunkById[c.id] = c; });
     sidebar.innerHTML = sidebarHtml();
-    main.innerHTML = overview() + modulesHtml() + closing();
+    if (isChunkPage()) renderChunkPage();
+    else main.innerHTML = overview() + modulesHtml() + closing();
     wire();
     refreshProgress();
-    goToHash();
+    if (!isChunkPage()) goToHash();
     document.body.setAttribute("data-ready", "true");
   }).catch(function (err) {
     main.innerHTML = "<p>Could not load the course content. " + esc(err.message) + "</p>";
