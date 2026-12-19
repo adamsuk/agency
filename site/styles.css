@@ -68,9 +68,20 @@ h2 { font-size: 23px; margin: 40px 0 10px; padding-top: 8px; border-top: 1px sol
 h3 { font-size: 18px; margin: 22px 0 8px; }
 .meta { color: var(--muted); margin: 0 0 20px; }
 section.block { scroll-margin-top: 64px; }
-.module-head { margin-top: 44px; }
+.module-head { margin-top: 44px; scroll-margin-top: 64px; }
 .module-head h2 { border-top: none; margin-top: 0; }
 .module-goal { color: var(--muted); }
+ul.contents { list-style: none; padding: 0; margin: 0; }
+ul.contents li { border-bottom: 1px solid var(--line); }
+ul.contents a {
+  display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline;
+  padding: 8px 4px; color: var(--ink); text-decoration: none;
+}
+ul.contents a:hover { background: var(--accent-soft); }
+ul.contents .tick { color: var(--done); width: 1em; flex: none; text-align: center; }
+ul.contents .cid { width: 2.6em; flex: none; font-weight: 650; }
+ul.contents .ctitle { flex: 1 1 12em; min-width: 10em; }
+ul.contents .ctime { margin-left: auto; color: var(--muted); font-size: 13px; }
 article.chunk {
   background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 18px 20px; margin: 18px 0; scroll-margin-top: 64px;
@@ -117,8 +128,11 @@ th { color: var(--muted); font-weight: 600; }
 .progressbar { height: 8px; background: var(--code-bg); border-radius: 99px; overflow: hidden; margin: 8px 0 14px; }
 .progressbar > div { height: 100%; background: var(--done); width: 0; }
 .small { font-size: 14px; color: var(--muted); }
-.pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 22px; }
+.pager { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 22px; }
 .pager a { text-decoration: none; }
+.pager > :first-child,
+.pager > :last-child { flex: 1; }
+.pager > :last-child { text-align: right; }
 .footer { margin-top: 50px; color: var(--muted); font-size: 14px; }
 .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 25; }
 @media (max-width: 860px) {
@@ -131,6 +145,7 @@ th { color: var(--muted); font-weight: 600; }
   }
   .sidebar.open { transform: translateX(0); }
   main { padding: 18px 16px 60px; }
+  .pager { flex-wrap: wrap; }
   dl.facts { grid-template-columns: 1fr; gap: 0; }
   dl.facts dd { margin-bottom: 8px; }
   h1 { font-size: 25px; }

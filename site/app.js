@@ -40,6 +40,7 @@
   }
   function moduleOf(id) { return course.modules.filter(function (m) { return m.id === id; })[0]; }
   function chunksIn(mod) { return chunks.filter(function (c) { return c.mod === mod; }); }
+  function chunkHref(id) { return "chunk.html?id=" + encodeURIComponent(id); }
 
   var milestones = [
     { id: "milestone-1", text: "Milestone 1: Assignment 1 done, memo written, 10 minute explanation recorded", meta: "4.5" },
@@ -53,7 +54,7 @@
 
     h.push('<section class="block" id="how-this-works"><h2>How this works</h2>');
     h.push("<p>This is a self-contained path through AI agents and agentic systems, pitched for someone who already ships code with agents. Each chunk teaches the core ideas on this Page, with explanations, examples and code. The source links are there if you want to go deeper.</p>");
-    h.push("<p>Work through the chunks in order. Every chunk says what to learn, what you need first, how long it takes, which learning approach it uses, what to commit to your GitHub repo, and how to know you're done. Use the contents menu to jump to a module or a single chunk.</p>");
+    h.push("<p>Work through the chunks in order. Every chunk says what to learn, what you need first, how long it takes, which learning approach it uses, what to commit to your GitHub repo, and how to know you're done. Use the contents list or the menu to open a module or a single chunk.</p>");
     h.push('<div class="callout"><strong>Borrow Stanford\'s check</strong>Stanford lets students use AI to write code, then gives them 10 minutes to explain their design decisions and trade-offs. The milestones do the same. If you can\'t explain why, you haven\'t learned it yet.</div></section>');
 
     h.push('<section class="block" id="reviewer"><h2>Using your own agentic reviewer</h2>');
@@ -127,11 +128,20 @@
     return h.join("\n");
   }
 
-  function modulesHtml() {
-    var h = ['<section class="block" id="chunks"><h2>Chunks</h2>'];
+  function contentsHtml() {
+    var h = ['<section class="block" id="contents"><h2>Contents</h2>'];
+    h.push("<p>Open a chunk to read it on its own page. A tick means that chunk is marked done.</p>");
     course.modules.forEach(function (m) {
       h.push('<div class="module-head" id="module-' + esc(m.id) + '"><h2>' + esc(m.label) + '</h2><p class="module-goal">' + esc(m.goal) + "</p></div>");
-      chunksIn(m.id).forEach(function (c) { h.push(chunkHtml(c)); });
+      h.push('<ul class="contents">');
+      chunksIn(m.id).forEach(function (c) {
+        h.push('<li><a href="' + esc(chunkHref(c.id)) + '">' +
+          '<span class="tick" data-tick="chunk-' + esc(c.id) + '"></span>' +
+          '<span class="cid">' + esc(c.id) + "</span>" +
+          '<span class="ctitle">' + esc(c.title) + "</span>" +
+          '<span class="ctime">' + esc(c.time) + "</span></a></li>");
+      });
+      h.push("</ul>");
     });
     h.push("</section>");
     return h.join("\n");
@@ -178,7 +188,7 @@
     course.modules.forEach(function (m) {
       h.push('<a class="mod" href="#module-' + esc(m.id) + '"><span class="tick"></span>' + esc(m.label) + "</a>");
       chunksIn(m.id).forEach(function (c) {
-        h.push('<a href="#chunk-' + esc(c.id) + '" data-nav="chunk-' + esc(c.id) + '"><span class="tick" data-tick="chunk-' + esc(c.id) + '"></span>' + esc(c.id + " " + c.title) + "</a>");
+        h.push('<a href="' + esc(chunkHref(c.id)) + '" data-nav="chunk-' + esc(c.id) + '"><span class="tick" data-tick="chunk-' + esc(c.id) + '"></span>' + esc(c.id + " " + c.title) + "</a>");
       });
     });
     h.push('<div class="group">More</div>');
@@ -200,8 +210,9 @@
     chunks.forEach(function (c) {
       var on = !!progress["chunk-" + c.id];
       if (on) done++;
-      var t = sidebar.querySelector('[data-tick="chunk-' + c.id + '"]');
-      if (t) t.textContent = on ? "\u2713" : "";
+      document.querySelectorAll('[data-tick="chunk-' + c.id + '"]').forEach(function (t) {
+        t.textContent = on ? "\u2713" : "";
+      });
     });
     var pct = chunks.length ? Math.round((done / chunks.length) * 100) : 0;
     var fill = document.getElementById("progressFill");
@@ -254,14 +265,50 @@
     return true;
   }
 
+  function chunkLinkId(href) {
+    if (!href) return "";
+    if (href.indexOf("#chunk-") === 0) return href.slice("#chunk-".length);
+    var prefix = "chunk.html?id=";
+    if (href.indexOf(prefix) !== 0) return "";
+    var v = href.slice(prefix.length);
+    try { return decodeURIComponent(v.replace(/\+/g, " ")); } catch (e) { return v; }
+  }
+
+  function orderedChunk(id, delta) {
+    var order = course.chunkOrder || [];
+    var i = order.indexOf(id);
+    if (i < 0) return null;
+    var nextId = order[i + delta];
+    if (!nextId) return null;
+    var found = chunkById[nextId];
+    return found && found.id === nextId ? found : null;
+  }
+
+  function neighborLink(c, label, rel) {
+    if (!c) return "<span></span>";
+    return '<a rel="' + rel + '" href="' + esc(chunkHref(c.id)) + '">' + esc(label + " " + c.id + " " + c.title) + "</a>";
+  }
+
+  function pagerHtml(c) {
+    return '<nav class="pager" aria-label="Nearby chunks">' +
+      neighborLink(orderedChunk(c.id, -1), "Previous", "prev") +
+      '<a href="index.html#contents">Back to contents</a>' +
+      neighborLink(orderedChunk(c.id, 1), "Next", "next") +
+      "</nav>";
+  }
+
+  function scrollToTop() {
+    if (typeof window.scrollTo === "function") window.scrollTo(0, 0);
+  }
+
   function prepareChunkSidebar(activeId) {
     var brand = document.querySelector("a.brand");
     if (brand) brand.setAttribute("href", "index.html#overview");
     sidebar.querySelectorAll("a").forEach(function (a) {
       var href = a.getAttribute("href") || "";
-      var cid = href.indexOf("#chunk-") === 0 ? href.slice("#chunk-".length) : "";
+      var cid = chunkLinkId(href);
       if (cid) {
-        a.setAttribute("href", "chunk.html?id=" + encodeURIComponent(cid));
+        a.setAttribute("href", chunkHref(cid));
         a.classList.toggle("active", cid === activeId);
       } else if (href.charAt(0) === "#") {
         a.setAttribute("href", "index.html" + href);
@@ -277,10 +324,13 @@
     prepareChunkSidebar(c ? c.id : "");
     if (!c) {
       main.innerHTML = '<p>Chunk not found. <a href="index.html">Back to the course</a></p>';
+      scrollToTop();
       return;
     }
-    document.title = c.id + " " + c.title;
-    main.innerHTML = chunkHtml(c);
+    document.title = c.id + " " + c.title + " | " + course.title;
+    main.innerHTML = '<p><a href="index.html#contents">Back to contents</a></p>' +
+      pagerHtml(c) + chunkHtml(c) + pagerHtml(c);
+    scrollToTop();
   }
 
   function goToHash() {
@@ -355,8 +405,9 @@
     chunks = list;
     chunks.forEach(function (c) { chunkById[c.id] = c; });
     sidebar.innerHTML = sidebarHtml();
+    document.title = course.title;
     if (isChunkPage()) renderChunkPage();
-    else main.innerHTML = overview() + modulesHtml() + closing();
+    else main.innerHTML = overview() + contentsHtml() + closing();
     wire();
     refreshProgress();
     if (!isChunkPage()) goToHash();

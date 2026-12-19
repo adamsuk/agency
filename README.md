@@ -11,8 +11,9 @@ What the site includes:
 - All 10 modules and 38 chunks, each with its objective, prerequisites, time estimate, learning approach, explanation, examples, code, GitHub files, definition of done, self-check questions and go deeper links.
 - A reviewer prompt for every chunk and 11 stage-gate prompts, plus the full `REVIEWER.md` instructions.
 - The "How this Page teaches" section, the 12 week schedule, the resources from the original post and the sources on learning.
-- A contents sidebar with module and chunk navigation. Each chunk has its own URL hash, for example `#chunk-2.2`.
-- Progress checkboxes on each chunk and in the progress tracker, saved in the browser with localStorage.
+- An overview page with a contents list grouped by module. Each chunk opens on its own page, for example `chunk.html?id=2.2`, with previous/next links and a Back to contents link. An older `index.html#chunk-2.2` link still opens that page.
+- A contents sidebar. On the overview, a module name jumps to that module in the contents list and a chunk name opens its page. On a chunk page, the sidebar links to every chunk and highlights the one you are reading.
+- Progress checkboxes in the progress tracker and on each chunk page, saved in the browser with localStorage. The contents list shows a tick when a chunk is marked done.
 - Copy buttons on every code block, prompt and command.
 - A layout that works on phones, with the contents in a slide-out menu.
 
@@ -20,7 +21,8 @@ What the site includes:
 
 ```
 site/
-  index.html          page shell
+  index.html          overview, contents, schedule and progress
+  chunk.html          one chunk, chosen with ?id=
   styles.css          styling, light and dark mode, mobile layout
   app.js              loads the data and renders the site
   favicon.svg
@@ -39,7 +41,7 @@ CHANGELOG.md
 - To change a chunk, edit its file in `site/data/chunks/`, for example `site/data/chunks/2.2.json`. Each file holds the chunk's text, code, repo steps, definition of done, self-check questions, reviewer prompt and links.
 - To add a chunk, create `site/data/chunks/<id>.json` in the same shape, then add its id to `chunkOrder` in `site/data/course.json`, in the position where it should appear. Set its `mod` to the module it belongs to.
 - To change modules, the schedule, stage-gate prompts, `REVIEWER.md` text or resource lists, edit `site/data/course.json`. A stage gate appears after the chunk whose id matches its `after` field.
-- The intro sections (How this works, Using your own agentic reviewer, How this Page teaches, Your GitHub learning repo) are written in `site/app.js`.
+- The intro sections (How this works, Using your own agentic reviewer, How this Page teaches, Your GitHub learning repo) and the contents list are written in `site/app.js`.
 
 ## Preview locally
 
