@@ -1,0 +1,6 @@
+---
+import { icon } from "../lib/method.js";
+interface Props { name: string; class?: string }
+const { name, class: cls } = Astro.props;
+---
+<Fragment set:html={icon(name, cls)} />

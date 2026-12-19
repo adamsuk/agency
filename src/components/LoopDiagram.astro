@@ -1,0 +1,10 @@
+---
+import Icon from "./Icon.astro";
+const steps = [
+  ["book", "Learn", "Explanations, worked examples and code, written for this course."],
+  ["bulb", "Recall", "Answer from memory before you peek. Then grade yourself honestly."],
+  ["git", "Build", "Commit notes and code to your own agents-learning repo."],
+  ["shield", "Review", "Your reviewer agent questions you. You explain, it never does the work."]
+];
+---
+<div class="loop"><ol class="loop-steps">{steps.map(([ico, title, text], i) => <li style={`--i:${i}`}><span class="loop-ico"><Icon name={ico} /></span><b>{title}</b><span>{text}</span></li>)}</ol><p class="loop-back"><Icon name="repeat" />Then your recall questions come back at about 1, 7 and 21 days, mixed across modules.</p></div>

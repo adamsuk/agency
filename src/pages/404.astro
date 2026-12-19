@@ -1,0 +1,10 @@
+---
+/* GitHub Pages serves this for any address that does not exist, such as chunks/9.9/.
+   Links start at the site root, so they work from any depth. */
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import { url } from "../lib/paths";
+---
+<Base page="notfound" title="Page not found">
+  <section class="empty"><Icon name="compass" /><h1>Page not found</h1><p>That page does not exist. If you followed a link to a chunk, pick it from the course map or the learning path.</p><a class="btn btn-primary" href={url("index.html")}>Back to the course</a></section>
+</Base>

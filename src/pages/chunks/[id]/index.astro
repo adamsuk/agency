@@ -1,0 +1,16 @@
+---
+/* One page per chunk, at chunks/<id>/. */
+import type { GetStaticPaths } from "astro";
+import Base from "../../../layouts/Base.astro";
+import ChunkPage from "../../../components/ChunkPage.astro";
+import { getCourseData, type Chunk } from "../../../lib/course";
+
+export const getStaticPaths = (async () => {
+  const { chunks } = await getCourseData();
+  return chunks.map((chunk) => ({ params: { id: chunk.id }, props: { chunk } }));
+}) satisfies GetStaticPaths;
+
+const { chunk } = Astro.props as { chunk: Chunk };
+const { course, chunks } = await getCourseData();
+---
+<Base page="chunk" chunk={chunk.id} title={`${chunk.id} ${chunk.title}`}><ChunkPage chunk={chunk} course={course} chunks={chunks} /></Base>

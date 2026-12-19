@@ -1,4 +1,8 @@
 ---
 import Base from "../layouts/Base.astro";
+import GuidePage from "../components/GuidePage.astro";
+import { getCourseData } from "../lib/course";
+
+const { course, chunks } = await getCourseData();
 ---
-<Base page="guide" title="Guide" />
+<Base page="guide" title="Guide"><GuidePage course={course} chunks={chunks} /></Base>
