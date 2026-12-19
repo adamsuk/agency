@@ -8,12 +8,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- 2026-12-19: Complete UX overhaul of the learning site, built around the course's own method. A home dashboard with a resume card, streak, reviews due, next milestone and this week's plan. A learning path timeline with per-module progress. Guided chunk pages with five steps (Learn, Recall, Build, Check, Review), recall questions answered from memory before the answer is shown and then self-graded, checklists for repo files and the definition of done, and a finish panel. A spaced review page with interleaved cards at about 1, 7 and 21 days. A progress page with an activity heatmap, milestones, the 12 week plan tied to a start date, and export, import and reset. A guide page for the reference material. A search palette, keyboard shortcuts, light, dark and system themes, focus mode and a phone layout with a bottom tab bar.
+- 2026-12-19: Browser tests in `test/e2e.js`, run in the workflow with Playwright.
 - 2026-12-18: Static learning site in `site/` with the full AI agents and agentic systems course: 10 modules, 38 chunks, reviewer prompts, stage gates, the REVIEWER.md instructions, the how-this-teaches section and all source links. Content lives in JSON files under `site/data/`.
 - 2026-12-18: Contents sidebar with module and chunk navigation, a URL hash per chunk, progress checkboxes saved in localStorage, copy buttons on code blocks and prompts, and a mobile layout.
 - 2026-12-18: GitHub Actions workflow `.github/workflows/pages.yml` that deploys `site/` to GitHub Pages on push to `main`.
 
 ### Changed
 
+- 2026-12-19: Fixes from review: importing a file that is not a progress export is rejected and a real import asks before replacing progress; imported values are validated so they can not inject markup; open tabs pick up each other's saves instead of overwriting them; bash highlighting no longer uses a regex lookbehind, which broke chunk pages on Safari before 16.4; arrow keys inside code blocks no longer change chunk; past week 12 the plan counts unfinished chunks as behind; focus mode no longer hides the course map menu on phones.
+- 2026-12-19: Progress is now stored under `agency-learning-v2` and includes answers, step ticks, review cards and activity. Progress from the earlier version is migrated. Old `index.html#` section links now open the guide or progress page. The fake DOM test `test/contents.js` was replaced by the browser tests.
 - 2026-12-18: README rewritten to describe the site, its file structure, how to edit the content and how deployment works.
 - 2026-12-18: Workflow now validates the site on every pull request and push (JSON parses, all 38 chunk files load, no em or en dashes) and uploads a downloadable `site-preview` artifact. Deployment to GitHub Pages runs only on push to `main` or by hand, and only when the repo is public, so runs stay green while it is private.
 - 2026-12-18: README now explains how to preview the site locally or from the `site-preview` artifact, and has a "Going live" checklist for making the repo public and enabling Pages.

@@ -2,25 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Learning AI agents and agentic systems, async</title>
   <meta name="description" content="A self-contained, async learning path for AI agents and agentic systems.">
+  <meta name="theme-color" content="#5b4cf0">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
+  <script>try{var t=(JSON.parse(localStorage.getItem("agency-learning-v2")||"{}").prefs||{}).theme;if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 </head>
-<body>
-  <header class="topbar">
-    <button id="menuBtn" class="iconbtn" aria-label="Open contents" aria-expanded="false" aria-controls="sidebar">Contents</button>
-    <a class="brand" href="#overview">Learning AI agents and agentic systems</a>
-    <span id="progressPill" class="pill" aria-live="polite"></span>
-  </header>
-  <div class="layout">
-    <nav id="sidebar" class="sidebar" aria-label="Course contents"></nav>
-    <main id="main" tabindex="-1">
-      <p class="loading">Loading course...</p>
-    </main>
-  </div>
-  <div id="backdrop" class="backdrop" hidden></div>
+<body data-page="home">
+  <div id="app"><noscript><p style="padding:24px">This course needs JavaScript to load its content.</p></noscript></div>
   <script src="app.js"></script>
 </body>
 </html>
