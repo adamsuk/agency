@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- 2026-12-19: Fixes from review: importing a file that is not a progress export is rejected and a real import asks before replacing progress; imported values are validated so they can not inject markup; open tabs pick up each other's saves instead of overwriting them; bash highlighting no longer uses a regex lookbehind, which broke chunk pages on Safari before 16.4; arrow keys inside code blocks no longer change chunk; past week 12 the plan counts unfinished chunks as behind; focus mode no longer hides the course map menu on phones.
 - 2026-12-19: Progress is now stored under `agency-learning-v2` and includes answers, step ticks, review cards and activity. Progress from the earlier version is migrated. Old `index.html#` section links now open the guide or progress page. The fake DOM test `test/contents.js` was replaced by the browser tests.
 - 2026-12-18: README rewritten to describe the site, its file structure, how to edit the content and how deployment works.
 - 2026-12-18: Workflow now validates the site on every pull request and push (JSON parses, all 38 chunk files load, no em or en dashes) and uploads a downloadable `site-preview` artifact. Deployment to GitHub Pages runs only on push to `main` or by hand, and only when the repo is public, so runs stay green while it is private.

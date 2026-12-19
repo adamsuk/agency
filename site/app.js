@@ -15,6 +15,7 @@
   var chunks = [];
   var byId = {};
   var pageRefresh = function () {};
+  var syncing = false;
   var observers = [];
 
   var MILESTONES = [
@@ -171,7 +172,7 @@
   function highlight(text, lang) {
     var re;
     if (lang === "python") re = new RegExp("(#[^\\n]*)|(\"\"\"[\\s\\S]*?\"\"\"|\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:\\\\.|[^'\\\\\\n])*')|\\b(" + PY_KW + ")\\b|\\b(\\d+(?:\\.\\d+)?)\\b", "g");
-    else if (lang === "bash") re = new RegExp("(#[^\\n]*)|(\"(?:\\\\.|[^\"\\\\\\n])*\"|'[^'\\n]*')|(?:^|(?<=\\n|&& |\\| ))(" + SH_KW + ")\\b|( --?[a-zA-Z][\\w-]*)", "g");
+    else if (lang === "bash") re = new RegExp("(#[^\\n]*)|(\"(?:\\\\.|[^\"\\\\\\n])*\"|'[^'\\n]*')|(^|\\n|&& |\\| )(" + SH_KW + ")\\b|( --?[a-zA-Z][\\w-]*)", "g");
     else if (lang === "json") re = /()("(?:\\.|[^"\\\n])*")()|\b(-?\d+(?:\.\d+)?|true|false|null)\b/g;
     else if (lang === "markdown") re = /(^#{1,6} [^\n]*|(?:\n)#{1,6} [^\n]*)|()()()/g;
     else return esc(text);
@@ -180,10 +181,13 @@
     while ((m = re.exec(text))) {
       if (m[0] === "") { re.lastIndex++; continue; }
       out += esc(text.slice(last, m.index));
-      var cls = m[1] ? "tk-com" : m[2] ? "tk-str" : m[3] ? "tk-kw" : "tk-num";
+      var cls = m[1] ? "tk-com" : m[2] ? "tk-str" : m[3] ? "tk-kw" : "tk-num", tok = m[0];
       if (lang === "markdown") cls = "tk-kw";
-      if (lang === "bash" && m[4]) cls = "tk-flag";
-      out += '<span class="' + cls + '">' + esc(m[0]) + "</span>";
+      if (lang === "bash" && !m[1] && !m[2]) {
+        // group 3 is the separator before a command word, group 4 the word, group 5 a flag
+        if (m[4]) { out += esc(m[3] || ""); tok = m[4]; cls = "tk-kw"; } else { cls = "tk-flag"; }
+      }
+      out += '<span class="' + cls + '">' + esc(tok) + "</span>";
       last = m.index + m[0].length;
     }
     return out + esc(text.slice(last));
@@ -192,7 +196,7 @@
     var shown = lang && lang !== "text" ? lang : "";
     return '<figure class="code"><figcaption><span class="code-lang">' + esc(label || shown || "text") + '</span>' +
       '<button class="copybtn" type="button" data-action="copy" aria-label="Copy to clipboard">' + icon("copy") + '<span>Copy</span></button></figcaption>' +
-      '<pre><code' + (shown ? ' class="lang-' + esc(shown) + '"' : "") + ">" + highlight(text, shown) + "</code></pre></figure>";
+      '<pre tabindex="0"><code' + (shown ? ' class="lang-' + esc(shown) + '"' : "") + ">" + highlight(text, shown) + "</code></pre></figure>";
   }
 
   /* ---------- state ---------- */
@@ -201,7 +205,31 @@
     var b = blank();
     if (!s || typeof s !== "object") return b;
     Object.keys(b).forEach(function (k) { if (s[k] === undefined || s[k] === null) s[k] = b[k]; });
-    ["chunks", "milestones", "cards", "activity", "prefs"].forEach(function (k) { if (typeof s[k] !== "object") s[k] = {}; });
+    ["chunks", "milestones", "cards", "activity", "prefs"].forEach(function (k) { if (typeof s[k] !== "object" || Array.isArray(s[k])) s[k] = {}; });
+    var DAY = /^\d{4}-\d{2}-\d{2}$/, GRADES = { got: 1, partly: 1, missed: 1 };
+    function dayOr(v) { return typeof v === "string" && DAY.test(v) ? v : undefined; }
+    Object.keys(s.activity).forEach(function (k) { var n = Number(s.activity[k]); if (!DAY.test(k) || !(n > 0)) delete s.activity[k]; else s.activity[k] = Math.floor(n); });
+    Object.keys(s.milestones).forEach(function (k) { if (!/^milestone-\d$/.test(k)) delete s.milestones[k]; else s.milestones[k] = dayOr(s.milestones[k]) || "2026-01-01"; });
+    Object.keys(s.cards).forEach(function (k) {
+      var c = s.cards[k];
+      if (!c || typeof c !== "object" || !dayOr(c.due)) { delete s.cards[k]; return; }
+      c.box = Math.max(0, Math.min(INTERVALS.length - 1, Math.floor(Number(c.box)) || 0));
+      c.reps = Math.floor(Number(c.reps)) || 0;
+      c.last = dayOr(c.last);
+    });
+    Object.keys(s.chunks).forEach(function (id) {
+      var c = s.chunks[id];
+      if (!c || typeof c !== "object") { delete s.chunks[id]; return; }
+      if (c.s !== "done" && c.s !== "active") delete c.s;
+      ["done", "started"].forEach(function (f) { c[f] = dayOr(c[f]); });
+      if (c.grade && typeof c.grade === "object") Object.keys(c.grade).forEach(function (i) { if (!GRADES[c.grade[i]]) delete c.grade[i]; }); else delete c.grade;
+      if (c.ans && typeof c.ans === "object") Object.keys(c.ans).forEach(function (i) { c.ans[i] = String(c.ans[i]); }); else delete c.ans;
+      c.reviewed = !!c.reviewed;
+    });
+    s.startDate = dayOr(s.startDate) || null;
+    if (s.last !== null && typeof s.last !== "string") s.last = null;
+    if (["light", "dark", "system"].indexOf(s.prefs.theme) === -1) delete s.prefs.theme;
+    s.prefs.focus = !!s.prefs.focus;
     s.v = 2;
     return s;
   }
@@ -585,7 +613,7 @@
     var total = course.weeks.length;
     var idx = Math.max(1, Math.min(n, total));
     var expected = [];
-    course.weeks.slice(0, idx - 1).forEach(function (w) { expected = expected.concat(weekChunks(w)); });
+    course.weeks.slice(0, n > total ? total : idx - 1).forEach(function (w) { expected = expected.concat(weekChunks(w)); });
     var behind = expected.filter(function (id) { return !isDone(id); });
     return { n: n, idx: idx, total: total, week: course.weeks[idx - 1], ids: weekChunks(course.weeks[idx - 1]), behind: behind, before: n < 1, after: n > total };
   }
@@ -772,7 +800,8 @@
     var s = cw(c.id);
     if (!s.s) { s.s = "active"; s.started = dayKey(); }
     state.last = c.id;
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+    // When re-rendering because another tab saved, do not write back, or two open tabs would ping-pong forever.
+    if (!syncing) { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ } }
 
     var m = moduleOf(c.mod), a = APPROACHES[approachKey(c.approach)];
     var pre = prereqIds(c), missing = pre.filter(function (x) { return !isDone(x); });
@@ -854,6 +883,7 @@
   }
   function qcardHtml(c, qa, i, n) {
     var s = cs(c.id), ans = (s.ans && s.ans[i]) || "", g = s.grade && s.grade[i];
+    if (["got", "partly", "missed"].indexOf(g) === -1) g = undefined;
     var revealed = !!(g || (s.rev && s.rev[i]));
     return '<div class="qcard' + (revealed ? " is-revealed" : "") + (g ? " is-graded grade-" + g : "") + '" data-q="' + i + '">' +
       '<p class="qnum">Question ' + (i + 1) + " of " + n + "</p>" +
@@ -1100,7 +1130,7 @@
     for (var w = 0; w < weeks; w++) {
       h += '<div class="hm-col">';
       for (var i = 0; i < 7; i++) {
-        var n = state.activity[k] || 0, future = k > end;
+        var n = Math.floor(Number(state.activity[k])) || 0, future = k > end;
         var lvl = n ? Math.min(4, Math.ceil(n / max * 4)) : 0;
         h += '<span class="hm l' + lvl + (future ? " future" : "") + (k === end ? " today" : "") + '" title="' + (future ? "" : plural(n, "action") + " on " + fmtDay(k)) + '"></span>';
         k = addDays(k, 1);
@@ -1117,7 +1147,7 @@
       (state.startDate ? '<button class="linkbtn" type="button" data-action="clear-start">Clear</button>' : "") + "</form>");
     h.push('<ol class="plan">');
     course.weeks.forEach(function (wk, i) {
-      var ids = weekChunks(wk), d = ids.filter(isDone).length, cur = w && !w.before && w.idx === i + 1;
+      var ids = weekChunks(wk), d = ids.filter(isDone).length, cur = w && !w.before && !w.after && w.idx === i + 1;
       var dates = state.startDate ? fmtDay(addDays(state.startDate, i * 7)) : "";
       h.push('<li class="plan-week' + (cur ? " is-current" : "") + (ids.length && d === ids.length ? " is-done" : "") + '"><div class="pw-head"><b>Week ' + esc(wk[0]) + "</b>" + (dates ? "<small>" + dates + "</small>" : "") + (cur ? '<span class="pill pill-accent">This week</span>' : "") + "</div>" +
         '<div class="pw-chunks">' + ids.map(function (id) { var c = byId[id], st = status(c); return '<a class="wchip is-' + st + '" href="' + esc(chunkHref(id)) + '" title="' + esc(c.title) + '"><span class="st">' + statusIcon(st, stepsDone(c) / STEPS.length * 100) + "</span>" + esc(id) + "</a>"; }).join("") + "</div>" +
@@ -1138,8 +1168,17 @@
     var r = new FileReader();
     r.onload = function () {
       try {
-        var data = JSON.parse(r.result);
-        var next = data && data.v === 2 ? normalise(data) : fromV1(data);
+        var data = JSON.parse(r.result), next = null;
+        if (data && typeof data === "object" && !Array.isArray(data)) {
+          if (data.v === 2 && data.chunks && typeof data.chunks === "object") next = normalise(data);
+          else {
+            var keys = Object.keys(data);
+            if (keys.length && keys.every(function (k) { return /^(chunk|milestone)-[\w.]+$/.test(k) && typeof data[k] === "boolean"; })) next = fromV1(data);
+          }
+        }
+        if (!next) { toast("That file is not a progress export", "err"); return; }
+        var n = Object.keys(next.chunks).filter(function (id) { return next.chunks[id].s === "done"; }).length;
+        if (!window.confirm("Replace the progress in this browser with the imported file (" + plural(n, "chunk") + " done)? This can not be undone.")) return;
         state = next;
         save();
         toast("Progress imported");
@@ -1147,6 +1186,7 @@
       } catch (e) { toast("That file is not a progress export", "err"); }
     };
     r.readAsText(file);
+    var input = $("#importFile"); if (input) input.value = "";
   }
 
   /* ---------- guide page ---------- */
@@ -1417,6 +1457,18 @@
     $("#menuBtn").addEventListener("click", function () { setMenu(!$("#sidebar").classList.contains("open")); });
     $("#backdrop").addEventListener("click", function () { setMenu(false); });
     window.addEventListener("hashchange", onHash);
+    window.addEventListener("storage", function (e) {
+      if (e.key !== STORE_KEY || !e.newValue) return;
+      state = load();
+      applyTheme();
+      refreshChrome();
+      var a = document.activeElement, editing = a && (a.tagName === "TEXTAREA" || a.tagName === "INPUT");
+      if (session || editing) return;
+      var y = window.scrollY;
+      syncing = true;
+      try { route(); } finally { syncing = false; }
+      window.scrollTo(0, y);
+    });
     window.addEventListener("scroll", onScroll, { passive: true });
   }
   function typing(e) {
@@ -1448,7 +1500,7 @@
       case "r": if (PAGE !== "review") location.href = "review.html"; else if (!session && dueCards().length) startSession(dueCards(), false); break;
       case "f": if (PAGE === "chunk") runAction("focus"); break;
       case "ArrowLeft": case "ArrowRight":
-        if (PAGE === "chunk") {
+        if (PAGE === "chunk" && !(e.target.closest && e.target.closest("pre, figure, details, summary, button, a, label, dialog, .stepper-wrap"))) {
           var n = neighbour(currentChunkId(), e.key === "ArrowLeft" ? -1 : 1);
           if (n) location.href = chunkHref(n.id);
         }

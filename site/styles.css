@@ -661,10 +661,14 @@ textarea:focus { outline: none; border-color: var(--accent); background: var(--s
 .rail .stepper-wrap, .chunk .stepper-v { display: none; }
 
 /* focus mode */
-body.focus-mode .sidebar, body.focus-mode .rail { display: none; }
-body.focus-mode .layout { grid-template-columns: minmax(0, 1fr); }
-body.focus-mode .chunk-layout { grid-template-columns: minmax(0, 720px); }
-body.focus-mode .prose { font-size: 18px; }
+/* Focus mode only applies where the course map is a fixed column; on phones the map is a drawer. */
+@media (min-width: 961px) {
+  body.focus-mode .sidebar, body.focus-mode .rail { display: none; }
+  body.focus-mode .layout { grid-template-columns: minmax(0, 1fr); }
+  body.focus-mode .chunk-layout { grid-template-columns: minmax(0, 720px); }
+  body.focus-mode .prose { font-size: 18px; }
+}
+@media (max-width: 960px) { #focusBtn { display: none; } }
 
 /* ---------- review ---------- */
 .page-head { padding-top: 8px; }

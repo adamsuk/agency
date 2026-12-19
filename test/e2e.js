@@ -237,6 +237,60 @@ async function main() {
   var overflow = await mob.evaluate(function () { return document.documentElement.scrollWidth - window.innerWidth; });
   assert(overflow <= 0, "no horizontal scroll on phones, overflow " + overflow);
 
+  // Regressions from review.
+  // Importing a file that is not a progress export leaves progress alone.
+  var imp = await open("progress.html", { storage: seed({ chunks: { "1.1": { s: "done", done: day() } } }) });
+  await imp.locator("#importFile").setInputFiles({ name: "course.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(course)) });
+  await imp.waitForSelector(".toast-err");
+  st = await stored(imp);
+  assert(st.chunks["1.1"].s === "done", "bad import keeps progress");
+  // Imported values can not inject markup.
+  var evil = { v: 2, chunks: { "2.2": { s: "active", grade: { 0: 'x" onmouseover="window.__pwned=1' } } }, milestones: {}, cards: {}, activity: {}, prefs: {} };
+  evil.activity[day()] = '"><img id="pwn" src=x onerror="window.__pwned=1">';
+  await imp.locator("#importFile").setInputFiles({ name: "p.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(evil)) });
+  await imp.waitForFunction(function () { return JSON.parse(localStorage.getItem("agency-learning-v2")).chunks["2.2"]; });
+  st = await stored(imp);
+  assert(!st.chunks["2.2"].grade[0] && !st.activity[day()], "import drops bad grade and activity values");
+  await imp.goto(base + "chunk.html?id=2.2"); await imp.waitForSelector("body[data-ready=true]");
+  assert(await imp.locator("[onmouseover], #pwn").count() === 0, "no injected attributes");
+  await imp.goto(base + "progress.html"); await imp.waitForSelector("body[data-ready=true]");
+  assert(await imp.locator("#pwn").count() === 0 && !(await imp.evaluate(function () { return window.__pwned; })), "no injected elements");
+
+  // A second tab's progress is not overwritten by an older tab.
+  var tabCtx = await browser.newContext({ viewport: { width: 1400, height: 900 } });
+  var tabA = await tabCtx.newPage(), tabB = await tabCtx.newPage();
+  await tabA.goto(base + "chunk.html?id=3.1"); await tabA.waitForSelector("body[data-ready=true]");
+  await tabB.goto(base + "chunk.html?id=3.2"); await tabB.waitForSelector("body[data-ready=true]");
+  await tabB.locator("#completeBtn").click();
+  await tabB.waitForSelector(".finish-card.is-done");
+  await tabA.waitForFunction(function () { return document.getElementById("progressPill").textContent === "1 of 38 chunks done"; });
+  await tabA.locator('[data-check="dod:0"]').check({ force: true });
+  st = await stored(tabA);
+  assert(st.chunks["3.2"].s === "done" && st.chunks["3.1"].dod[0], "both tabs' progress kept");
+  await tabCtx.close();
+
+  // Bash highlighting works without lookbehind, which older Safari rejects.
+  assert(fs.readFileSync(path.join(siteDir, "app.js"), "utf8").indexOf("(?<") === -1, "no regex lookbehind");
+  var hl = await open("chunk.html?id=2.2");
+  assert((await hl.locator("#build .tk-kw").first().textContent()) === "git", "bash commands highlighted");
+  // Arrow keys inside a code block do not change page.
+  await hl.locator("#build pre").focus();
+  await hl.keyboard.press("ArrowRight");
+  await hl.waitForTimeout(300);
+  assert(hl.url().indexOf("id=2.2") !== -1, "arrow in code block stays on the chunk");
+
+  // After week 12, unfinished chunks count as behind and no week is current.
+  var late = await open("index.html", { storage: seed({ startDate: day(-100), chunks: { "0.1": { s: "done", done: day(-90) } } }) });
+  assert(await late.locator(".week-card .pill-warn").count() === 1, "past the plan shows behind");
+  await late.goto(base + "progress.html"); await late.waitForSelector("body[data-ready=true]");
+  assert(await late.locator(".plan-week.is-current").count() === 0, "no current week after the plan");
+
+  // Focus mode does not break the phone menu.
+  var fm = await open("chunk.html?id=1.2", { viewport: { width: 390, height: 800 }, storage: seed({ prefs: { focus: true } }) });
+  await fm.locator("#menuBtn").click();
+  await fm.waitForTimeout(400);
+  assert(await fm.locator("#sidebar").isVisible() && (await fm.locator("#sidebar").boundingBox()).x >= 0, "menu opens in focus mode on phones");
+
   assert(errors.length === 0, "no console errors: " + errors.join(" | "));
   await browser.close();
   server.close();
