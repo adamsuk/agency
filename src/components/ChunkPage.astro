@@ -25,7 +25,7 @@ const GRADES = [["missed", "Missed it"], ["partly", "Partly"], ["got", "Nailed i
     <h1>{c.title}</h1>
     <div class="objective"><span class="obj-ico"><Icon name="target" /></span><div><p class="eyebrow">By the end of this chunk</p><p>{c.objective}</p></div></div>
     <div class="hero-grid">
-      <div class="mini-card prereq is-ok" data-prereq><p class="eyebrow"><Icon name="check" />Before you start</p><p set:html={linkPrereq(c.prereq, course, ids)} /></div>
+      <div class="mini-card prereq" data-prereq><p class="eyebrow"><Icon name="circle" />Before you start</p><p set:html={linkPrereq(c.prereq, course, ids)} /></div>
       <div class="mini-card method" style={`--ah:${a.hue}`}><p class="eyebrow"><Icon name={a.icon} />How you will learn</p><p><strong>{c.approach}.</strong> {c.why}</p></div>
     </div>
     <div class="hero-tools"><button class="btn btn-ghost btn-sm" type="button" data-action="focus" aria-pressed="false" id="focusBtn"><Icon name="focus" />Focus mode</button><span class="muted small"><Icon name="keyboard" /><kbd>{"\u2190"}</kbd> <kbd>{"\u2192"}</kbd> move between chunks</span></div>

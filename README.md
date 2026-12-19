@@ -4,7 +4,7 @@ Structured learning path for AI agents and agentic systems. Curated curriculum p
 
 ## The learning site
 
-The course is published as a static site on GitHub Pages, built with [Astro](https://astro.build/). The course content lives in JSON files that Astro checks against a schema at build time, so a broken chunk fails the build instead of breaking the live site. Each chunk page and the guide are built ahead of time, with code highlighted at build time, so they load fast and can be read without JavaScript. `src/scripts/app.js` adds saved progress and the interactive parts in the browser, and still draws the home, review and progress pages while the site moves to Astro components, see [Moving to Astro](#moving-to-astro).
+The course is published as a static site on GitHub Pages, built with [Astro](https://astro.build/). The course content lives in JSON files that Astro checks against a schema at build time, so a broken chunk fails the build instead of breaking the live site. Each chunk page and the guide are built ahead of time, with code highlighted at build time, so their content shows straight away and can be read without JavaScript (with the model answers shown). `src/scripts/app.js` then loads the course data and adds saved progress and the interactive parts. Anything typed or ticked before it is ready is kept, and if the data fails to load the page stays readable with a warning. It still draws the home, review and progress pages while the site moves to Astro components, see [Moving to Astro](#moving-to-astro).
 
 What the site includes:
 
@@ -33,6 +33,7 @@ src/
     index.astro       home dashboard and learning path (index.html)
     chunks/[id]/index.astro   one page per chunk (chunks/2.2/)
     chunk.astro       old chunk.html?id=2.2 links, sent on to chunks/2.2/
+    404.astro         page not found, served by GitHub Pages for unknown addresses
     review.astro      spaced review (review.html)
     progress.astro    stats, activity, milestones, plan and data export (progress.html)
     guide.astro       how the course works and every resource (guide.html)

@@ -322,6 +322,78 @@ async function main() {
   await fm.waitForTimeout(400);
   assert(await fm.locator("#sidebar").isVisible() && (await fm.locator("#sidebar").boundingBox()).x >= 0, "menu opens in focus mode on phones");
 
+  // Saved progress comes back on a built chunk page after a reload.
+  var saved = await open("chunks/3.1/", { storage: seed({ prefs: { focus: true }, chunks: { "3.1": { s: "active", ans: { 0: "my <b>answer</b> & more" }, rev: { 2: 1 }, grade: { 1: "partly" }, repo: { 0: true, 2: true }, dod: { 1: true }, reviewed: true } } }) });
+  assert(await saved.inputValue("#ans-0") === "my <b>answer</b> & more", "saved answer shown");
+  assert(await saved.locator('.qcard[data-q="1"]').getAttribute("class") === "qcard is-revealed is-graded grade-partly", "graded card shown");
+  assert(await saved.locator('.qcard[data-q="1"] .gbtn.g-partly').getAttribute("aria-pressed") === "true", "grade button pressed");
+  assert(await saved.locator('.qcard[data-q="2"]').getAttribute("class") === "qcard is-revealed", "revealed card shown");
+  assert(await saved.locator('.qcard[data-q="0"]').getAttribute("class") === "qcard", "unrevealed card stays hidden");
+  var ticks = await saved.locator("input[data-check]").evaluateAll(function (bs) { return bs.filter(function (b) { return b.checked; }).map(function (b) { return b.getAttribute("data-check"); }); });
+  assert(ticks.join(",") === "repo:0,repo:2,dod:1,reviewed", "saved ticks shown: " + ticks.join(","));
+  assert(await saved.evaluate(function () { return document.body.classList.contains("focus-mode"); }), "focus mode restored");
+  assert(await saved.locator(".prereq.is-warn [data-prereq-status]").textContent() !== "", "prerequisite warning shown");
+  assert(await saved.locator("#statusChip").textContent() !== "", "status chip filled");
+  await saved.context().close();
+
+  // Answers typed and boxes ticked before the course data loads are kept and saved.
+  var slowCtx = await browser.newContext({ viewport: { width: 1400, height: 900 } });
+  var release;
+  var gate = new Promise(function (r) { release = r; });
+  await slowCtx.route("**/data/**", function (route) { gate.then(function () { route.continue(); }); });
+  var slow = await slowCtx.newPage();
+  slow.on("pageerror", function (e) { errors.push("slow: " + e.message); });
+  await slow.goto(base + "chunks/2.2/", { waitUntil: "domcontentloaded" });
+  await slow.fill("#ans-0", "typed early");
+  await slow.check('input[data-check="repo:0"]');
+  release();
+  await slow.waitForSelector("body[data-ready=true]");
+  assert(await slow.inputValue("#ans-0") === "typed early", "early answer kept");
+  assert(await slow.isChecked('input[data-check="repo:0"]'), "early tick kept");
+  var slowState = await stored(slow);
+  assert(slowState.chunks["2.2"].ans["0"] === "typed early" && slowState.chunks["2.2"].repo["0"] === true, "early edits saved");
+  await slowCtx.close();
+
+  // If course data fails to load, the built page stays readable with a warning.
+  var failCtx = await browser.newContext({ viewport: { width: 1400, height: 900 } });
+  await failCtx.route("**/data/chunks/9.5.json", function (route) { route.fulfill({ status: 503, body: "down" }); });
+  var fail = await failCtx.newPage();
+  await fail.goto(base + "chunks/2.2/");
+  await fail.waitForSelector(".load-warn");
+  assert(await fail.locator("article.chunk section.step").count() === 5, "chunk content kept when data fails");
+  await fail.goto(base + "guide.html");
+  await fail.waitForSelector(".load-warn");
+  assert(await fail.locator(".guide section.block").count() === 7, "guide kept when data fails");
+  await failCtx.close();
+
+  // Unknown addresses get the 404 page, with a link home under the base path.
+  var nf = await open("404.html");
+  assert((await nf.locator("main h1").textContent()) === "Page not found", "404 page");
+  assert((await nf.locator("main a.btn").getAttribute("href")) === basePath + "index.html", "404 links home");
+
+  // Code tokens keep at least 4.5:1 contrast on the code background, in both themes.
+  for (var scheme of ["light", "dark"]) {
+    var ctxC = await browser.newContext({ colorScheme: scheme });
+    var pc = await ctxC.newPage();
+    await pc.goto(base + "chunks/2.2/");
+    var worst = await pc.evaluate(function () {
+      function rgb(c) { var m = c.match(/[\d.]+/g).map(Number); return m.slice(0, 3); }
+      function lum(c) { return rgb(c).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce(function (s, v, i) { return s + v * [0.2126, 0.7152, 0.0722][i]; }, 0); }
+      var low = 99;
+      document.querySelectorAll("figure.code").forEach(function (fig) {
+        var bg = lum(getComputedStyle(fig).backgroundColor);
+        fig.querySelectorAll("pre span[style]").forEach(function (sp) {
+          if (!sp.textContent.trim()) return;
+          var l = lum(getComputedStyle(sp).color), r = (Math.max(l, bg) + 0.05) / (Math.min(l, bg) + 0.05);
+          if (r < low) low = r;
+        });
+      });
+      return low;
+    });
+    assert(worst >= 4.5, scheme + " code contrast at least 4.5:1, lowest " + worst.toFixed(2));
+    await ctxC.close();
+  }
+
   assert(errors.length === 0, "no console errors: " + errors.join(" | "));
   await browser.close();
   server.close();

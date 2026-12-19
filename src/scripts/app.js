@@ -23,6 +23,16 @@ import { MILESTONES, APPROACHES, STEPS, LOGO, icon, esc, approachKey } from "../
   var syncing = false;
   var observers = [];
 
+  // Built pages are usable before the course data loads. Mark any answer or tick changed in
+  // that time, so renderChunk keeps and saves it instead of overwriting it from storage.
+  function noteEarly(e) {
+    var t = e.target;
+    if (document.body.getAttribute("data-ready") || !t.matches || !t.matches("textarea[data-ans], input[data-check]")) return;
+    t.setAttribute("data-early", "");
+  }
+  document.addEventListener("input", noteEarly, true);
+  document.addEventListener("change", noteEarly, true);
+
 
 
 
@@ -608,6 +618,16 @@ import { MILESTONES, APPROACHES, STEPS, LOGO, icon, esc, approachKey } from "../
     var s = cw(c.id);
     if (!s.s) { s.s = "active"; s.started = dayKey(); }
     state.last = c.id;
+    // Keep anything typed or ticked before the data loaded (see noteEarly).
+    var early = $$("[data-early]");
+    early.forEach(function (el) {
+      el.removeAttribute("data-early");
+      var a = el.getAttribute("data-ans"), k = (el.getAttribute("data-check") || "").split(":");
+      if (a !== null) { s.ans = s.ans || {}; s.ans[a] = el.value; }
+      else if (k[0] === "reviewed") s.reviewed = el.checked;
+      else if (k[0] === "repo" || k[0] === "dod") { s[k[0]] = s[k[0]] || {}; if (el.checked) s[k[0]][k[1]] = true; else delete s[k[0]][k[1]]; }
+    });
+    if (early.length) bump();
     // When re-rendering because another tab saved, do not write back, or two open tabs would ping-pong forever.
     if (!syncing) { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ } }
 
@@ -1244,6 +1264,7 @@ import { MILESTONES, APPROACHES, STEPS, LOGO, icon, esc, approachKey } from "../
     else if (PAGE === "review") renderReview();
     else if (PAGE === "progress") renderProgress();
     else if (PAGE === "guide") renderGuide();
+    else if (PAGE === "notfound") pageRefresh = function () {};
     else renderHome();
     refreshChrome();
     var active = $(".side-chunk.active");
@@ -1272,11 +1293,18 @@ import { MILESTONES, APPROACHES, STEPS, LOGO, icon, esc, approachKey } from "../
     route();
     if (PAGE === "chunk" && location.hash) setTimeout(onHash, 0);
     else if (location.hash) onHash();
-    else if (typeof window.scrollTo === "function") window.scrollTo(0, 0);
+    else if (PAGE !== "chunk" && PAGE !== "guide" && typeof window.scrollTo === "function") window.scrollTo(0, 0);
     document.body.setAttribute("data-ready", "true");
   }).catch(function (err) {
     var main = $("#main");
-    if (main) main.innerHTML = '<section class="empty">' + icon("alert") + "<h1>Could not load the course</h1><p>" + esc(err.message) + '</p><p class="small muted">If you opened the file from disk, serve the folder instead: python3 -m http.server -d site 8000</p></section>';
+    if (main && main.querySelector("article.chunk, .guide")) {
+      // The content was built ahead of time, so keep it and explain what is missing.
+      main.insertAdjacentHTML("afterbegin", '<div class="callout callout-warn load-warn" role="alert">' + icon("alert") +
+        "<div><strong>Your progress could not load</strong><p>You can read this page, but ticks, answers and review will not be saved. Reload the page to try again.</p>" +
+        '<p class="small muted">' + esc(err.message) + "</p></div></div>");
+    } else if (main) {
+      main.innerHTML = '<section class="empty">' + icon("alert") + "<h1>Could not load the course</h1><p>" + esc(err.message) + '</p><p class="small muted">If you are working on the site, run npm run dev, or npm run build then npm run preview.</p></section>';
+    }
     console.error(err);
   });
 })();

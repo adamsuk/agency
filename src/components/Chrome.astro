@@ -36,7 +36,7 @@ const hasContent = Astro.slots.has("default");
 </header>
 <div class="layout">
   <nav id="sidebar" class="sidebar" aria-label="Course map"></nav>
-  <main id="main" tabindex="-1">{hasContent ? <slot /> : <div class="loading"><span class="spinner"></span>Loading the course</div>}</main>
+  <main id="main" tabindex="-1">{hasContent ? <slot /> : <Fragment><div class="loading"><span class="spinner"></span>Loading the course</div><noscript><p class="noscript-note">This page needs JavaScript. The <a href={url("guide.html")}>guide</a> and each chunk's page can be read without it.</p></noscript></Fragment>}</main>
 </div>
 <nav class="tabbar" aria-label="Main">
   {NAV.map((n) => (

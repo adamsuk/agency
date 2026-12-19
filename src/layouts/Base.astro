@@ -7,7 +7,7 @@ import { getCourse } from "../lib/course";
 import { ROOT, url } from "../lib/paths";
 
 interface Props {
-  page: "home" | "chunk" | "review" | "progress" | "guide";
+  page: "home" | "chunk" | "review" | "progress" | "guide" | "notfound";
   title?: string;
   /** The chunk shown on a chunk page. */
   chunk?: string;
@@ -28,6 +28,12 @@ const fullTitle = title ? `${title} | ${course.title}` : course.title;
   <link rel="icon" href={url("favicon.svg")} type="image/svg+xml">
   <script is:inline>try{var t=(JSON.parse(localStorage.getItem("agency-learning-v2")||"{}").prefs||{}).theme;if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
   <slot name="head" />
+  <noscript><style>
+    /* Without JavaScript: hide what only works with it, and show the model answers. */
+    .search-trigger, .streak-chip, .ring-chip, #themeBtn, #menuBtn, .copybtn, .loading, .hero-tools, .chip-status,
+    #finish, .rail-progress, .rail-link, .step-foot, .qactions, .qcard textarea, .grade { display: none !important; }
+    .qcard .qanswer { display: block; }
+  </style></noscript>
 </head>
 <body data-page={page} data-root={ROOT} data-chunk={chunk}>
   <div id="app">{Astro.slots.has("default") ? <Chrome page={page}><slot /></Chrome> : <Chrome page={page} />}</div>
