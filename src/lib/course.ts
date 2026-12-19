@@ -47,3 +47,20 @@ export function getCourseData() {
 export async function getCourse() {
   return (await getCourseData()).course;
 }
+
+/** What the browser needs to know about the course, embedded in every page as JSON (see
+    src/layouts/Base.astro) and read by src/scripts/lib/course.js. Chunk bodies stay out:
+    they are only on their own pages. */
+export async function getCourseIndex() {
+  const { course, chunks } = await getCourseData();
+  return {
+    title: course.title,
+    modules: course.modules.map(({ id, label }) => ({ id, label })),
+    chunkOrder: course.chunkOrder,
+    weeks: course.weeks,
+    chunks: chunks.map((c) => ({
+      id: c.id, mod: c.mod, title: c.title, objective: c.objective, concepts: c.concepts ?? [], time: c.time,
+      approach: c.approach, prereq: c.prereq, quiz: c.quiz, repoCount: c.repo.length, doneCount: c.done.length
+    }))
+  };
+}

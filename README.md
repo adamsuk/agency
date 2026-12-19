@@ -4,7 +4,7 @@ Structured learning path for AI agents and agentic systems. Curated curriculum p
 
 ## The learning site
 
-The course is published as a static site on GitHub Pages, built with [Astro](https://astro.build/). The course content lives in JSON files that Astro checks against a schema at build time, so a broken chunk fails the build instead of breaking the live site. Each chunk page and the guide are built ahead of time, with code highlighted at build time, so their content shows straight away and can be read without JavaScript (with the model answers shown). `src/scripts/app.js` then loads the course data and adds saved progress and the interactive parts. Anything typed or ticked before it is ready is kept, and if the data fails to load the page stays readable with a warning. It still draws the home, review and progress pages while the site moves to Astro components, see [Moving to Astro](#moving-to-astro).
+The course is published as a static site on GitHub Pages, built with [Astro](https://astro.build/). The course content lives in JSON files that Astro checks against a schema at build time, so a broken chunk fails the build instead of breaking the live site. The home page, the course map, each chunk page and the guide are built ahead of time, with code highlighted at build time, so their content shows straight away and can be read without JavaScript (with the model answers shown). Every page also carries a small index of the course as JSON (about 8 KB gzipped), so nothing else is fetched. The script in `src/scripts/` then adds saved progress and the interactive parts, and draws the review and progress pages, which depend entirely on saved progress. Anything typed or ticked before the script runs is kept, and if the script fails to load the built pages stay readable.
 
 What the site includes:
 
@@ -30,25 +30,32 @@ Progress, answers, review cards and preferences are saved in the browser with lo
 ```
 src/
   pages/              one file per page
-    index.astro       home dashboard and learning path (index.html)
+    index.astro       home page: hero and learning path (index.html)
     chunks/[id]/index.astro   one page per chunk (chunks/2.2/)
     chunk.astro       old chunk.html?id=2.2 links, sent on to chunks/2.2/
     404.astro         page not found, served by GitHub Pages for unknown addresses
     review.astro      spaced review (review.html)
     progress.astro    stats, activity, milestones, plan and data export (progress.html)
     guide.astro       how the course works and every resource (guide.html)
-    data/             builds data/course.json and data/chunks/<id>.json for app.js
-  layouts/Base.astro  the page shell shared by every page
+  layouts/Base.astro  the page shell shared by every page, with the course index as JSON
   components/
     Chrome.astro      top bar, course map, tab bar and dialogs
+    HomePage.astro    the home page hero and learning path, before any progress
     ChunkPage.astro   a chunk's header, five steps and pager
     GuidePage.astro   the guide
     CodeCard.astro    a code block, highlighted at build time by Shiki
   lib/
-    method.js         steps, learning approaches, milestones and icons, shared with app.js
+    method.js         steps, learning approaches, milestones and icons, shared with the scripts
     paths.ts          links within the site, under the base path
     view.ts           small helpers for drawing chunks
-  scripts/app.js      saved progress and the interactive parts; draws home, review and progress
+  scripts/            the interactive parts, bundled into one script for every page
+    site.js           the entry point: picks the page module and starts it
+    chrome.js         the page frame: course map progress, theme, search, shortcuts, sync between tabs
+    lib/store.js      saved progress in localStorage, review cards and streaks
+    lib/course.js     reads the course index from the page, and helpers about the course
+    lib/ui.js         markup and effects shared by pages: rings, tiles, toasts, confetti
+    lib/util.js       DOM, date and duration helpers
+    pages/            one module per page: home, chunk, review and progress
   styles/global.css   design system, light and dark themes, mobile layout
   content/
     course.json       modules, chunk order, reviewer instructions, stage gates, schedule, resource lists
@@ -57,7 +64,7 @@ src/
       1.1.json
       ...
   content.config.ts   the schema every chunk and course.json must match
-  lib/course.ts       loads the course and checks the files fit together
+  lib/course.ts       loads the course, checks the files fit together and builds the course index
 public/favicon.svg    copied to the site as it is
 test/e2e.cjs          browser tests, run against the build with npm test
 astro.config.mjs      Astro settings, including the base path for GitHub Pages
@@ -70,7 +77,7 @@ CHANGELOG.md
 - To change a chunk, edit its file in `src/content/chunks/`, for example `src/content/chunks/2.2.json`. Each file holds the chunk's text, code, repo steps, definition of done, self-check questions, reviewer prompt and links.
 - To add a chunk, create `src/content/chunks/<id>.json` in the same shape, then add its id to `chunkOrder` in `src/content/course.json`, in the position where it should appear. Set its `mod` to the module it belongs to.
 - To change modules, the schedule, stage-gate prompts, `REVIEWER.md` text or resource lists, edit `src/content/course.json`. A stage gate appears after the chunk whose id matches its `after` field.
-- The guide sections (How this works, Using your own agentic reviewer, How this course teaches, Your GitHub learning repo) are written in `src/components/GuidePage.astro`. The five steps, the milestones and the learning approach descriptions are in `src/lib/method.js`, which both the pages and `app.js` use. Each chunk's `approach` text is matched to one of the approaches by keyword to choose its coloured tag.
+- The guide sections (How this works, Using your own agentic reviewer, How this course teaches, Your GitHub learning repo) are written in `src/components/GuidePage.astro`. The five steps, the milestones and the learning approach descriptions are in `src/lib/method.js`, which both the pages and the scripts use. Each chunk's `approach` text is matched to one of the approaches by keyword to choose its coloured tag.
 
 Run `npm run build` after editing to check your changes. The build stops with a message naming the file and the problem if:
 
@@ -133,12 +140,12 @@ The browsers the CSS is built for are set by `cssTarget` in `astro.config.mjs`. 
 
 ## Moving to Astro
 
-The site is moving from hand-written JavaScript to Astro in phases, so it keeps working at every step and the browser tests pass after each one.
+The site moved from hand-written JavaScript to Astro in phases, so it kept working at every step and the browser tests passed after each one. All phases are done.
 
-1. **Done: Astro build.** Astro builds the site, the content is checked against a schema, and the five HTML pages share one layout. `app.js` and the styles are unchanged and are bundled and minified by Astro. URLs, saved progress and behaviour are the same as before.
-2. **Done: build content pages ahead of time.** Render the guide and each chunk's content with Astro components at build time, with code highlighted by Shiki, so the pages load fast and can be read without JavaScript. Give each chunk its own page, such as `chunks/2.2/`, with redirects from the old `chunk.html?id=` links. `app.js` now only fills in saved progress on these pages.
-3. **Next: interactive parts.** Move progress, recall, review sessions, the progress page and search into small client components, sharing one module for saved progress. Keep the `agency-learning-v2` key and the migration from older versions.
-4. **Finally:** remove `app.js` and the `data/` JSON endpoints.
+1. **Done: Astro build.** Astro builds the site, the content is checked against a schema, and the five HTML pages share one layout. `app.js` and the styles were bundled and minified by Astro, unchanged. URLs, saved progress and behaviour stayed the same.
+2. **Done: build content pages ahead of time.** The guide and each chunk's content are rendered by Astro components at build time, with code highlighted by Shiki, so the pages load fast and can be read without JavaScript. Each chunk has its own page, such as `chunks/2.2/`, with redirects from the old `chunk.html?id=` links.
+3. **Done: interactive parts as modules.** `app.js` was split into small modules (`src/scripts/`), with one module for saved progress shared by every page. The `agency-learning-v2` key and the migration from older versions are kept. The course map and the home page are built ahead of time too. They use plain modules rather than a UI framework, because the pages only fill in progress on built markup.
+4. **Done: remove `app.js` and the `data/` JSON endpoints.** The course index is embedded in each page instead, so a chunk page needs no requests beyond its script and styles.
 
 ## Going live
 

@@ -1,6 +1,6 @@
 ---
 /* One chunk, drawn at build time: the header, the five steps and the pager. Nothing here
-   depends on saved progress. src/scripts/app.js fills that in: ticks, answers, grades, the
+   depends on saved progress. src/scripts/pages/chunk.js fills that in: ticks, answers, grades, the
    prerequisite check, the step status and the finish panel. */
 import Icon from "./Icon.astro";
 import CodeCard from "./CodeCard.astro";
@@ -51,7 +51,7 @@ const GRADES = [["missed", "Missed it"], ["partly", "Partly"], ["got", "Nailed i
               <p class="qnum">Question {j + 1} of {c.quiz.length}</p>
               <p class="q">{qa.q}</p>
               <label class="sr-only" for={`ans-${j}`}>Your answer</label>
-              <textarea id={`ans-${j}`} data-ans={j} rows="3" placeholder="Answer from memory, in your own words"></textarea>
+              <textarea id={`ans-${j}`} data-ans={j} rows="3" autocomplete="off" placeholder="Answer from memory, in your own words"></textarea>
               <div class="qactions"><button class="btn btn-soft" type="button" data-action="reveal" data-i={j}><Icon name="eye" />Reveal answer</button><span class="qhint" data-hint={j}></span></div>
               <div class="qanswer"><p class="eyebrow">Model answer</p><p>{qa.a}</p>
                 <div class="grade" role="group" aria-label="How did you do?"><span>How did you do?</span>{GRADES.map(([g, label]) => <button type="button" class={`gbtn g-${g}`} data-action="grade" data-i={j} data-grade={g} aria-pressed="false">{label}</button>)}</div>
@@ -63,7 +63,7 @@ const GRADES = [["missed", "Missed it"], ["partly", "Partly"], ["got", "Nailed i
       )}
       {s.id === "build" && (
         <Fragment>
-          <ul class="checklist">{c.repo.map((r, j) => <li><label class="check"><input type="checkbox" data-check={`repo:${j}`} /><span class="box"><Icon name="check" /></span><span class="check-text" set:html={splitTerm(r)} /></label></li>)}</ul>
+          <ul class="checklist">{c.repo.map((r, j) => <li><label class="check"><input type="checkbox" data-check={`repo:${j}`} autocomplete="off" /><span class="box"><Icon name="check" /></span><span class="check-text" set:html={splitTerm(r)} /></label></li>)}</ul>
           <p class="small muted">Then commit and push:</p>
           <CodeCard text={c.commit} lang="bash" />
         </Fragment>
@@ -71,14 +71,14 @@ const GRADES = [["missed", "Missed it"], ["partly", "Partly"], ["got", "Nailed i
       {s.id === "check" && (
         <Fragment>
           <p class="small muted">Definition of done</p>
-          <ul class="checklist checklist-dod">{c.done.map((r, j) => <li><label class="check"><input type="checkbox" data-check={`dod:${j}`} /><span class="box"><Icon name="check" /></span><span class="check-text">{r}</span></label></li>)}</ul>
+          <ul class="checklist checklist-dod">{c.done.map((r, j) => <li><label class="check"><input type="checkbox" data-check={`dod:${j}`} autocomplete="off" /><span class="box"><Icon name="check" /></span><span class="check-text">{r}</span></label></li>)}</ul>
         </Fragment>
       )}
       {s.id === "review" && (
         <Fragment>
           <p>Commit this chunk on a branch, then paste this prompt into your reviewer, such as Claude Code, Codex, Cursor or a pull request review agent. Answer its questions in your own words.</p>
           <CodeCard text={c.reviewPrompt} lang="text" label="Reviewer prompt" />
-          <label class="check check-big"><input type="checkbox" data-check="reviewed" /><span class="box"><Icon name="check" /></span><span class="check-text"><strong>My reviewer gave a pass verdict.</strong> If you could not answer its questions, the chunk is not done yet.</span></label>
+          <label class="check check-big"><input type="checkbox" data-check="reviewed" autocomplete="off" /><span class="box"><Icon name="check" /></span><span class="check-text"><strong>My reviewer gave a pass verdict.</strong> If you could not answer its questions, the chunk is not done yet.</span></label>
           {gates.map((g) => {
             const ms = /^m\dgate$/.test(g.id);
             return <details class={"gate" + (ms ? " is-milestone" : "")} id={`gate-${g.id}`}><summary><Icon name={ms ? "trophy" : "flag"} /><span><strong>{g.heading}</strong><small>Run this after finishing the last chunk, over the whole module or milestone.</small></span><Icon name="chevronDown" class="caret" /></summary><CodeCard text={g.prompt} lang="text" label="Stage gate prompt" /></details>;
