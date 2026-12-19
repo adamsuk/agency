@@ -351,12 +351,16 @@ async function main() {
   var release;
   var gate = new Promise(function (r) { release = r; });
   await slowCtx.route("**/_astro/*.js", function (route) { gate.then(function () { route.continue(); }); });
+  await slowCtx.addInitScript(function (v) { localStorage.setItem("agency-learning-v2", v); }, seed({ chunks: { "2.2": { s: "active", ans: { 1: "old answer" }, dod: { 0: true } } } })[KEY]);
   var slow = await slowCtx.newPage();
   slow.on("pageerror", function (e) { errors.push("slow: " + e.message); });
   // The script is held back, so DOMContentLoaded waits for it: wait for the built field instead.
   await slow.goto(base + "chunks/2.2/", { waitUntil: "commit" });
   await slow.waitForSelector("#ans-0");
   await slow.fill("#ans-0", "typed early");
+  // Before the script runs saved values are not shown yet, so an edit can end on the built value.
+  await slow.fill("#ans-1", "x"); await slow.fill("#ans-1", "");
+  await slow.check('input[data-check="dod:0"]'); await slow.uncheck('input[data-check="dod:0"]');
   await slow.check('input[data-check="repo:0"]');
   release();
   await slow.waitForSelector("body[data-ready=true]");
@@ -364,6 +368,8 @@ async function main() {
   assert(await slow.isChecked('input[data-check="repo:0"]'), "early tick kept");
   var slowState = await stored(slow);
   assert(slowState.chunks["2.2"].ans["0"] === "typed early" && slowState.chunks["2.2"].repo["0"] === true, "early edits saved");
+  assert(await slow.inputValue("#ans-1") === "" && slowState.chunks["2.2"].ans["1"] === "", "answer cleared early stays cleared");
+  assert(!(await slow.isChecked('input[data-check="dod:0"]')) && !slowState.chunks["2.2"].dod["0"], "tick removed early stays removed");
   await slowCtx.close();
 
   // Back to a chunk after a reset shows what is saved, not the values the browser remembers.

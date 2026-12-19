@@ -10,15 +10,18 @@ var c = byId[currentChunkId()] || null;
 var observers = [];
 var booted = false;
 
-/** On the first render, keeps anything typed or ticked before this script ran. */
+/** On the first render, keeps anything typed or ticked before this script ran: fields that
+    differ from their built value, or that the inline script in Base.astro saw change. */
 function keepEarlyEdits(s) {
   var n = 0;
   $$("textarea[data-ans]").forEach(function (ta) {
-    if (ta.value === ta.defaultValue) return;
+    if (ta.value === ta.defaultValue && !ta.hasAttribute("data-early")) return;
+    ta.removeAttribute("data-early");
     s.ans = s.ans || {}; s.ans[ta.getAttribute("data-ans")] = ta.value; n++;
   });
   $$("input[data-check]").forEach(function (box) {
-    if (box.checked === box.defaultChecked) return;
+    if (box.checked === box.defaultChecked && !box.hasAttribute("data-early")) return;
+    box.removeAttribute("data-early");
     var k = box.getAttribute("data-check").split(":");
     if (k[0] === "reviewed") s.reviewed = box.checked;
     else if (k[0] === "repo" || k[0] === "dod") { s[k[0]] = s[k[0]] || {}; if (box.checked) s[k[0]][k[1]] = true; else delete s[k[0]][k[1]]; }
