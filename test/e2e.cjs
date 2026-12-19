@@ -1,6 +1,8 @@
 /* End-to-end checks for the learning site in a real browser.
-   Run: node test/e2e.js   (needs the playwright package and a Chromium build)
-   Serves site/ on a free port with a tiny static server, no other dependencies. */
+   Run: npm run build && npm test   (needs the playwright package and a Chromium build)
+   Serves the built site in dist/ on a free port with a tiny static server. If the site was
+   built with BASE_PATH (as CI does for GitHub Pages), set the same BASE_PATH here so it is
+   served under that path, exactly as it will be deployed. */
 "use strict";
 
 var fs = require("fs");
@@ -8,7 +10,9 @@ var path = require("path");
 var http = require("http");
 var chromium = require("playwright").chromium;
 
-var siteDir = path.join(__dirname, "..", "site");
+var siteDir = path.join(__dirname, "..", "dist");
+var basePath = ("/" + (process.env.BASE_PATH || "").replace(/^\/+|\/+$/g, "") + "/").replace("//", "/");
+if (!fs.existsSync(path.join(siteDir, "index.html"))) { console.error("No build found in dist/. Run npm run build first."); process.exit(1); }
 var course = JSON.parse(fs.readFileSync(path.join(siteDir, "data", "course.json"), "utf8"));
 var KEY = "agency-learning-v2";
 var OLD_KEY = "agency-learning-progress-v1";
@@ -23,6 +27,8 @@ function serve() {
   return new Promise(function (resolve) {
     var server = http.createServer(function (req, res) {
       var p = decodeURIComponent(req.url.split("?")[0].split("#")[0]);
+      if (p.indexOf(basePath) !== 0) { res.writeHead(404); res.end("not found"); return; }
+      p = "/" + p.slice(basePath.length);
       if (p === "/") p = "/index.html";
       var file = path.join(siteDir, path.normalize(p));
       if (file.indexOf(siteDir) !== 0 || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end("not found"); return; }
@@ -35,7 +41,7 @@ function serve() {
 
 async function main() {
   var server = await serve();
-  var base = "http://127.0.0.1:" + server.address().port + "/";
+  var base = "http://127.0.0.1:" + server.address().port + basePath;
   var browser = await chromium.launch();
   var errors = [];
 
@@ -270,7 +276,9 @@ async function main() {
   await tabCtx.close();
 
   // Bash highlighting works without lookbehind, which older Safari rejects.
-  assert(fs.readFileSync(path.join(siteDir, "app.js"), "utf8").indexOf("(?<") === -1, "no regex lookbehind");
+  var bundles = fs.readdirSync(path.join(siteDir, "_astro")).filter(function (f) { return f.endsWith(".js"); });
+  assert(bundles.length > 0, "built script found");
+  bundles.forEach(function (f) { assert(fs.readFileSync(path.join(siteDir, "_astro", f), "utf8").indexOf("(?<") === -1, "no regex lookbehind in " + f); });
   var hl = await open("chunk.html?id=2.2");
   assert((await hl.locator("#build .tk-kw").first().textContent()) === "git", "bash commands highlighted");
   // Arrow keys inside a code block do not change page.

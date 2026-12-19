@@ -4,7 +4,7 @@ Structured learning path for AI agents and agentic systems. Curated curriculum p
 
 ## The learning site
 
-The course is published as a static site on GitHub Pages from the `site/` folder. It has no build step and no dependencies: plain HTML, CSS and vanilla JavaScript that loads the course content from JSON files.
+The course is published as a static site on GitHub Pages, built with [Astro](https://astro.build/). The course content lives in JSON files that Astro checks against a schema at build time, so a broken chunk fails the build instead of breaking the live site. The pages are still drawn in the browser by `src/scripts/app.js` while the site moves to Astro components, see [Moving to Astro](#moving-to-astro).
 
 What the site includes:
 
@@ -28,67 +28,102 @@ Progress, answers, review cards and preferences are saved in the browser with lo
 ## File structure
 
 ```
-site/
-  index.html          home dashboard and learning path
-  chunk.html          one guided chunk, chosen with ?id=
-  review.html         spaced review
-  progress.html       stats, activity, milestones, plan and data export
-  guide.html          how the course works and every resource
-  styles.css          design system, light and dark themes, mobile layout
-  app.js              loads the data and renders every page
-  favicon.svg
-  data/
+src/
+  pages/              one file per page, each URL stays the same as before
+    index.astro       home dashboard and learning path (index.html)
+    chunk.astro       one guided chunk, chosen with ?id= (chunk.html?id=2.2)
+    review.astro      spaced review (review.html)
+    progress.astro    stats, activity, milestones, plan and data export (progress.html)
+    guide.astro       how the course works and every resource (guide.html)
+    data/             builds data/course.json and data/chunks/<id>.json for app.js
+  layouts/Base.astro  the page shell shared by every page
+  scripts/app.js      renders every page in the browser from data/*.json
+  styles/global.css   design system, light and dark themes, mobile layout
+  content/
     course.json       modules, chunk order, reviewer instructions, stage gates, schedule, resource lists
     chunks/
       0.1.json        one file per chunk, named by chunk id
       1.1.json
       ...
-test/e2e.js         browser tests, run with node test/e2e.js
-.github/workflows/pages.yml   validates and tests the site, uploads a preview, and deploys to Pages when public
+  content.config.ts   the schema every chunk and course.json must match
+  lib/course.ts       loads the course and checks the files fit together
+public/favicon.svg    copied to the site as it is
+test/e2e.cjs          browser tests, run against the build with npm test
+astro.config.mjs      Astro settings, including the base path for GitHub Pages
+.github/workflows/pages.yml   builds, checks and tests the site, uploads a preview, and deploys to Pages when public
 CHANGELOG.md
 ```
 
 ## Editing the content
 
-- To change a chunk, edit its file in `site/data/chunks/`, for example `site/data/chunks/2.2.json`. Each file holds the chunk's text, code, repo steps, definition of done, self-check questions, reviewer prompt and links.
-- To add a chunk, create `site/data/chunks/<id>.json` in the same shape, then add its id to `chunkOrder` in `site/data/course.json`, in the position where it should appear. Set its `mod` to the module it belongs to.
-- To change modules, the schedule, stage-gate prompts, `REVIEWER.md` text or resource lists, edit `site/data/course.json`. A stage gate appears after the chunk whose id matches its `after` field.
-- The guide sections (How this works, Using your own agentic reviewer, How this course teaches, Your GitHub learning repo), the milestones and the learning approach descriptions are written in `site/app.js`. Each chunk's `approach` text is matched to one of the approaches by keyword to choose its coloured tag.
+- To change a chunk, edit its file in `src/content/chunks/`, for example `src/content/chunks/2.2.json`. Each file holds the chunk's text, code, repo steps, definition of done, self-check questions, reviewer prompt and links.
+- To add a chunk, create `src/content/chunks/<id>.json` in the same shape, then add its id to `chunkOrder` in `src/content/course.json`, in the position where it should appear. Set its `mod` to the module it belongs to.
+- To change modules, the schedule, stage-gate prompts, `REVIEWER.md` text or resource lists, edit `src/content/course.json`. A stage gate appears after the chunk whose id matches its `after` field.
+- The guide sections (How this works, Using your own agentic reviewer, How this course teaches, Your GitHub learning repo), the milestones and the learning approach descriptions are written in `src/scripts/app.js`. Each chunk's `approach` text is matched to one of the approaches by keyword to choose its coloured tag.
 
-## Preview locally
+Run `npm run build` after editing to check your changes. The build stops with a message naming the file and the problem if:
 
-Check out the pull request and serve the site:
+- a chunk is missing a field, has a field of the wrong type, or has a field the schema does not know (usually a typo, such as `reveiwPrompt`)
+- a code block uses a language other than python, bash, json, markdown or text, or a link is not a full URL
+- `chunkOrder` lists a chunk that has no file, or a chunk file is not in `chunkOrder`
+- a chunk's `id` does not match its file name, or its `mod` is not a module in `course.json`
+- a stage gate comes after a chunk that does not exist, or a module has no chunks
+
+To add a new field to chunks, add it to the schema in `src/content.config.ts` first.
+
+## Working on the site
+
+You need Node 22.23.4 or later (`.nvmrc` has the major version). Then:
 
 ```sh
-gh pr checkout 1
-python3 -m http.server -d site 8000
+npm install
+npm run dev
 ```
 
-Then open http://localhost:8000/ in a browser. Opening `site/index.html` directly from disk won't work, because browsers block loading the JSON files that way.
+Open http://localhost:4321/. The page reloads as you edit content, styles or scripts.
 
-You can also download the built site from the pull request's checks:
+To check the built site, as it will be deployed:
+
+```sh
+npm run build
+npm run preview
+```
+
+You can also download the built site from a pull request's checks:
 
 1. Open the pull request and go to its Checks tab, or open the workflow run from the checks list at the bottom of the Conversation tab.
 2. Open the "Build and deploy learning site" run.
 3. In the Artifacts section at the bottom of the run summary, download `site-preview`.
-4. Unzip it, then run `python3 -m http.server -d <unzipped folder> 8000` and open http://localhost:8000/.
+4. CI builds the site for `/agency/`, the path GitHub Pages serves it from, so serve it from that path: unzip it into a folder called `agency`, run `python3 -m http.server 8000` in the folder that contains `agency`, and open http://localhost:8000/agency/.
 
 ## Tests
 
-`test/e2e.js` drives the real site in Chromium: the home page and path, chunk steps and completion, recall nudges and grading, the review queue, progress, the guide, search, themes, old links, migration from the old progress format and the phone layout. It serves `site/` itself. To run it locally:
+`test/e2e.cjs` drives the built site in Chromium: the home page and path, chunk steps and completion, recall nudges and grading, the review queue, progress, the guide, search, themes, old links, migration from the old progress format and the phone layout. It serves `dist/` itself. To run it locally:
 
 ```sh
-npm install --no-save playwright
+npm install
 npx playwright install chromium
-node test/e2e.js
+npm run build
+npm test
 ```
+
+To test a build made for a base path, give the tests the same path, for example `BASE_PATH=/agency npm run build && BASE_PATH=/agency npm test`.
 
 ## Checks and deployment
 
 `.github/workflows/pages.yml` has two jobs:
 
-- **Validate site** runs on every pull request and push. It checks that the JSON parses, that all 38 chunk files load, and that there are no em or en dashes. It then runs the browser tests in `test/e2e.js` with Playwright and Chromium, and uploads `site/` as the `site-preview` artifact.
-- **Deploy to GitHub Pages** runs only on a push to `main`, or when started by hand, and only when the repo is public. While the repo is private it is skipped, so runs stay green.
+- **Validate site** runs on every pull request and push. It checks there are no em or en dashes, then builds the site for `/agency/`. The build checks all content against the schema, as described in [Editing the content](#editing-the-content). It then runs the browser tests in `test/e2e.cjs` against that build with Playwright and Chromium, and uploads it as the `site-preview` artifact.
+- **Deploy to GitHub Pages** runs only on a push to `main`, or when started by hand, and only when the repo is public. It deploys the exact build that was tested, from the `site-preview` artifact. While the repo is private it is skipped, so runs stay green.
+
+## Moving to Astro
+
+The site is moving from hand-written JavaScript to Astro in phases, so it keeps working at every step and the browser tests pass after each one.
+
+1. **Done: Astro build.** Astro builds the site, the content is checked against a schema, and the five HTML pages share one layout. `app.js` and the styles are unchanged and are bundled and minified by Astro. URLs, saved progress and behaviour are the same as before.
+2. **Next: build content pages ahead of time.** Render the guide and each chunk's content with Astro components at build time, with code highlighted by Shiki, so the pages load fast and can be read without JavaScript. Give each chunk its own page, such as `/chunks/2.2/`, with redirects from the old `chunk.html?id=` links.
+3. **Then: interactive parts.** Move progress, recall, review sessions, the progress page and search into small client components, sharing one module for saved progress. Keep the `agency-learning-v2` key and the migration from older versions.
+4. **Finally:** remove `app.js` and the `data/` JSON endpoints.
 
 ## Going live
 

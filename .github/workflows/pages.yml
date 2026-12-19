@@ -12,6 +12,11 @@ concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: false
 
+env:
+  # GitHub Pages serves this project site under /<repo>/. The site is built and tested
+  # under that path, and the same build is what gets deployed.
+  BASE_PATH: /${{ github.event.repository.name }}
+
 jobs:
   validate:
     name: Validate site
@@ -20,61 +25,38 @@ jobs:
       - name: Check out
         uses: actions/checkout@v7
 
-      - name: Check JSON parses
-        run: |
-          shopt -s globstar
-          count=0
-          for f in site/**/*.json; do
-            node -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))' "$f"
-            count=$((count + 1))
-          done
-          echo "Parsed $count JSON files"
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
 
-      - name: Check all 38 chunk files load
-        run: |
-          node <<'EOF'
-          const fs = require("fs");
-          const course = JSON.parse(fs.readFileSync("site/data/course.json", "utf8"));
-          const order = course.chunkOrder;
-          if (!Array.isArray(order) || order.length !== 38) {
-            throw new Error("Expected 38 chunks in chunkOrder, found " + (order ? order.length : "none"));
-          }
-          const files = fs.readdirSync("site/data/chunks").filter((f) => f.endsWith(".json"));
-          if (files.length !== 38) {
-            throw new Error("Expected 38 chunk files, found " + files.length);
-          }
-          for (const id of order) {
-            const chunk = JSON.parse(fs.readFileSync("site/data/chunks/" + id + ".json", "utf8"));
-            if (chunk.id !== id) throw new Error("Chunk " + id + " has id " + chunk.id);
-            for (const key of ["mod", "title", "objective", "reviewPrompt"]) {
-              if (!chunk[key]) throw new Error("Chunk " + id + " is missing " + key);
-            }
-            if (!course.modules.some((m) => m.id === chunk.mod)) {
-              throw new Error("Chunk " + id + " refers to unknown module " + chunk.mod);
-            }
-          }
-          console.log("All 38 chunk files load");
-          EOF
+      - name: Install dependencies
+        run: npm ci
 
       - name: Check for em and en dashes
         run: |
-          if grep -rnP '\x{2013}|\x{2014}' site README.md CHANGELOG.md; then
+          if grep -rnP '\x{2013}|\x{2014}' src public test README.md CHANGELOG.md; then
             echo "Found em or en dashes, see lines above"
             exit 1
           fi
           echo "No em or en dashes"
 
+      # The build checks every chunk and course.json against the schemas in
+      # src/content.config.ts, and that they fit together (src/lib/course.ts).
+      - name: Build and check content
+        run: npm run build
+
       - name: Run browser tests
         run: |
-          npm install --no-save --no-package-lock playwright@1.63.0
           npx playwright install --with-deps chromium
-          node test/e2e.js
+          npm test
 
       - name: Upload site preview
         uses: actions/upload-artifact@v7
         with:
           name: site-preview
-          path: site
+          path: dist
           if-no-files-found: error
 
   deploy:
@@ -90,8 +72,11 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Check out
-        uses: actions/checkout@v7
+      - name: Download the tested build
+        uses: actions/download-artifact@v8
+        with:
+          name: site-preview
+          path: site
       - name: Configure Pages
         uses: actions/configure-pages@v6
       - name: Upload site
