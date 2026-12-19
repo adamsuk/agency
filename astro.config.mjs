@@ -6,8 +6,9 @@ const base = process.env.BASE_PATH || "/";
 
 export default defineConfig({
   base,
-  // "file" keeps the old URLs: index.html, chunk.html?id=2.2, guide.html and so on.
-  build: { format: "file" },
+  // "preserve" keeps index.html, guide.html and the other pages as files, and builds
+  // chunks/[id]/index.astro as chunks/2.2/index.html, served at chunks/2.2/.
+  build: { format: "preserve" },
   trailingSlash: "ignore",
   // Browsers the CSS is built for. The minifier adds vendor prefixes these need, such as
   // -webkit-backdrop-filter for Safari, and keeps the standard property for the rest.

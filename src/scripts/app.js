@@ -1,6 +1,11 @@
-/* Agency learning site. Renders the course from data/*.json with no dependencies.
-   Pages: home (index.html), chunk (chunk.html?id=), review, progress and guide.
-   Progress lives in localStorage under STORE_KEY. */
+import { MILESTONES, APPROACHES, STEPS, LOGO, icon, esc, approachKey } from "../lib/method.js";
+
+/* Agency learning site. Adds the interactive parts to every page, from data/*.json.
+   Pages: home (index.html), chunk (chunks/<id>/), review, progress and guide.
+   The chunk and guide content is built by Astro; this script fills in saved progress.
+   Other pages are still drawn here. Progress lives in localStorage under STORE_KEY.
+   Every link starts with ROOT, the site root (such as /agency/), because chunk pages are
+   one folder down. */
 (function () {
   "use strict";
 
@@ -9,7 +14,7 @@
   var OLD_KEY = "agency-learning-progress-v1";
   var INTERVALS = [1, 7, 21, 60, 120];
   var MASTERED_BOX = 3;
-  var app = document.getElementById("app");
+  var ROOT = document.body.getAttribute("data-root") || "/";
 
   var course = null;
   var chunks = [];
@@ -18,107 +23,11 @@
   var syncing = false;
   var observers = [];
 
-  var MILESTONES = [
-    { id: "milestone-1", n: 1, chunk: "4.5", title: "Agent harness", text: "Assignment 1 done, memo written, 10 minute explanation recorded" },
-    { id: "milestone-2", n: 2, chunk: "7.6", title: "Your own eval task", text: "Own eval task running, analysis and explanation" },
-    { id: "milestone-3", n: 3, chunk: "9.3", title: "Capstone", text: "Capstone measured with your eval" }
-  ];
 
-  var APPROACHES = {
-    worked: { label: "Worked, then faded, examples", short: "Worked example", icon: "layers", hue: 215,
-      used: "New technical patterns, such as the agent loop, BM25 and framework approval",
-      why: "Studying a full solution first lowers load for complex tasks; removing help gradually hands the work to you (Paas and van Merri\u00ebnboer, 2020)." },
-    retrieval: { label: "Retrieval practice", short: "Retrieval", icon: "bulb", hue: 268,
-      used: "Concepts such as memory types, eval metrics and LLM basics",
-      why: "Recalling from memory beats rereading (Dunlosky et al., 2013; 2021 classroom review)." },
-    spaced: { label: "Spaced review", short: "Spaced review", icon: "repeat", hue: 292,
-      used: "Review chunks at about 1, 7 and 21 days",
-      why: "Spaced retrieval beats doing it all at once (2020 meta-analysis)." },
-    interleave: { label: "Interleaving", short: "Interleaving", icon: "shuffle", hue: 178,
-      used: "Mixed scenarios across retrieval, tools and agent patterns",
-      why: "Mixing related problems makes you choose the right approach, not just repeat the last one (Dunlosky et al., 2013, rated interleaving moderate utility)." },
-    elaborate: { label: "Elaboration and self-explanation", short: "Elaboration", icon: "message", hue: 36,
-      used: "Architecture and design trade-offs, such as multi-agent, frameworks and safety",
-      why: "Explaining why a choice beats its alternatives builds judgement." },
-    project: { label: "Project-based and deliberate practice", short: "Project", icon: "wrench", hue: 148,
-      used: "Building the loop, MCP server, Stanford assignments and capstone",
-      why: "Real builds with feedback from tests and transcripts, focused on weak spots." },
-    feynman: { label: "Feynman write-up, learning in public", short: "Feynman", icon: "pencil", hue: 12,
-      used: "Milestone explanations and the final consolidation",
-      why: "Teaching it in plain words exposes gaps." },
-    account: { label: "Accountability", short: "Accountability", icon: "flag", hue: 340,
-      used: "Your GitHub learning log and commit history",
-      why: "Self-paced courses have low completion, median around 13% across MOOCs (Jordan, 2015), so a visible record and deadlines help." }
-  };
-  var APPROACH_KEYS = [
-    ["worked", /worked|faded/], ["spaced", /spaced/], ["retrieval", /retrieval/], ["interleave", /interleav/],
-    ["elaborate", /elaboration|self-explanation/], ["project", /project|deliberate/], ["feynman", /feynman/], ["account", /accountab/]
-  ];
 
-  var STEPS = [
-    { id: "learn", label: "Learn", icon: "book", blurb: "Read the explanation and work through the examples." },
-    { id: "recall", label: "Recall", icon: "bulb", blurb: "Answer from memory first, then check. Effortful recall is what makes it stick." },
-    { id: "build", label: "Build", icon: "git", blurb: "Add these files to your agents-learning repo and commit." },
-    { id: "check", label: "Check", icon: "target", blurb: "Tick each item only when it is really true." },
-    { id: "review", label: "Review", icon: "shield", blurb: "Have your own reviewer agent question your work." }
-  ];
 
-  /* ---------- icons ---------- */
-  var ICONS = {
-    check: '<path d="M20 6 9 17l-5-5"/>',
-    chevronRight: '<path d="m9 18 6-6-6-6"/>',
-    chevronLeft: '<path d="m15 18-6-6 6-6"/>',
-    chevronDown: '<path d="m6 9 6 6 6-6"/>',
-    arrowRight: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
-    arrowLeft: '<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>',
-    search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
-    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
-    x: '<path d="M18 6 6 18M6 6l12 12"/>',
-    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
-    moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
-    monitor: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
-    flame: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
-    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-    book: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
-    bulb: '<path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3v1h6v-1c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/>',
-    repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
-    shuffle: '<path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/>',
-    message: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
-    wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
-    layers: '<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',
-    pencil: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
-    flag: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',
-    trophy: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
-    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
-    git: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M6 9v6"/><path d="M18 9a9 9 0 0 1-9 9"/>',
-    shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
-    copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
-    external: '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
-    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
-    upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
-    home: '<path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
-    compass: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
-    chart: '<path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/>',
-    cards: '<rect x="3" y="7" width="13" height="14" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v12"/>',
-    sparkles: '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>',
-    focus: '<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>',
-    keyboard: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M8 13h.01M12 13h.01M16 13h.01M7 16h10"/>',
-    calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
-    play: '<path d="m7 4 13 8-13 8z"/>',
-    alert: '<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>',
-    reset: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
-    eye: '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
-    circle: '<circle cx="12" cy="12" r="9"/>'
-  };
-  function icon(name, cls) {
-    return '<svg class="ico' + (cls ? " " + cls : "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || "") + "</svg>";
-  }
-  var LOGO = '<svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--accent)"/><path d="M10.5 20.5a7 7 0 1 1 11 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="m19 21.5 3 -1 .6 3.2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="15.5" r="2.6" fill="#fff"/></svg>';
 
   /* ---------- small helpers ---------- */
-  function esc(s) {
-    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  }
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
   function plural(n, one, many) { return n + " " + (n === 1 ? one : (many || one + "s")); }
@@ -147,7 +56,7 @@
     var h = Math.floor(m / 60), r = m % 60;
     return h + "h" + (r ? " " + r + "m" : "");
   }
-  function chunkHref(id, step) { return "chunk.html?id=" + encodeURIComponent(id) + (step ? "#" + step : ""); }
+  function chunkHref(id, step) { return ROOT + "chunks/" + encodeURIComponent(id) + "/" + (step ? "#" + step : ""); }
   function moduleOf(id) { return course.modules.filter(function (m) { return m.id === id; })[0]; }
   function chunksIn(mod) { return chunks.filter(function (c) { return c.mod === mod; }); }
   function modIndex(mod) { return course.modules.indexOf(moduleOf(mod)); }
@@ -155,49 +64,11 @@
   function modStyle(mod) { return ' style="--mh:' + modHue(mod) + '"'; }
   function modNum(m) { return String(m.label).split(".")[0]; }
   function modName(m) { return String(m.label).replace(/^\d+\.\s*/, ""); }
-  function approachKey(text) {
-    var t = String(text || "").toLowerCase(), best = null, at = Infinity;
-    APPROACH_KEYS.forEach(function (k) { var i = t.search(k[1]); if (i !== -1 && i < at) { at = i; best = k[0]; } });
-    return best || "elaborate";
-  }
   function approachChip(c) {
     var a = APPROACHES[approachKey(c.approach)];
     return '<span class="chip chip-approach" style="--ah:' + a.hue + '" title="' + esc(a.label + ". " + a.why) + '">' + icon(a.icon) + esc(c.approach) + "</span>";
   }
   function reducedMotion() { return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
-
-  /* ---------- tiny syntax highlighter ---------- */
-  var PY_KW = "def|return|if|else|elif|for|while|in|import|from|as|class|with|try|except|raise|not|and|or|None|True|False|lambda|yield|async|await|pass|break|continue|is|print";
-  var SH_KW = "git|gh|python3?|pip|npm|npx|node|cd|mkdir|echo|cat|export|curl|touch|ls|uv";
-  function highlight(text, lang) {
-    var re;
-    if (lang === "python") re = new RegExp("(#[^\\n]*)|(\"\"\"[\\s\\S]*?\"\"\"|\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:\\\\.|[^'\\\\\\n])*')|\\b(" + PY_KW + ")\\b|\\b(\\d+(?:\\.\\d+)?)\\b", "g");
-    else if (lang === "bash") re = new RegExp("(#[^\\n]*)|(\"(?:\\\\.|[^\"\\\\\\n])*\"|'[^'\\n]*')|(^|\\n|&& |\\| )(" + SH_KW + ")\\b|( --?[a-zA-Z][\\w-]*)", "g");
-    else if (lang === "json") re = /()("(?:\\.|[^"\\\n])*")()|\b(-?\d+(?:\.\d+)?|true|false|null)\b/g;
-    else if (lang === "markdown") re = /(^#{1,6} [^\n]*|(?:\n)#{1,6} [^\n]*)|()()()/g;
-    else return esc(text);
-    var out = "", last = 0, m;
-    re.lastIndex = 0;
-    while ((m = re.exec(text))) {
-      if (m[0] === "") { re.lastIndex++; continue; }
-      out += esc(text.slice(last, m.index));
-      var cls = m[1] ? "tk-com" : m[2] ? "tk-str" : m[3] ? "tk-kw" : "tk-num", tok = m[0];
-      if (lang === "markdown") cls = "tk-kw";
-      if (lang === "bash" && !m[1] && !m[2]) {
-        // group 3 is the separator before a command word, group 4 the word, group 5 a flag
-        if (m[4]) { out += esc(m[3] || ""); tok = m[4]; cls = "tk-kw"; } else { cls = "tk-flag"; }
-      }
-      out += '<span class="' + cls + '">' + esc(tok) + "</span>";
-      last = m.index + m[0].length;
-    }
-    return out + esc(text.slice(last));
-  }
-  function codeCard(text, lang, label) {
-    var shown = lang && lang !== "text" ? lang : "";
-    return '<figure class="code"><figcaption><span class="code-lang">' + esc(label || shown || "text") + '</span>' +
-      '<button class="copybtn" type="button" data-action="copy" aria-label="Copy to clipboard">' + icon("copy") + '<span>Copy</span></button></figcaption>' +
-      '<pre tabindex="0"><code' + (shown ? ' class="lang-' + esc(shown) + '"' : "") + ">" + highlight(text, shown) + "</code></pre></figure>";
-  }
 
   /* ---------- state ---------- */
   function blank() { return { v: 2, chunks: {}, milestones: {}, cards: {}, activity: {}, last: null, startDate: null, prefs: {} }; }
@@ -380,22 +251,14 @@
     return ids.filter(function (id) { if (seen[id] || id === c.id || order.indexOf(id) > order.indexOf(c.id)) return false; seen[id] = 1; return true; })
       .sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); });
   }
-  function linkPrereq(text) {
-    return esc(text).replace(/\b(\d+\.\d+)\b/g, function (m) {
-      return byId[m] ? '<a href="' + esc(chunkHref(m)) + '">' + m + "</a>" : m;
-    }).replace(/\bModule (\d+)\b/g, function (m, n) {
-      var mod = course.modules[Number(n)];
-      return mod ? '<a href="index.html#module-' + esc(mod.id) + '">' + m + "</a>" : m;
-    });
-  }
   function totalMins(list) { return list.reduce(function (s, c) { return s + parseMins(c.time); }, 0); }
 
   /* ---------- chrome: header, sidebar, tab bar, dialogs ---------- */
   var NAV = [
-    { page: "home", href: "index.html", label: "Home", icon: "home" },
-    { page: "guide", href: "guide.html", label: "Guide", icon: "compass" },
-    { page: "review", href: "review.html", label: "Review", icon: "cards", badge: true },
-    { page: "progress", href: "progress.html", label: "Progress", icon: "chart" }
+    { page: "home", href: ROOT + "index.html", label: "Home", icon: "home" },
+    { page: "guide", href: ROOT + "guide.html", label: "Guide", icon: "compass" },
+    { page: "review", href: ROOT + "review.html", label: "Review", icon: "cards", badge: true },
+    { page: "progress", href: ROOT + "progress.html", label: "Progress", icon: "chart" }
   ];
   function navLinks(cls) {
     return NAV.map(function (n) {
@@ -408,42 +271,6 @@
     return '<svg class="ring ' + (cls || "") + '" viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-bg" cx="18" cy="18" r="15.5"/>' +
       '<circle class="ring-fg" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="' + pct + ' 100"/></svg>';
   }
-  function renderChrome() {
-    app.innerHTML =
-      '<a class="skip" href="#main">Skip to content</a>' +
-      '<header class="topbar">' +
-        '<button id="menuBtn" class="iconbtn menu-btn" type="button" aria-label="Open course map" aria-expanded="false" aria-controls="sidebar">' + icon("menu") + "</button>" +
-        '<a class="brand" href="index.html">' + LOGO + '<span class="brand-text"><b>Agency</b><small>AI agents, async</small></span></a>' +
-        '<nav class="topnav" aria-label="Main">' + navLinks("topnav-link") + "</nav>" +
-        '<div class="top-actions">' +
-          '<button id="searchBtn" class="search-trigger" type="button" data-action="palette" aria-label="Search the course">' + icon("search") + '<span>Search</span><kbd>/</kbd></button>' +
-          '<span class="streak-chip" id="streakChip" title="Days in a row with activity">' + icon("flame") + "<b>0</b></span>" +
-          '<a class="ring-chip" id="ringChip" href="progress.html">' + ringSvg(0) + '<span id="progressPill">0 of 38 chunks done</span></a>' +
-          '<button id="themeBtn" class="iconbtn" type="button" data-action="theme" aria-label="Change theme">' + icon("monitor") + "</button>" +
-        "</div>" +
-        '<div class="readbar" aria-hidden="true"><span id="readFill"></span></div>' +
-      "</header>" +
-      '<div class="layout">' +
-        '<nav id="sidebar" class="sidebar" aria-label="Course map"></nav>' +
-        '<main id="main" tabindex="-1"><div class="loading"><span class="spinner"></span>Loading the course</div></main>' +
-      "</div>" +
-      '<nav class="tabbar" aria-label="Main">' + navLinks("tab") + "</nav>" +
-      '<div id="backdrop" class="backdrop" hidden></div>' +
-      '<div id="toasts" class="toasts" role="status" aria-live="polite"></div>' +
-      '<dialog id="palette" class="palette" aria-label="Search the course"><div class="pal-input">' + icon("search") +
-        '<input id="palInput" type="text" placeholder="Search chunks, pages and actions" autocomplete="off" spellcheck="false" aria-controls="palList" aria-autocomplete="list">' +
-        '<kbd>Esc</kbd></div><ul id="palList" class="pal-list" role="listbox" aria-label="Results"></ul>' +
-        '<div class="pal-foot"><span><kbd>\u2191</kbd><kbd>\u2193</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>?</kbd> shortcuts</span></div></dialog>' +
-      '<dialog id="help" class="help" aria-labelledby="helpTitle"><div class="help-head"><h2 id="helpTitle">Keyboard shortcuts</h2>' +
-        '<button class="iconbtn" type="button" data-action="close-dialog" aria-label="Close">' + icon("x") + "</button></div>" +
-        '<dl class="keys">' +
-        [["/ or Ctrl K", "Search the course"], ["\u2190 \u2192", "Previous or next chunk"], ["F", "Focus mode on a chunk"], ["R", "Start a review session"],
-          ["T", "Switch theme"], ["G then H", "Go home"], ["?", "Show this list"], ["Esc", "Close a dialog or menu"]]
-          .map(function (k) { return "<div><dt>" + k[0].split(" ").map(function (p) { return p === "or" || p === "then" ? "<i>" + p + "</i>" : "<kbd>" + esc(p) + "</kbd>"; }).join(" ") + "</dt><dd>" + k[1] + "</dd></div>"; }).join("") +
-        "</dl></dialog>";
-    applyTheme();
-  }
-
   function sidebarHtml() {
     var cur = PAGE === "chunk" ? currentChunkId() : "";
     var resume = resumeChunk();
@@ -461,7 +288,7 @@
         h.push('<li><a class="side-chunk' + (c.id === cur ? " active" : "") + '" href="' + esc(chunkHref(c.id)) + '" data-side-chunk="' + esc(c.id) + '"' +
           (c.id === cur ? ' aria-current="page"' : "") + '><span class="st" aria-hidden="true"></span><span class="cid">' + esc(c.id) + '</span><span class="ct">' + esc(c.title) + "</span></a></li>");
       });
-      h.push('</ol><a class="side-mod-link" href="index.html#module-' + esc(m.id) + '">Module overview</a></details>');
+      h.push('</ol><a class="side-mod-link" href="' + ROOT + 'index.html#module-' + esc(m.id) + '">Module overview</a></details>');
     });
     h.push("</div>");
     return h.join("");
@@ -638,7 +465,7 @@
       }).join("") + "</ul>" +
       '<p class="muted small">' + done + " of " + w.ids.length + " done this week. Review: " + esc(w.week[2]) + "." +
       (w.behind.length ? " Catch up first: reviews come before new material, and if a week slips, move the milestone weeks rather than skipping reviews." : "") + "</p>" +
-      '<a class="link-more" href="progress.html#plan">See the whole plan' + icon("arrowRight") + "</a></div>";
+      '<a class="link-more" href="' + ROOT + 'progress.html#plan">See the whole plan' + icon("arrowRight") + "</a></div>";
   }
   function nextMilestone() {
     for (var i = 0; i < MILESTONES.length; i++) {
@@ -664,7 +491,7 @@
         '<p class="lead">A path through AI agents for people who already ship code with them. Short chunks you actually finish, each with a build, a self-check and a review by your own agent.</p>' +
         '<p class="meta">' + esc(course.meta) + "</p>" +
         '<div class="hero-cta"><a class="btn btn-primary btn-lg" href="' + esc(chunkHref(chunks[0].id)) + '">' + icon("play") + "Start with " + esc(chunks[0].id + " " + chunks[0].title) + "</a>" +
-        '<a class="btn btn-ghost btn-lg" href="guide.html#how-this-works">How this course works</a></div>' +
+        '<a class="btn btn-ghost btn-lg" href="' + ROOT + 'guide.html#how-this-works">How this course works</a></div>' +
         '<ul class="hero-facts"><li><b>' + course.modules.length + "</b> modules</li><li><b>" + total + "</b> chunks</li><li><b>" + fmtMins(totalMins(chunks)).replace(/ \d+m$/, "") + "</b> of focused work</li><li><b>3</b> milestones</li></ul>" +
         "</div>" + '<div class="hero-art">' + loopDiagram() + "</div></section>");
     } else {
@@ -686,9 +513,9 @@
       }
       var nm = nextMilestone();
       h.push('<div class="tiles">' +
-        '<a class="stat stat-ring" href="progress.html">' + ringSvg(pct, "ring-lg") + "<div><b>" + pct + "%</b><span>" + done + " of " + total + " chunks</span></div></a>" +
+        '<a class="stat stat-ring" href="' + ROOT + 'progress.html">' + ringSvg(pct, "ring-lg") + "<div><b>" + pct + "%</b><span>" + done + " of " + total + " chunks</span></div></a>" +
         statTile("flame", sk, plural(sk, "day").replace(/^\d+ /, "") + " streak", '<span class="week-dots">' + weekDots() + "</span>", "stat-streak" + (state.activity[dayKey()] ? " is-hot" : "")) +
-        '<a class="stat stat-due' + (due ? " has-due" : "") + '" href="review.html">' + icon("cards") + "<div><b>" + due + "</b><span>" + (due === 1 ? "card" : "cards") + " to review</span>" +
+        '<a class="stat stat-due' + (due ? " has-due" : "") + '" href="' + ROOT + 'review.html">' + icon("cards") + "<div><b>" + due + "</b><span>" + (due === 1 ? "card" : "cards") + " to review</span>" +
         '<em>' + (due ? "Start review" : nextDueLabel()) + "</em></div></a>" +
         (nm ? '<a class="stat stat-ms" href="' + esc(chunkHref(nm.m.chunk)) + '">' + icon("trophy") + "<div><b>Milestone " + nm.m.n + "</b><span>" + esc(nm.m.title) + "</span><em>" + (nm.left ? plural(nm.left, "chunk") + " to go" : "Ready to claim") + "</em></div></a>" :
           statTile("trophy", "3 of 3", "milestones", "", "stat-ms")) +
@@ -697,7 +524,7 @@
       h.push("</div></section>");
     }
     h.push(pathHtml());
-    h.push('<section class="block guide-teaser"><div class="teaser">' + icon("compass") + '<div><h2>New here, or want the why?</h2><p>The guide explains how each chunk works, how to set up your own reviewer agent, the research behind the method and the full resource list.</p></div><a class="btn btn-ghost" href="guide.html">Open the guide' + icon("arrowRight") + "</a></div></section>");
+    h.push('<section class="block guide-teaser"><div class="teaser">' + icon("compass") + '<div><h2>New here, or want the why?</h2><p>The guide explains how each chunk works, how to set up your own reviewer agent, the research behind the method and the full resource list.</p></div><a class="btn btn-ghost" href="' + ROOT + 'guide.html">Open the guide' + icon("arrowRight") + "</a></div></section>");
     h.push(footer());
     $("#main").innerHTML = h.join("");
     pageRefresh = function () { refreshHome(); };
@@ -745,11 +572,13 @@
   }
   function footer() {
     return '<footer class="footer"><p>Put together for Scott on 18 Dec 2026. Explanations are written for this course; follow the go deeper links for the original sources.</p>' +
-      '<p><a href="guide.html">Guide</a> \u00b7 <a href="progress.html">Your progress</a> \u00b7 <button class="linkbtn" type="button" data-action="help">Keyboard shortcuts</button></p></footer>';
+      '<p><a href="' + ROOT + 'guide.html">Guide</a> \u00b7 <a href="' + ROOT + 'progress.html">Your progress</a> \u00b7 <button class="linkbtn" type="button" data-action="help">Keyboard shortcuts</button></p></footer>';
   }
 
   /* ---------- chunk page ---------- */
-  function currentChunkId() {
+  function currentChunkId() { return document.body.getAttribute("data-chunk") || ""; }
+  // The id in an old chunk.html?id=2.2 address.
+  function legacyChunkId() {
     var q = location.search.replace(/^\?/, "").split("&");
     for (var i = 0; i < q.length; i++) {
       var p = q[i].split("=");
@@ -763,140 +592,66 @@
     var order = course.chunkOrder, i = order.indexOf(id);
     return i === -1 ? null : byId[order[i + d]] || null;
   }
-  function pagerHtml(c) {
-    var p = neighbour(c.id, -1), n = neighbour(c.id, 1);
-    function link(x, rel, label) {
-      if (!x) return '<span class="pager-gap"></span>';
-      return '<a class="pager-link pager-' + rel + '" rel="' + rel + '" href="' + esc(chunkHref(x.id)) + '"' + modStyle(x.mod) + ">" +
-        '<span class="pager-label">' + icon(rel === "prev" ? "arrowLeft" : "arrowRight") + label + "</span>" +
-        '<span class="pager-title"><span class="sr-only">' + label + " </span>" + esc(x.id + " " + x.title) + "</span></a>";
-    }
-    return '<nav class="pager" aria-label="Nearby chunks">' + link(p, "prev", "Previous") + link(n, "next", "Next") + "</nav>";
-  }
-  function stepperHtml(c, cls) {
-    return '<ol class="stepper ' + cls + '">' + STEPS.map(function (s, i) {
-      var d = stepDone(c, s.id);
-      return '<li><a href="#' + s.id + '" class="stp' + (d ? " is-done" : "") + '" data-stp="' + s.id + '"><span class="stp-dot">' + (d ? icon("check") : i + 1) + '</span><span class="stp-label">' + s.label + "</span></a></li>";
-    }).join("") + "</ol>";
-  }
-  function stepHead(i) {
-    var s = STEPS[i];
-    return '<header class="step-head"><span class="step-ico">' + icon(s.icon) + '</span><div><p class="step-kicker">Step ' + (i + 1) + " of " + STEPS.length + '</p><h2>' + s.label + '</h2><p class="step-blurb">' + s.blurb + '</p></div><span class="step-state" data-step-state="' + s.id + '"></span></header>';
-  }
-  function splitTerm(text) {
-    var m = String(text).match(/^([^:]{2,80}):\s+(.*)$/);
-    return m ? '<code class="path">' + esc(m[1]) + "</code> " + esc(m[2]) : esc(text);
-  }
+  // The chunk's content is built by Astro (src/components/ChunkPage.astro). This fills in
+  // saved progress, so calling it again, for example after another tab saves, is safe.
   function renderChunk() {
     var id = currentChunkId();
     var c = byId[id] || null;
     if (!c) {
+      var old = byId[legacyChunkId()];
+      if (old) { location.replace(chunkHref(old.id) + location.hash); return; }
       document.title = "Chunk not found | " + course.title;
       $("#main").innerHTML = '<section class="empty">' + icon("compass") + "<h1>Chunk not found</h1><p>That chunk does not exist. Pick one from the course map.</p>" +
-        '<a class="btn btn-primary" href="index.html">Back to the course</a></section>';
+        '<a class="btn btn-primary" href="' + ROOT + 'index.html">Back to the course</a></section>';
       return;
     }
-    document.title = c.id + " " + c.title + " | " + course.title;
     var s = cw(c.id);
     if (!s.s) { s.s = "active"; s.started = dayKey(); }
     state.last = c.id;
     // When re-rendering because another tab saved, do not write back, or two open tabs would ping-pong forever.
     if (!syncing) { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ } }
 
-    var m = moduleOf(c.mod), a = APPROACHES[approachKey(c.approach)];
+    // Prerequisites: warn about the ones not done yet.
     var pre = prereqIds(c), missing = pre.filter(function (x) { return !isDone(x); });
-    var h = [];
-    h.push('<div class="chunk-layout"' + modStyle(c.mod) + '><article class="chunk" id="chunk-' + esc(c.id) + '" data-chunk="' + esc(c.id) + '">');
-    h.push('<header class="chunk-hero">' +
-      '<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html#contents">' + icon("arrowLeft") + "Back to contents</a><span>/</span><a href=\"index.html#module-" + esc(m.id) + '">' + esc(m.label) + "</a></nav>" +
-      '<div class="hero-row"><span class="id-badge id-lg">' + esc(c.id) + "</span>" + approachChip(c) + '<span class="chip">' + icon("clock") + esc(c.time) + '</span><span class="chip chip-status" id="statusChip"></span></div>' +
-      "<h1>" + esc(c.title) + "</h1>" +
-      '<div class="objective"><span class="obj-ico">' + icon("target") + '</span><div><p class="eyebrow">By the end of this chunk</p><p>' + esc(c.objective) + "</p></div></div>" +
-      '<div class="hero-grid">' +
-        '<div class="mini-card prereq ' + (missing.length ? "is-warn" : "is-ok") + '"><p class="eyebrow">' + icon(missing.length ? "alert" : "check") + "Before you start</p><p>" + linkPrereq(c.prereq) + "</p>" +
-          (pre.length ? (missing.length ? '<p class="small">Not done yet: ' + missing.slice(0, 6).map(function (x) { return '<a href="' + esc(chunkHref(x)) + '">' + esc(x) + "</a>"; }).join(", ") + (missing.length > 6 ? " and " + (missing.length - 6) + " more" : "") + ". You can still read ahead.</p>" : '<p class="small">All prerequisites done. You are ready.</p>') : "") + "</div>" +
-        '<div class="mini-card method" style="--ah:' + a.hue + '"><p class="eyebrow">' + icon(a.icon) + "How you will learn</p><p><strong>" + esc(c.approach) + ".</strong> " + esc(c.why) + "</p></div>" +
-      "</div>" +
-      '<div class="hero-tools"><button class="btn btn-ghost btn-sm" type="button" data-action="focus" aria-pressed="false" id="focusBtn">' + icon("focus") + "Focus mode</button>" +
-        '<span class="muted small">' + icon("keyboard") + "<kbd>\u2190</kbd> <kbd>\u2192</kbd> move between chunks</span></div>" +
-      "</header>");
-    h.push('<nav class="stepper-wrap" aria-label="Chunk steps">' + stepperHtml(c, "stepper-h") + "</nav>");
-
-    // 1 Learn
-    h.push('<section class="step" id="learn" data-step="learn">' + stepHead(0) + '<div class="prose">');
-    (c.explain || []).forEach(function (p, i) { h.push("<p" + (i === 0 ? ' class="lead-p"' : "") + ">" + esc(p) + "</p>"); });
-    h.push("</div>");
-    if (c.concepts && c.concepts.length) {
-      h.push('<div class="concepts"><p class="eyebrow">' + icon("sparkles") + "Key ideas</p><ul>" + c.concepts.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>");
+    var card = $("[data-prereq]");
+    if (card) {
+      card.classList.toggle("is-warn", missing.length > 0);
+      card.classList.toggle("is-ok", !missing.length);
+      card.querySelector(".eyebrow").innerHTML = icon(missing.length ? "alert" : "check") + "Before you start";
+      var line = card.querySelector("[data-prereq-status]");
+      if (!line && pre.length) { line = document.createElement("p"); line.className = "small"; line.setAttribute("data-prereq-status", ""); card.appendChild(line); }
+      if (line) {
+        line.innerHTML = !pre.length ? "" : missing.length ?
+          "Not done yet: " + missing.slice(0, 6).map(function (x) { return '<a href="' + esc(chunkHref(x)) + '">' + esc(x) + "</a>"; }).join(", ") + (missing.length > 6 ? " and " + (missing.length - 6) + " more" : "") + ". You can still read ahead." :
+          "All prerequisites done. You are ready.";
+      }
     }
-    (c.code || []).forEach(function (k) { h.push(codeCard(k.text, k.lang)); });
-    if (c.example) h.push('<div class="callout callout-try">' + icon("play") + "<div><strong>Example</strong><p>" + esc(c.example) + "</p></div></div>");
-    h.push('<div class="sentinel" data-sentinel="learn" aria-hidden="true"></div></section>');
 
-    // 2 Recall
-    h.push('<section class="step" id="recall" data-step="recall">' + stepHead(1));
-    h.push('<div class="qcards">' + (c.quiz || []).map(function (qa, i) { return qcardHtml(c, qa, i, c.quiz.length); }).join("") + "</div>");
-    h.push('<div class="step-foot"><button class="btn btn-ghost btn-sm" type="button" data-action="copy-answers">' + icon("copy") + "Copy my answers as Markdown</button>" +
-      '<span class="muted small">Paste into <code>retrieval/' + esc(c.id) + '.md</code> in your repo.</span></div></section>');
-
-    // 3 Build
-    h.push('<section class="step" id="build" data-step="build">' + stepHead(2));
-    h.push('<ul class="checklist">' + (c.repo || []).map(function (r, i) {
-      return '<li><label class="check"><input type="checkbox" data-check="repo:' + i + '"' + (s.repo && s.repo[i] ? " checked" : "") + '><span class="box">' + icon("check") + '</span><span class="check-text">' + splitTerm(r) + "</span></label></li>";
-    }).join("") + "</ul>");
-    h.push('<p class="small muted">Then commit and push:</p>' + codeCard(c.commit, "bash") + "</section>");
-
-    // 4 Check
-    h.push('<section class="step" id="check" data-step="check">' + stepHead(3));
-    h.push('<p class="small muted">Definition of done</p><ul class="checklist checklist-dod">' + (c.done || []).map(function (r, i) {
-      return '<li><label class="check"><input type="checkbox" data-check="dod:' + i + '"' + (s.dod && s.dod[i] ? " checked" : "") + '><span class="box">' + icon("check") + '</span><span class="check-text">' + esc(r) + "</span></label></li>";
-    }).join("") + "</ul></section>");
-
-    // 5 Review
-    h.push('<section class="step" id="review" data-step="review">' + stepHead(4));
-    h.push("<p>Commit this chunk on a branch, then paste this prompt into your reviewer, such as Claude Code, Codex, Cursor or a pull request review agent. Answer its questions in your own words.</p>");
-    h.push(codeCard(c.reviewPrompt, "text", "Reviewer prompt"));
-    h.push('<label class="check check-big"><input type="checkbox" data-check="reviewed"' + (s.reviewed ? " checked" : "") + '><span class="box">' + icon("check") + '</span><span class="check-text"><strong>My reviewer gave a pass verdict.</strong> If you could not answer its questions, the chunk is not done yet.</span></label>');
-    course.gates.filter(function (g) { return g.after === c.id; }).forEach(function (g) {
-      var ms = /^m\dgate$/.test(g.id);
-      h.push('<details class="gate' + (ms ? " is-milestone" : "") + '" id="gate-' + esc(g.id) + '"><summary>' + icon(ms ? "trophy" : "flag") + "<span><strong>" + esc(g.heading) + "</strong><small>Run this after finishing the last chunk, over the whole module or milestone.</small></span>" + icon("chevronDown", "caret") + "</summary>" + codeCard(g.prompt, "text", "Stage gate prompt") + "</details>");
+    // Recall: answers, revealed answers and grades.
+    $$(".qcard[data-q]").forEach(function (el) {
+      var i = Number(el.getAttribute("data-q")), g = s.grade && s.grade[i];
+      if (["got", "partly", "missed"].indexOf(g) === -1) g = undefined;
+      var revealed = !!(g || (s.rev && s.rev[i]));
+      el.className = "qcard" + (revealed ? " is-revealed" : "") + (g ? " is-graded grade-" + g : "");
+      var ta = el.querySelector("textarea[data-ans]");
+      if (ta) ta.value = (s.ans && s.ans[i]) || "";
+      $$(".gbtn", el).forEach(function (b) {
+        var on = b.getAttribute("data-grade") === g;
+        b.classList.toggle("is-on", on);
+        b.setAttribute("aria-pressed", String(on));
+      });
     });
-    if (c.deeper && c.deeper.length) {
-      h.push('<div class="deeper"><p class="eyebrow">' + icon("external") + 'Go deeper</p><ul class="link-cards">' + c.deeper.map(function (d) {
-        return '<li><a href="' + esc(d.href) + '" target="_blank" rel="noopener"><span>' + esc(d.title) + "</span>" + (d.note ? '<span class="note">' + esc(d.note) + "</span>" : "") + icon("external") + "</a></li>";
-      }).join("") + "</ul></div>");
-    }
-    h.push("</section>");
 
-    h.push('<section class="finish" id="finish" aria-live="polite"></section>');
-    h.push(pagerHtml(c));
-    h.push("</article>");
-    h.push('<aside class="rail" aria-label="Chunk progress"><div class="rail-inner"><p class="eyebrow">This chunk</p>' + stepperHtml(c, "stepper-v") +
-      '<div class="rail-progress"><div class="bar"><span id="railBar"></span></div><span id="railText"></span></div>' +
-      '<a class="rail-link" href="#finish">' + icon("check") + "Finish</a></div></aside>");
-    h.push("</div>");
-    $("#main").innerHTML = h.join("");
+    // Build, Check and Review ticks.
+    $$("input[data-check]").forEach(function (box) {
+      var k = box.getAttribute("data-check").split(":");
+      box.checked = k[0] === "reviewed" ? !!s.reviewed : !!(s[k[0]] && s[k[0]][Number(k[1])]);
+    });
+
     pageRefresh = function () { refreshChunk(c); };
     refreshChunk(c);
     watchChunk(c);
-    if (state.prefs.focus) setFocus(true);
-  }
-  function qcardHtml(c, qa, i, n) {
-    var s = cs(c.id), ans = (s.ans && s.ans[i]) || "", g = s.grade && s.grade[i];
-    if (["got", "partly", "missed"].indexOf(g) === -1) g = undefined;
-    var revealed = !!(g || (s.rev && s.rev[i]));
-    return '<div class="qcard' + (revealed ? " is-revealed" : "") + (g ? " is-graded grade-" + g : "") + '" data-q="' + i + '">' +
-      '<p class="qnum">Question ' + (i + 1) + " of " + n + "</p>" +
-      '<p class="q">' + esc(qa.q) + "</p>" +
-      '<label class="sr-only" for="ans-' + i + '">Your answer</label>' +
-      '<textarea id="ans-' + i + '" data-ans="' + i + '" rows="3" placeholder="Answer from memory, in your own words">' + esc(ans) + "</textarea>" +
-      '<div class="qactions"><button class="btn btn-soft" type="button" data-action="reveal" data-i="' + i + '">' + icon("eye") + "Reveal answer</button>" +
-      '<span class="qhint" data-hint="' + i + '"></span></div>' +
-      '<div class="qanswer"><p class="eyebrow">Model answer</p><p>' + esc(qa.a) + "</p>" +
-      '<div class="grade" role="group" aria-label="How did you do?"><span>How did you do?</span>' +
-      [["missed", "Missed it"], ["partly", "Partly"], ["got", "Nailed it"]].map(function (x) {
-        return '<button type="button" class="gbtn g-' + x[0] + (g === x[0] ? " is-on" : "") + '" data-action="grade" data-i="' + i + '" data-grade="' + x[0] + '" aria-pressed="' + (g === x[0]) + '">' + x[1] + "</button>";
-      }).join("") + "</div></div></div>";
+    setFocus(!!state.prefs.focus);
   }
   function refreshChunk(c) {
     var s = cs(c.id), n = stepsDone(c), done = s.s === "done";
@@ -928,8 +683,8 @@
         "<p>" + (s.done ? "Finished on " + fmtDay(s.done) + ". " : "") + (cards ? plural(cards, "recall card") + " joined your spaced review queue." : "") + "</p>" +
         (ms ? '<p class="ms-line">' + icon("trophy") + "Milestone " + ms.n + ": " + esc(ms.title) + (state.milestones[ms.id] ? " achieved" : "") + "</p>" : "") +
         '<div class="finish-actions">' +
-        (next ? '<a class="btn btn-primary btn-lg" href="' + esc(chunkHref(next.id)) + '">Up next: ' + esc(next.id + " " + next.title) + icon("arrowRight") + "</a>" : '<a class="btn btn-primary btn-lg" href="progress.html">See your progress' + icon("arrowRight") + "</a>") +
-        (dueCards().length ? '<a class="btn btn-ghost" href="review.html">' + icon("cards") + "Review " + plural(dueCards().length, "card") + "</a>" : "") +
+        (next ? '<a class="btn btn-primary btn-lg" href="' + esc(chunkHref(next.id)) + '">Up next: ' + esc(next.id + " " + next.title) + icon("arrowRight") + "</a>" : '<a class="btn btn-primary btn-lg" href="' + ROOT + 'progress.html">See your progress' + icon("arrowRight") + "</a>") +
+        (dueCards().length ? '<a class="btn btn-ghost" href="' + ROOT + 'review.html">' + icon("cards") + "Review " + plural(dueCards().length, "card") + "</a>" : "") +
         '<button class="linkbtn" type="button" data-action="uncomplete">Mark as not done</button></div></div>';
     }
     var left = STEPS.filter(function (st) { return !stepDone(c, st.id); });
@@ -1081,7 +836,7 @@
     $("#stage").innerHTML = '<div class="stage-card stage-done">' + icon("trophy", "big") + "<h2>Session complete</h2>" +
       "<p>" + plural(total, "card") + " reviewed. " + (t.missed ? "The ones you missed come back tomorrow." : "Strong recall.") + "</p>" +
       '<div class="tally"><span class="g-got"><b>' + t.got + '</b>Nailed it</span><span class="g-partly"><b>' + t.partly + '</b>Partly</span><span class="g-missed"><b>' + t.missed + "</b>Missed</span></div>" +
-      '<div class="finish-actions"><a class="btn btn-primary" href="index.html">Back home' + icon("arrowRight") + "</a>" +
+      '<div class="finish-actions"><a class="btn btn-primary" href="' + ROOT + 'index.html">Back home' + icon("arrowRight") + "</a>" +
       (dueCards().length ? '<button class="btn btn-ghost" type="button" data-action="start-review">Review ' + plural(dueCards().length, "more card") + "</button>" : "") + "</div></div>";
     session = null;
     confetti();
@@ -1110,7 +865,7 @@
       }).join("") + "</div></section>");
     h.push('<section class="block" id="modules"><div class="section-head"><h2>By module</h2></div><ul class="mod-bars">' + course.modules.map(function (m) {
       var list = chunksIn(m.id), d = list.filter(function (c) { return isDone(c.id); }).length;
-      return '<li' + modStyle(m.id) + '><a href="index.html#module-' + esc(m.id) + '"><span class="mb-name">' + esc(m.label) + '</span><span class="mb-bar"><span style="width:' + Math.round(d / list.length * 100) + '%"></span></span><span class="mb-n">' + d + "/" + list.length + "</span></a></li>";
+      return '<li' + modStyle(m.id) + '><a href="' + ROOT + 'index.html#module-' + esc(m.id) + '"><span class="mb-name">' + esc(m.label) + '</span><span class="mb-bar"><span style="width:' + Math.round(d / list.length * 100) + '%"></span></span><span class="mb-n">' + d + "/" + list.length + "</span></a></li>";
     }).join("") + "</ul></section>");
     h.push(planHtml());
     h.push('<section class="block" id="data"><div class="section-head"><h2>Your data</h2><p>Move your progress to another browser, or start again.</p></div><div class="data-actions">' +
@@ -1190,67 +945,8 @@
   }
 
   /* ---------- guide page ---------- */
+  // The guide is built by Astro (src/components/GuidePage.astro) and needs nothing from here.
   function renderGuide() {
-    document.title = "Guide | " + course.title;
-    var toc = [["how-this-works", "How this works"], ["reviewer", "Using your own agentic reviewer"], ["how-this-teaches", "How this course teaches"], ["learning-repo", "Your GitHub learning repo"],
-      ["schedule", "12 week schedule"], ["post-resources", "Resources from the post"], ["learning-sources", "Sources on learning"]];
-    var h = ['<section class="page-head" id="overview"><p class="eyebrow">' + icon("compass") + "Guide</p><h1>" + esc(course.title) + '</h1><p class="lead">' + esc(course.meta) + "</p></section>"];
-    h.push('<nav class="toc" aria-label="On this page"><p class="eyebrow">On this page</p><ol>' + toc.map(function (t) { return '<li><a href="#' + t[0] + '">' + esc(t[1]) + "</a></li>"; }).join("") + "</ol></nav>");
-    h.push('<div class="guide prose-wide">');
-
-    h.push('<section class="block" id="how-this-works"><h2>How this works</h2>');
-    h.push("<p>This is a self-contained path through AI agents and agentic systems, pitched for someone who already ships code with agents. Each chunk teaches the core ideas here, with explanations, examples and code. The source links are there if you want to go deeper.</p>");
-    h.push("<p>Work through the chunks in order. Every chunk says what to learn, what you need first, how long it takes, which learning approach it uses, what to commit to your GitHub repo, and how to know you are done. Each one walks you through the same five steps:</p>");
-    h.push('<ol class="five">' + STEPS.map(function (s, i) { return '<li><span class="step-ico">' + icon(s.icon) + "</span><b>" + (i + 1) + ". " + s.label + "</b><span>" + s.blurb + "</span></li>"; }).join("") + "</ol>");
-    h.push(loopDiagram());
-    h.push('<div class="callout">' + icon("message") + "<div><strong>Borrow Stanford's check</strong><p>Stanford lets students use AI to write code, then gives them 10 minutes to explain their design decisions and trade-offs. The milestones do the same. If you can not explain why, you have not learned it yet.</p></div></div></section>");
-
-    h.push('<section class="block" id="reviewer"><h2>Using your own agentic reviewer</h2>');
-    h.push("<p>You can complete this course with your own reviewer agent, such as Claude Code, Codex, Cursor, Grok or a GitHub pull request review agent. The reviewer checks your work against each chunk's definition of done and questions your understanding. It never does the work for you.</p>");
-    var steps = [
-      ["Commit the chunk on a branch", "For example git checkout -b chunk-2.2, then add the chunk's files and commit."],
-      ["Open a pull request, or run the reviewer locally", "gh pr create --fill opens a PR your review agent can comment on. Or point a local agent at the branch."],
-      ["Paste the chunk's reviewer prompt", "Each chunk has one in its Review step. It names the files, the definition of done and the learning approach."],
-      ["Answer its questions, fix what is flagged, then merge", "Commit your fixes on the same branch, ask for a re-review if needed, and merge when the verdict is pass."]
-    ];
-    h.push('<ol class="timeline">' + steps.map(function (s) { return "<li><strong>" + esc(s[0]) + "</strong><span>" + esc(s[1]) + "</span></li>"; }).join("") + "</ol>");
-    h.push(codeCard("git checkout -b chunk-2.2\n# do the chunk, add its files\ngit add notes/2.2-faded.md exercises/2.2-faded retrieval/2.2.md\ngit commit -m \"2.2 faded example\"\ngit push -u origin chunk-2.2\ngh pr create --fill   # optional: review through a pull request\n# after a pass verdict\ngit checkout main && git merge chunk-2.2 && git push", "bash"));
-    h.push("<p>Setup: in chunk 0.1, add REVIEWER.md to agents-learning with these standing instructions. Some tools read AGENTS.md instead, so copy the same text there or point your tool at REVIEWER.md.</p>");
-    h.push(codeCard(course.reviewerMd, "markdown", "REVIEWER.md"));
-    h.push('<div class="rules"><h3>Ground rules for honest review</h3><ul class="ticks">' + [
-      "The reviewer must not write your answers or code. It asks questions, flags misconceptions and grades.",
-      "Explain your work in your own words before the reviewer reveals anything.",
-      "Grades are pass, needs work or fail, for each item in the definition of done, with reasons.",
-      "For retrieval and review chunks, the reviewer quizzes you from memory rather than marking your notes.",
-      "For projects and milestones, it does a code review plus a viva-style check of your design decisions."
-    ].map(function (x) { return "<li>" + icon("check") + "<span>" + esc(x) + "</span></li>"; }).join("") + "</ul></div>");
-    h.push('<div class="callout callout-warn">' + icon("alert") + "<div><strong>Watch the agent-reviewing-agent trap</strong><p>If an agent wrote the code and another agent reviews it, both can agree it is fine while you still can not explain it. The reviewer can check the code, but only you can show understanding. If you can not answer its questions, the chunk is not done.</p></div></div></section>");
-
-    h.push('<section class="block" id="how-this-teaches"><h2>How this course teaches</h2><p>Every chunk names its method, shown as a coloured tag. Here is what each one is for and the research behind it.</p><div class="approach-grid">');
-    Object.keys(APPROACHES).forEach(function (k) {
-      var a = APPROACHES[k], list = chunks.filter(function (c) { return approachKey(c.approach) === k; });
-      h.push('<div class="approach" style="--ah:' + a.hue + '"><div class="approach-head">' + icon(a.icon) + "<h3>" + esc(a.label) + "</h3></div>" +
-        '<p class="approach-used"><b>Used for:</b> ' + esc(a.used) + "</p><p>" + esc(a.why) + "</p>" +
-        (list.length ? '<p class="approach-chunks">' + list.map(function (c) { return '<a href="' + esc(chunkHref(c.id)) + '" title="' + esc(c.title) + '">' + esc(c.id) + "</a>"; }).join("") + "</p>" : "") + "</div>");
-    });
-    h.push("</div></section>");
-
-    h.push('<section class="block" id="learning-repo"><h2>Your GitHub learning repo</h2>');
-    h.push("<p>Chunk 0.1 sets up a private repo, agents-learning, with notes, exercises, retrieval, reflections and reviews folders and a README learning log. Every chunk lists the files to add and the commit commands. The three milestones go in separate repos: agents-milestone-1-harness, agents-milestone-2-evals and agents-milestone-3-capstone.</p>");
-    h.push(codeCard("agents-learning/\n  README.md       learning log, one row per chunk\n  notes/          one file per chunk\n  exercises/      small code, one folder per chunk\n  retrieval/      self-check answers written from memory\n  reflections/    explain-it-back write-ups and milestone reviews\n  reviews/        spaced review answers and revisit.md", "text", "Repo layout"));
-    h.push("</section>");
-
-    h.push('<section class="block" id="schedule"><h2>Suggested 12 week schedule</h2><div class="tablewrap"><table><thead><tr><th>Week</th><th>Chunks</th><th>Review</th></tr></thead><tbody>' +
-      course.weeks.map(function (w) { return "<tr><td>" + esc(w[0]) + "</td><td>" + esc(w[1]) + "</td><td>" + esc(w[2]) + "</td></tr>"; }).join("") +
-      '</tbody></table></div><p>Plan on about 5 to 6 hours a week. Reviews come before new material. If a week slips, move the milestone weeks rather than skipping reviews. <a href="progress.html#plan">Set a start date</a> to track it week by week.</p></section>');
-
-    h.push('<section class="block" id="post-resources"><h2>Every resource from the post</h2><p class="small muted">All 13 links resolved and checked on 18 Dec 2026</p><ol class="link-cards numbered">' +
-      course.postResources.map(function (r) { return '<li><a href="' + esc(r.href) + '" target="_blank" rel="noopener"><span>' + esc(r.title) + '</span><span class="note">' + esc(r.by) + "</span>" + icon("external") + "</a></li>"; }).join("") + "</ol></section>");
-    h.push('<section class="block" id="learning-sources"><h2>Sources on learning</h2><ul class="link-cards">' +
-      course.learningSources.map(function (r) { return '<li><a href="' + esc(r.href) + '" target="_blank" rel="noopener"><span>' + esc(r.title) + '</span><span class="note">' + esc(r.date) + "</span>" + icon("external") + "</a></li>"; }).join("") + "</ul></section>");
-    h.push("</div>");
-    h.push(footer());
-    $("#main").innerHTML = h.join("");
     pageRefresh = function () {};
   }
 
@@ -1261,11 +957,11 @@
     var r = resumeChunk();
     if (r) items.push({ group: "Continue", title: r.id + " " + r.title, sub: "Resume where you left off", href: chunkHref(r.id), icon: "play", hay: "resume continue " + r.title });
     var due = dueCards().length;
-    items.push({ group: "Go to", title: "Home", sub: "Dashboard and learning path", href: "index.html", icon: "home", hay: "home dashboard path contents" });
-    items.push({ group: "Go to", title: "Review", sub: due ? plural(due, "card") + " due" : "Spaced review", href: "review.html", icon: "cards", hay: "review spaced flashcards cards quiz" });
-    items.push({ group: "Go to", title: "Progress", sub: "Activity, milestones and plan", href: "progress.html", icon: "chart", hay: "progress stats milestones heatmap plan export" });
+    items.push({ group: "Go to", title: "Home", sub: "Dashboard and learning path", href: ROOT + "index.html", icon: "home", hay: "home dashboard path contents" });
+    items.push({ group: "Go to", title: "Review", sub: due ? plural(due, "card") + " due" : "Spaced review", href: ROOT + "review.html", icon: "cards", hay: "review spaced flashcards cards quiz" });
+    items.push({ group: "Go to", title: "Progress", sub: "Activity, milestones and plan", href: ROOT + "progress.html", icon: "chart", hay: "progress stats milestones heatmap plan export" });
     [["how-this-works", "How this works"], ["reviewer", "Using your own agentic reviewer"], ["how-this-teaches", "How this course teaches"], ["learning-repo", "Your GitHub learning repo"], ["schedule", "12 week schedule"], ["post-resources", "Resources from the post"], ["learning-sources", "Sources on learning"]].forEach(function (g) {
-      items.push({ group: "Guide", title: g[1], sub: "Guide", href: "guide.html#" + g[0], icon: "compass", hay: "guide " + g[1] });
+      items.push({ group: "Guide", title: g[1], sub: "Guide", href: ROOT + "guide.html#" + g[0], icon: "compass", hay: "guide " + g[1] });
     });
     items.push({ group: "Actions", title: "Switch theme", sub: "System, light or dark", action: "theme", icon: "sun", hay: "theme dark light mode" });
     items.push({ group: "Actions", title: "Keyboard shortcuts", sub: "", action: "help", icon: "keyboard", hay: "keyboard shortcuts help keys" });
@@ -1491,13 +1187,13 @@
       var map = { 1: "missed", 2: "partly", 3: "got" };
       if (map[e.key] && $(".qcard-review.is-revealed")) { e.preventDefault(); gradeReview(map[e.key]); return; }
     }
-    if (gPending) { gPending = false; if (e.key === "h") { location.href = "index.html"; return; } }
+    if (gPending) { gPending = false; if (e.key === "h") { location.href = ROOT + "index.html"; return; } }
     switch (e.key) {
       case "/": e.preventDefault(); openPalette(); break;
       case "?": e.preventDefault(); openHelp(); break;
       case "g": gPending = true; setTimeout(function () { gPending = false; }, 900); break;
       case "t": cycleTheme(); break;
-      case "r": if (PAGE !== "review") location.href = "review.html"; else if (!session && dueCards().length) startSession(dueCards(), false); break;
+      case "r": if (PAGE !== "review") location.href = ROOT + "review.html"; else if (!session && dueCards().length) startSession(dueCards(), false); break;
       case "f": if (PAGE === "chunk") runAction("focus"); break;
       case "ArrowLeft": case "ArrowRight":
         if (PAGE === "chunk" && !(e.target.closest && e.target.closest("pre, figure, details, summary, button, a, label, dialog, .stepper-wrap"))) {
@@ -1522,9 +1218,9 @@
     if (!raw) return false;
     try { raw = decodeURIComponent(raw); } catch (e) { /* keep raw */ }
     var id = raw.indexOf("chunk-") === 0 ? raw.slice(6) : raw;
-    if (course.chunkOrder.indexOf(id) !== -1) { location.replace("chunk.html?id=" + encodeURIComponent(id)); return true; }
-    if (GUIDE_IDS.indexOf(raw) !== -1) { location.replace("guide.html#" + raw); return true; }
-    if (raw === "progress") { location.replace("progress.html"); return true; }
+    if (course.chunkOrder.indexOf(id) !== -1) { location.replace(chunkHref(id)); return true; }
+    if (GUIDE_IDS.indexOf(raw) !== -1) { location.replace(ROOT + "guide.html#" + raw); return true; }
+    if (raw === "progress") { location.replace(ROOT + "progress.html"); return true; }
     return false;
   }
   function onHash() {
@@ -1561,11 +1257,11 @@
     return fetch(url).then(function (r) { if (!r.ok) throw new Error("Failed to load " + url + ": " + r.status); return r.json(); });
   }
 
-  renderChrome();
-  getJson("data/course.json").then(function (c) {
+  applyTheme();
+  getJson(ROOT + "data/course.json").then(function (c) {
     course = c;
     if (legacyRedirect()) return new Promise(function () {});
-    return Promise.all(course.chunkOrder.map(function (id) { return getJson("data/chunks/" + id + ".json"); }));
+    return Promise.all(course.chunkOrder.map(function (id) { return getJson(ROOT + "data/chunks/" + id + ".json"); }));
   }).then(function (list) {
     chunks = list;
     chunks.forEach(function (c) { byId[c.id] = c; });

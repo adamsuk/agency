@@ -1,0 +1,14 @@
+---
+/* A code block with its language and a copy button, highlighted by Shiki at build time.
+   Both themes are built in; global.css picks one to match the site theme. */
+import { Code } from "astro:components";
+import Icon from "./Icon.astro";
+
+interface Props { text: string; lang?: string; label?: string }
+const { text, lang = "text", label } = Astro.props;
+const shown = lang && lang !== "text" ? lang : "";
+---
+<figure class="code">
+  <figcaption><span class="code-lang">{label || shown || "text"}</span><button class="copybtn" type="button" data-action="copy" aria-label="Copy to clipboard"><Icon name="copy" /><span>Copy</span></button></figcaption>
+  <Code code={text} lang={(shown || "plaintext") as any} themes={{ light: "github-light", dark: "github-dark" }} defaultColor={false} />
+</figure>

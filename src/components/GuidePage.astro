@@ -1,0 +1,69 @@
+---
+/* The guide, drawn at build time. Nothing on it depends on saved progress. */
+import Icon from "./Icon.astro";
+import CodeCard from "./CodeCard.astro";
+import LoopDiagram from "./LoopDiagram.astro";
+import Footer from "./Footer.astro";
+import { APPROACHES, STEPS, approachKey } from "../lib/method.js";
+import { chunkUrl, url } from "../lib/paths";
+import type { Chunk, Course } from "../lib/course";
+
+interface Props { course: Course; chunks: Chunk[] }
+const { course, chunks } = Astro.props;
+const GUIDE_TOC = [["how-this-works", "How this works"], ["reviewer", "Using your own agentic reviewer"], ["how-this-teaches", "How this course teaches"], ["learning-repo", "Your GitHub learning repo"],
+  ["schedule", "12 week schedule"], ["post-resources", "Resources from the post"], ["learning-sources", "Sources on learning"]];
+const reviewSteps = [
+  ["Commit the chunk on a branch", "For example git checkout -b chunk-2.2, then add the chunk's files and commit."],
+  ["Open a pull request, or run the reviewer locally", "gh pr create --fill opens a PR your review agent can comment on. Or point a local agent at the branch."],
+  ["Paste the chunk's reviewer prompt", "Each chunk has one in its Review step. It names the files, the definition of done and the learning approach."],
+  ["Answer its questions, fix what is flagged, then merge", "Commit your fixes on the same branch, ask for a re-review if needed, and merge when the verdict is pass."]
+];
+const rules = [
+  "The reviewer must not write your answers or code. It asks questions, flags misconceptions and grades.",
+  "Explain your work in your own words before the reviewer reveals anything.",
+  "Grades are pass, needs work or fail, for each item in the definition of done, with reasons.",
+  "For retrieval and review chunks, the reviewer quizzes you from memory rather than marking your notes.",
+  "For projects and milestones, it does a code review plus a viva-style check of your design decisions."
+];
+const branchFlow = "git checkout -b chunk-2.2\n# do the chunk, add its files\ngit add notes/2.2-faded.md exercises/2.2-faded retrieval/2.2.md\ngit commit -m \"2.2 faded example\"\ngit push -u origin chunk-2.2\ngh pr create --fill   # optional: review through a pull request\n# after a pass verdict\ngit checkout main && git merge chunk-2.2 && git push";
+const repoLayout = "agents-learning/\n  README.md       learning log, one row per chunk\n  notes/          one file per chunk\n  exercises/      small code, one folder per chunk\n  retrieval/      self-check answers written from memory\n  reflections/    explain-it-back write-ups and milestone reviews\n  reviews/        spaced review answers and revisit.md";
+---
+<section class="page-head" id="overview"><p class="eyebrow"><Icon name="compass" />Guide</p><h1>{course.title}</h1><p class="lead">{course.meta}</p></section>
+<nav class="toc" aria-label="On this page"><p class="eyebrow">On this page</p><ol>{GUIDE_TOC.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}</ol></nav>
+<div class="guide prose-wide">
+  <section class="block" id="how-this-works"><h2>How this works</h2>
+    <p>This is a self-contained path through AI agents and agentic systems, pitched for someone who already ships code with agents. Each chunk teaches the core ideas here, with explanations, examples and code. The source links are there if you want to go deeper.</p>
+    <p>Work through the chunks in order. Every chunk says what to learn, what you need first, how long it takes, which learning approach it uses, what to commit to your GitHub repo, and how to know you are done. Each one walks you through the same five steps:</p>
+    <ol class="five">{STEPS.map((s, i) => <li><span class="step-ico"><Icon name={s.icon} /></span><b>{i + 1}. {s.label}</b><span>{s.blurb}</span></li>)}</ol>
+    <LoopDiagram />
+    <div class="callout"><Icon name="message" /><div><strong>Borrow Stanford's check</strong><p>Stanford lets students use AI to write code, then gives them 10 minutes to explain their design decisions and trade-offs. The milestones do the same. If you can not explain why, you have not learned it yet.</p></div></div>
+  </section>
+
+  <section class="block" id="reviewer"><h2>Using your own agentic reviewer</h2>
+    <p>You can complete this course with your own reviewer agent, such as Claude Code, Codex, Cursor, Grok or a GitHub pull request review agent. The reviewer checks your work against each chunk's definition of done and questions your understanding. It never does the work for you.</p>
+    <ol class="timeline">{reviewSteps.map(([t, d]) => <li><strong>{t}</strong><span>{d}</span></li>)}</ol>
+    <CodeCard text={branchFlow} lang="bash" />
+    <p>Setup: in chunk 0.1, add REVIEWER.md to agents-learning with these standing instructions. Some tools read AGENTS.md instead, so copy the same text there or point your tool at REVIEWER.md.</p>
+    <CodeCard text={course.reviewerMd} lang="markdown" label="REVIEWER.md" />
+    <div class="rules"><h3>Ground rules for honest review</h3><ul class="ticks">{rules.map((x) => <li><Icon name="check" /><span>{x}</span></li>)}</ul></div>
+    <div class="callout callout-warn"><Icon name="alert" /><div><strong>Watch the agent-reviewing-agent trap</strong><p>If an agent wrote the code and another agent reviews it, both can agree it is fine while you still can not explain it. The reviewer can check the code, but only you can show understanding. If you can not answer its questions, the chunk is not done.</p></div></div>
+  </section>
+
+  <section class="block" id="how-this-teaches"><h2>How this course teaches</h2><p>Every chunk names its method, shown as a coloured tag. Here is what each one is for and the research behind it.</p>
+    <div class="approach-grid">{Object.entries(APPROACHES).map(([k, a]) => {
+      const list = chunks.filter((c) => approachKey(c.approach) === k);
+      return <div class="approach" style={`--ah:${a.hue}`}><div class="approach-head"><Icon name={a.icon} /><h3>{a.label}</h3></div><p class="approach-used"><b>Used for:</b> {a.used}</p><p>{a.why}</p>{list.length > 0 && <p class="approach-chunks">{list.map((c) => <a href={chunkUrl(c.id)} title={c.title}>{c.id}</a>)}</p>}</div>;
+    })}</div>
+  </section>
+
+  <section class="block" id="learning-repo"><h2>Your GitHub learning repo</h2>
+    <p>Chunk 0.1 sets up a private repo, agents-learning, with notes, exercises, retrieval, reflections and reviews folders and a README learning log. Every chunk lists the files to add and the commit commands. The three milestones go in separate repos: agents-milestone-1-harness, agents-milestone-2-evals and agents-milestone-3-capstone.</p>
+    <CodeCard text={repoLayout} lang="text" label="Repo layout" />
+  </section>
+
+  <section class="block" id="schedule"><h2>Suggested 12 week schedule</h2><div class="tablewrap"><table><thead><tr><th>Week</th><th>Chunks</th><th>Review</th></tr></thead><tbody>{course.weeks.map((w) => <tr><td>{w[0]}</td><td>{w[1]}</td><td>{w[2]}</td></tr>)}</tbody></table></div><p>Plan on about 5 to 6 hours a week. Reviews come before new material. If a week slips, move the milestone weeks rather than skipping reviews. <a href={url("progress.html#plan")}>Set a start date</a> to track it week by week.</p></section>
+
+  <section class="block" id="post-resources"><h2>Every resource from the post</h2><p class="small muted">All 13 links resolved and checked on 18 Dec 2026</p><ol class="link-cards numbered">{course.postResources.map((r) => <li><a href={r.href} target="_blank" rel="noopener"><span>{r.title}</span><span class="note">{r.by}</span><Icon name="external" /></a></li>)}</ol></section>
+  <section class="block" id="learning-sources"><h2>Sources on learning</h2><ul class="link-cards">{course.learningSources.map((r) => <li><a href={r.href} target="_blank" rel="noopener"><span>{r.title}</span><span class="note">{r.date}</span><Icon name="external" /></a></li>)}</ul></section>
+</div>
+<Footer />

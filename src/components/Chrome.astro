@@ -1,0 +1,55 @@
+---
+/* The page frame: top bar, course map, tab bar and dialogs. It matches what app.js used
+   to draw in the browser; app.js fills in the course map, progress and streak. */
+import Icon from "./Icon.astro";
+import { LOGO } from "../lib/method.js";
+import { url } from "../lib/paths";
+
+interface Props { page: string }
+const { page } = Astro.props;
+const NAV = [
+  { page: "home", href: url("index.html"), label: "Home", icon: "home" },
+  { page: "guide", href: url("guide.html"), label: "Guide", icon: "compass" },
+  { page: "review", href: url("review.html"), label: "Review", icon: "cards", badge: true },
+  { page: "progress", href: url("progress.html"), label: "Progress", icon: "chart" }
+];
+const KEYS = [["/ or Ctrl K", "Search the course"], ["\u2190 \u2192", "Previous or next chunk"], ["F", "Focus mode on a chunk"], ["R", "Start a review session"],
+  ["T", "Switch theme"], ["G then H", "Go home"], ["?", "Show this list"], ["Esc", "Close a dialog or menu"]];
+const hasContent = Astro.slots.has("default");
+---
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <button id="menuBtn" class="iconbtn menu-btn" type="button" aria-label="Open course map" aria-expanded="false" aria-controls="sidebar"><Icon name="menu" /></button>
+  <a class="brand" href={url("index.html")}><Fragment set:html={LOGO} /><span class="brand-text"><b>Agency</b><small>AI agents, async</small></span></a>
+  <nav class="topnav" aria-label="Main">
+    {NAV.map((n) => (
+      <a class={"topnav-link" + (n.page === page ? " is-current" : "")} href={n.href} aria-current={n.page === page ? "page" : undefined}><Icon name={n.icon} /><span>{n.label}</span>{n.badge && <b class="due-badge" data-due-badge hidden></b>}</a>
+    ))}
+  </nav>
+  <div class="top-actions">
+    <button id="searchBtn" class="search-trigger" type="button" data-action="palette" aria-label="Search the course"><Icon name="search" /><span>Search</span><kbd>/</kbd></button>
+    <span class="streak-chip" id="streakChip" title="Days in a row with activity"><Icon name="flame" /><b>0</b></span>
+    <a class="ring-chip" id="ringChip" href={url("progress.html")}><svg class="ring " viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-bg" cx="18" cy="18" r="15.5"/><circle class="ring-fg" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="0 100"/></svg><span id="progressPill">0 of 38 chunks done</span></a>
+    <button id="themeBtn" class="iconbtn" type="button" data-action="theme" aria-label="Change theme"><Icon name="monitor" /></button>
+  </div>
+  <div class="readbar" aria-hidden="true"><span id="readFill"></span></div>
+</header>
+<div class="layout">
+  <nav id="sidebar" class="sidebar" aria-label="Course map"></nav>
+  <main id="main" tabindex="-1">{hasContent ? <slot /> : <div class="loading"><span class="spinner"></span>Loading the course</div>}</main>
+</div>
+<nav class="tabbar" aria-label="Main">
+  {NAV.map((n) => (
+    <a class={"tab" + (n.page === page ? " is-current" : "")} href={n.href} aria-current={n.page === page ? "page" : undefined}><Icon name={n.icon} /><span>{n.label}</span>{n.badge && <b class="due-badge" data-due-badge hidden></b>}</a>
+  ))}
+</nav>
+<div id="backdrop" class="backdrop" hidden></div>
+<div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+<dialog id="palette" class="palette" aria-label="Search the course"><div class="pal-input"><Icon name="search" /><input id="palInput" type="text" placeholder="Search chunks, pages and actions" autocomplete="off" spellcheck="false" aria-controls="palList" aria-autocomplete="list"><kbd>Esc</kbd></div><ul id="palList" class="pal-list" role="listbox" aria-label="Results"></ul><div class="pal-foot"><span><kbd>{"\u2191"}</kbd><kbd>{"\u2193"}</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>?</kbd> shortcuts</span></div></dialog>
+<dialog id="help" class="help" aria-labelledby="helpTitle"><div class="help-head"><h2 id="helpTitle">Keyboard shortcuts</h2><button class="iconbtn" type="button" data-action="close-dialog" aria-label="Close"><Icon name="x" /></button></div>
+  <dl class="keys">
+    {KEYS.map(([keys, what]) => (
+      <div><dt set:html={keys.split(" ").map((p) => (p === "or" || p === "then" ? `<i>${p}</i>` : `<kbd>${p.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</kbd>`)).join(" ")} /><dd>{what}</dd></div>
+    ))}
+  </dl>
+</dialog>

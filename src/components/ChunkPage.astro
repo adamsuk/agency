@@ -1,0 +1,103 @@
+---
+/* One chunk, drawn at build time: the header, the five steps and the pager. Nothing here
+   depends on saved progress. src/scripts/app.js fills that in: ticks, answers, grades, the
+   prerequisite check, the step status and the finish panel. */
+import Icon from "./Icon.astro";
+import CodeCard from "./CodeCard.astro";
+import { APPROACHES, STEPS, approachKey } from "../lib/method.js";
+import { chunkUrl, url } from "../lib/paths";
+import { linkPrereq, modHue, neighbours, splitTerm } from "../lib/view";
+import type { Chunk, Course } from "../lib/course";
+
+interface Props { chunk: Chunk; course: Course; chunks: Chunk[] }
+const { chunk: c, course, chunks } = Astro.props;
+const m = course.modules.find((x) => x.id === c.mod)!;
+const a = APPROACHES[approachKey(c.approach) as keyof typeof APPROACHES];
+const ids = new Set(chunks.map((x) => x.id));
+const { prev, next } = neighbours(chunks, c.id);
+const gates = course.gates.filter((g) => g.after === c.id);
+const GRADES = [["missed", "Missed it"], ["partly", "Partly"], ["got", "Nailed it"]];
+---
+<div class="chunk-layout" style={`--mh:${modHue(course, c.mod)}`}><article class="chunk" id={`chunk-${c.id}`} data-chunk={c.id}>
+  <header class="chunk-hero">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href={url("index.html#contents")}><Icon name="arrowLeft" />Back to contents</a><span>/</span><a href={url("index.html#module-" + m.id)}>{m.label}</a></nav>
+    <div class="hero-row"><span class="id-badge id-lg">{c.id}</span><span class="chip chip-approach" style={`--ah:${a.hue}`} title={`${a.label}. ${a.why}`}><Icon name={a.icon} />{c.approach}</span><span class="chip"><Icon name="clock" />{c.time}</span><span class="chip chip-status" id="statusChip"></span></div>
+    <h1>{c.title}</h1>
+    <div class="objective"><span class="obj-ico"><Icon name="target" /></span><div><p class="eyebrow">By the end of this chunk</p><p>{c.objective}</p></div></div>
+    <div class="hero-grid">
+      <div class="mini-card prereq is-ok" data-prereq><p class="eyebrow"><Icon name="check" />Before you start</p><p set:html={linkPrereq(c.prereq, course, ids)} /></div>
+      <div class="mini-card method" style={`--ah:${a.hue}`}><p class="eyebrow"><Icon name={a.icon} />How you will learn</p><p><strong>{c.approach}.</strong> {c.why}</p></div>
+    </div>
+    <div class="hero-tools"><button class="btn btn-ghost btn-sm" type="button" data-action="focus" aria-pressed="false" id="focusBtn"><Icon name="focus" />Focus mode</button><span class="muted small"><Icon name="keyboard" /><kbd>{"\u2190"}</kbd> <kbd>{"\u2192"}</kbd> move between chunks</span></div>
+  </header>
+  <nav class="stepper-wrap" aria-label="Chunk steps"><ol class="stepper stepper-h">{STEPS.map((s, i) => <li><a href={`#${s.id}`} class="stp" data-stp={s.id}><span class="stp-dot">{i + 1}</span><span class="stp-label">{s.label}</span></a></li>)}</ol></nav>
+
+  {STEPS.map((s, i) => (
+    <section class="step" id={s.id} data-step={s.id}>
+      <header class="step-head"><span class="step-ico"><Icon name={s.icon} /></span><div><p class="step-kicker">Step {i + 1} of {STEPS.length}</p><h2>{s.label}</h2><p class="step-blurb">{s.blurb}</p></div><span class="step-state" data-step-state={s.id}></span></header>
+      {s.id === "learn" && (
+        <Fragment>
+          <div class="prose">{c.explain.map((p, j) => <p class={j === 0 ? "lead-p" : undefined}>{p}</p>)}</div>
+          {c.concepts && c.concepts.length > 0 && <div class="concepts"><p class="eyebrow"><Icon name="sparkles" />Key ideas</p><ul>{c.concepts.map((x) => <li>{x}</li>)}</ul></div>}
+          {(c.code ?? []).map((k) => <CodeCard text={k.text} lang={k.lang} />)}
+          {c.example && <div class="callout callout-try"><Icon name="play" /><div><strong>Example</strong><p>{c.example}</p></div></div>}
+          <div class="sentinel" data-sentinel="learn" aria-hidden="true"></div>
+        </Fragment>
+      )}
+      {s.id === "recall" && (
+        <Fragment>
+          <div class="qcards">{c.quiz.map((qa, j) => (
+            <div class="qcard" data-q={j}>
+              <p class="qnum">Question {j + 1} of {c.quiz.length}</p>
+              <p class="q">{qa.q}</p>
+              <label class="sr-only" for={`ans-${j}`}>Your answer</label>
+              <textarea id={`ans-${j}`} data-ans={j} rows="3" placeholder="Answer from memory, in your own words"></textarea>
+              <div class="qactions"><button class="btn btn-soft" type="button" data-action="reveal" data-i={j}><Icon name="eye" />Reveal answer</button><span class="qhint" data-hint={j}></span></div>
+              <div class="qanswer"><p class="eyebrow">Model answer</p><p>{qa.a}</p>
+                <div class="grade" role="group" aria-label="How did you do?"><span>How did you do?</span>{GRADES.map(([g, label]) => <button type="button" class={`gbtn g-${g}`} data-action="grade" data-i={j} data-grade={g} aria-pressed="false">{label}</button>)}</div>
+              </div>
+            </div>
+          ))}</div>
+          <div class="step-foot"><button class="btn btn-ghost btn-sm" type="button" data-action="copy-answers"><Icon name="copy" />Copy my answers as Markdown</button><span class="muted small">Paste into <code>retrieval/{c.id}.md</code> in your repo.</span></div>
+        </Fragment>
+      )}
+      {s.id === "build" && (
+        <Fragment>
+          <ul class="checklist">{c.repo.map((r, j) => <li><label class="check"><input type="checkbox" data-check={`repo:${j}`} /><span class="box"><Icon name="check" /></span><span class="check-text" set:html={splitTerm(r)} /></label></li>)}</ul>
+          <p class="small muted">Then commit and push:</p>
+          <CodeCard text={c.commit} lang="bash" />
+        </Fragment>
+      )}
+      {s.id === "check" && (
+        <Fragment>
+          <p class="small muted">Definition of done</p>
+          <ul class="checklist checklist-dod">{c.done.map((r, j) => <li><label class="check"><input type="checkbox" data-check={`dod:${j}`} /><span class="box"><Icon name="check" /></span><span class="check-text">{r}</span></label></li>)}</ul>
+        </Fragment>
+      )}
+      {s.id === "review" && (
+        <Fragment>
+          <p>Commit this chunk on a branch, then paste this prompt into your reviewer, such as Claude Code, Codex, Cursor or a pull request review agent. Answer its questions in your own words.</p>
+          <CodeCard text={c.reviewPrompt} lang="text" label="Reviewer prompt" />
+          <label class="check check-big"><input type="checkbox" data-check="reviewed" /><span class="box"><Icon name="check" /></span><span class="check-text"><strong>My reviewer gave a pass verdict.</strong> If you could not answer its questions, the chunk is not done yet.</span></label>
+          {gates.map((g) => {
+            const ms = /^m\dgate$/.test(g.id);
+            return <details class={"gate" + (ms ? " is-milestone" : "")} id={`gate-${g.id}`}><summary><Icon name={ms ? "trophy" : "flag"} /><span><strong>{g.heading}</strong><small>Run this after finishing the last chunk, over the whole module or milestone.</small></span><Icon name="chevronDown" class="caret" /></summary><CodeCard text={g.prompt} lang="text" label="Stage gate prompt" /></details>;
+          })}
+          {c.deeper.length > 0 && <div class="deeper"><p class="eyebrow"><Icon name="external" />Go deeper</p><ul class="link-cards">{c.deeper.map((d) => <li><a href={d.href} target="_blank" rel="noopener"><span>{d.title}</span>{d.note && <span class="note">{d.note}</span>}<Icon name="external" /></a></li>)}</ul></div>}
+        </Fragment>
+      )}
+    </section>
+  ))}
+
+  <section class="finish" id="finish" aria-live="polite"></section>
+  <nav class="pager" aria-label="Nearby chunks">
+    {[[prev, "prev", "Previous"], [next, "next", "Next"]].map(([x, rel, label]) => {
+      const n = x as Chunk | null;
+      return n
+        ? <a class={`pager-link pager-${rel}`} rel={rel as string} href={chunkUrl(n.id)} style={`--mh:${modHue(course, n.mod)}`}><span class="pager-label"><Icon name={rel === "prev" ? "arrowLeft" : "arrowRight"} />{label}</span><span class="pager-title"><span class="sr-only">{label} </span>{n.id} {n.title}</span></a>
+        : <span class="pager-gap"></span>;
+    })}
+  </nav>
+</article>
+<aside class="rail" aria-label="Chunk progress"><div class="rail-inner"><p class="eyebrow">This chunk</p><ol class="stepper stepper-v">{STEPS.map((s, i) => <li><a href={`#${s.id}`} class="stp" data-stp={s.id}><span class="stp-dot">{i + 1}</span><span class="stp-label">{s.label}</span></a></li>)}</ol><div class="rail-progress"><div class="bar"><span id="railBar"></span></div><span id="railText"></span></div><a class="rail-link" href="#finish"><Icon name="check" />Finish</a></div></aside>
+</div>

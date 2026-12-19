@@ -4,13 +4,13 @@ Structured learning path for AI agents and agentic systems. Curated curriculum p
 
 ## The learning site
 
-The course is published as a static site on GitHub Pages, built with [Astro](https://astro.build/). The course content lives in JSON files that Astro checks against a schema at build time, so a broken chunk fails the build instead of breaking the live site. The pages are still drawn in the browser by `src/scripts/app.js` while the site moves to Astro components, see [Moving to Astro](#moving-to-astro).
+The course is published as a static site on GitHub Pages, built with [Astro](https://astro.build/). The course content lives in JSON files that Astro checks against a schema at build time, so a broken chunk fails the build instead of breaking the live site. Each chunk page and the guide are built ahead of time, with code highlighted at build time, so they load fast and can be read without JavaScript. `src/scripts/app.js` adds saved progress and the interactive parts in the browser, and still draws the home, review and progress pages while the site moves to Astro components, see [Moving to Astro](#moving-to-astro).
 
 What the site includes:
 
 - **Home dashboard.** New learners get a hero with the course method (learn, recall, build, review) and a start button. Returning learners get a resume card that opens the next unfinished step, a progress ring, a day streak, the number of review cards due, the next milestone and, once a start date is set, this week's chunks with an on track or behind flag.
 - **Learning path.** All 10 modules as a timeline, each with its goal, a segmented progress bar, time left, and every chunk with its status, learning approach tag and time. Stage gates and milestone gates sit after the chunk they follow.
-- **Guided chunk pages** at `chunk.html?id=2.2`. A header with the objective, prerequisites (linked, with a warning if they are not done yet) and the learning approach explained. Then five steps, with a sticky step bar and a side rail that tick off as you go:
+- **Guided chunk pages**, each with its own address such as `chunks/2.2/`. A header with the objective, prerequisites (linked, with a warning if they are not done yet) and the learning approach explained. Then five steps, with a sticky step bar and a side rail that tick off as you go:
   1. Learn: the explanation, key ideas, highlighted code and the example.
   2. Recall: answer each self-check question from memory in a text box before the model answer is shown, then grade yourself. Answers can be copied as Markdown for `retrieval/<id>.md`.
   3. Build: the repo files as a checklist, plus the commit commands.
@@ -21,7 +21,7 @@ What the site includes:
 - **Progress** (`progress.html`). Stats, an activity heatmap, milestones, progress by module, the 12 week schedule tied to your start date, and export, import and reset.
 - **Guide** (`guide.html`). How this works, using your own agentic reviewer with the full `REVIEWER.md`, how the course teaches (each approach with the chunks that use it), the learning repo layout, the schedule and every resource.
 - **Everywhere.** A course map sidebar with per-chunk status, a search palette (press `/` or Ctrl K) over chunks, pages and actions, keyboard shortcuts (press `?`), light, dark and system themes, copy buttons on all code and prompts, and a phone layout with a slide-out course map and a bottom tab bar.
-- Old links still work: `index.html#chunk-2.2` opens the chunk page and old section links such as `index.html#schedule` open the guide.
+- Old links still work: `chunk.html?id=2.2` and `index.html#chunk-2.2` open the chunk's page, keeping a step such as `#recall`, and old section links such as `index.html#schedule` open the guide.
 
 Progress, answers, review cards and preferences are saved in the browser with localStorage under `agency-learning-v2`. Progress saved by the earlier version of the site is migrated automatically.
 
@@ -29,15 +29,25 @@ Progress, answers, review cards and preferences are saved in the browser with lo
 
 ```
 src/
-  pages/              one file per page, each URL stays the same as before
+  pages/              one file per page
     index.astro       home dashboard and learning path (index.html)
-    chunk.astro       one guided chunk, chosen with ?id= (chunk.html?id=2.2)
+    chunks/[id]/index.astro   one page per chunk (chunks/2.2/)
+    chunk.astro       old chunk.html?id=2.2 links, sent on to chunks/2.2/
     review.astro      spaced review (review.html)
     progress.astro    stats, activity, milestones, plan and data export (progress.html)
     guide.astro       how the course works and every resource (guide.html)
     data/             builds data/course.json and data/chunks/<id>.json for app.js
   layouts/Base.astro  the page shell shared by every page
-  scripts/app.js      renders every page in the browser from data/*.json
+  components/
+    Chrome.astro      top bar, course map, tab bar and dialogs
+    ChunkPage.astro   a chunk's header, five steps and pager
+    GuidePage.astro   the guide
+    CodeCard.astro    a code block, highlighted at build time by Shiki
+  lib/
+    method.js         steps, learning approaches, milestones and icons, shared with app.js
+    paths.ts          links within the site, under the base path
+    view.ts           small helpers for drawing chunks
+  scripts/app.js      saved progress and the interactive parts; draws home, review and progress
   styles/global.css   design system, light and dark themes, mobile layout
   content/
     course.json       modules, chunk order, reviewer instructions, stage gates, schedule, resource lists
@@ -59,7 +69,7 @@ CHANGELOG.md
 - To change a chunk, edit its file in `src/content/chunks/`, for example `src/content/chunks/2.2.json`. Each file holds the chunk's text, code, repo steps, definition of done, self-check questions, reviewer prompt and links.
 - To add a chunk, create `src/content/chunks/<id>.json` in the same shape, then add its id to `chunkOrder` in `src/content/course.json`, in the position where it should appear. Set its `mod` to the module it belongs to.
 - To change modules, the schedule, stage-gate prompts, `REVIEWER.md` text or resource lists, edit `src/content/course.json`. A stage gate appears after the chunk whose id matches its `after` field.
-- The guide sections (How this works, Using your own agentic reviewer, How this course teaches, Your GitHub learning repo), the milestones and the learning approach descriptions are written in `src/scripts/app.js`. Each chunk's `approach` text is matched to one of the approaches by keyword to choose its coloured tag.
+- The guide sections (How this works, Using your own agentic reviewer, How this course teaches, Your GitHub learning repo) are written in `src/components/GuidePage.astro`. The five steps, the milestones and the learning approach descriptions are in `src/lib/method.js`, which both the pages and `app.js` use. Each chunk's `approach` text is matched to one of the approaches by keyword to choose its coloured tag.
 
 Run `npm run build` after editing to check your changes. The build stops with a message naming the file and the problem if:
 
@@ -125,8 +135,8 @@ The browsers the CSS is built for are set by `cssTarget` in `astro.config.mjs`. 
 The site is moving from hand-written JavaScript to Astro in phases, so it keeps working at every step and the browser tests pass after each one.
 
 1. **Done: Astro build.** Astro builds the site, the content is checked against a schema, and the five HTML pages share one layout. `app.js` and the styles are unchanged and are bundled and minified by Astro. URLs, saved progress and behaviour are the same as before.
-2. **Next: build content pages ahead of time.** Render the guide and each chunk's content with Astro components at build time, with code highlighted by Shiki, so the pages load fast and can be read without JavaScript. Give each chunk its own page, such as `/chunks/2.2/`, with redirects from the old `chunk.html?id=` links.
-3. **Then: interactive parts.** Move progress, recall, review sessions, the progress page and search into small client components, sharing one module for saved progress. Keep the `agency-learning-v2` key and the migration from older versions.
+2. **Done: build content pages ahead of time.** Render the guide and each chunk's content with Astro components at build time, with code highlighted by Shiki, so the pages load fast and can be read without JavaScript. Give each chunk its own page, such as `chunks/2.2/`, with redirects from the old `chunk.html?id=` links. `app.js` now only fills in saved progress on these pages.
+3. **Next: interactive parts.** Move progress, recall, review sessions, the progress page and search into small client components, sharing one module for saved progress. Keep the `agency-learning-v2` key and the migration from older versions.
 4. **Finally:** remove `app.js` and the `data/` JSON endpoints.
 
 ## Going live

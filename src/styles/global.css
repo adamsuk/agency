@@ -522,22 +522,13 @@ figure.code figcaption { display: flex; align-items: center; justify-content: sp
 .copybtn.is-copied { color: var(--ok); }
 pre { margin: 0; padding: 16px; overflow-x: auto; font-size: 13.5px; line-height: 1.6; color: var(--code-ink); tab-size: 4; }
 pre code { white-space: pre; }
-.tk-com { color: #6b7280; font-style: italic; }
-.tk-str { color: #0a7f4f; }
-.tk-kw { color: #7c3aed; font-weight: 600; }
-.tk-num { color: #c2410c; }
-.tk-flag { color: #0369a1; }
-:root[data-theme="dark"] .tk-com { color: #7d8594; }
-:root[data-theme="dark"] .tk-str { color: #7ee2a8; }
-:root[data-theme="dark"] .tk-kw { color: #c4a8ff; }
-:root[data-theme="dark"] .tk-num { color: #fdba74; }
-:root[data-theme="dark"] .tk-flag { color: #7dd3fc; }
+/* Code highlighted by Shiki at build time (src/components/CodeCard.astro). Each token carries
+   a light and a dark colour; pick the one that matches the theme. */
+pre.astro-code { background: transparent !important; color: var(--code-ink) !important; }
+pre.astro-code span { color: var(--shiki-light); font-style: var(--shiki-light-font-style); font-weight: var(--shiki-light-font-weight); }
+:root[data-theme="dark"] pre.astro-code span { color: var(--shiki-dark); font-style: var(--shiki-dark-font-style); font-weight: var(--shiki-dark-font-weight); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .tk-com { color: #7d8594; }
-  :root:not([data-theme="light"]) .tk-str { color: #7ee2a8; }
-  :root:not([data-theme="light"]) .tk-kw { color: #c4a8ff; }
-  :root:not([data-theme="light"]) .tk-num { color: #fdba74; }
-  :root:not([data-theme="light"]) .tk-flag { color: #7dd3fc; }
+  :root:not([data-theme="light"]) pre.astro-code span { color: var(--shiki-dark); font-style: var(--shiki-dark-font-style); font-weight: var(--shiki-dark-font-weight); }
 }
 
 /* recall cards */

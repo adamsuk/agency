@@ -12,6 +12,7 @@ var chromium = require("playwright").chromium;
 
 var siteDir = path.join(__dirname, "..", "dist");
 var basePath = ("/" + (process.env.BASE_PATH || "").replace(/^\/+|\/+$/g, "") + "/").replace("//", "/");
+function ch(id, step) { return basePath + "chunks/" + encodeURIComponent(id) + "/" + (step ? "#" + step : ""); }
 if (!fs.existsSync(path.join(siteDir, "index.html"))) { console.error("No build found in dist/. Run npm run build first."); process.exit(1); }
 var course = JSON.parse(fs.readFileSync(path.join(siteDir, "data", "course.json"), "utf8"));
 var KEY = "agency-learning-v2";
@@ -29,7 +30,7 @@ function serve() {
       var p = decodeURIComponent(req.url.split("?")[0].split("#")[0]);
       if (p.indexOf(basePath) !== 0) { res.writeHead(404); res.end("not found"); return; }
       p = "/" + p.slice(basePath.length);
-      if (p === "/") p = "/index.html";
+      if (p.slice(-1) === "/") p += "index.html";
       var file = path.join(siteDir, path.normalize(p));
       if (file.indexOf(siteDir) !== 0 || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end("not found"); return; }
       res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" });
@@ -75,38 +76,56 @@ async function main() {
   assert(await home.locator("#progressPill").textContent() === "0 of 38 chunks done", "empty progress pill");
   var hrefs = await home.locator("#contents a.crow").evaluateAll(function (as) { return as.map(function (a) { return a.getAttribute("href"); }); });
   assert(hrefs.length === 38, "38 chunk rows, found " + hrefs.length);
-  course.chunkOrder.forEach(function (id, i) { assert(hrefs[i] === "chunk.html?id=" + encodeURIComponent(id), "row order " + id); });
+  course.chunkOrder.forEach(function (id, i) { assert(hrefs[i] === ch(id), "row order " + id); });
   for (var mi = 0; mi < course.modules.length; mi++) {
     var m = course.modules[mi];
     assert(await home.locator("#module-" + m.id + " .module-goal").textContent() === m.goal, "module goal " + m.id);
   }
-  var row22 = await home.locator('a.crow[href="chunk.html?id=2.2"]').textContent();
+  var row22 = await home.locator('a.crow[href="' + ch("2.2") + '"]').textContent();
   var f22 = chunkFile("2.2");
   assert(row22.indexOf(f22.title) !== -1 && row22.indexOf(f22.time) !== -1, "row shows title and time");
   assert(await home.locator("#sidebar a.side-chunk").count() === 38, "sidebar links every chunk");
-  assert(await home.locator(".hero-cta a.btn-primary").getAttribute("href") === "chunk.html?id=0.1", "start button opens 0.1");
+  assert(await home.locator(".hero-cta a.btn-primary").getAttribute("href") === ch("0.1"), "start button opens 0.1");
 
   // Legacy links still land somewhere sensible.
   var legacy = await open("index.html#chunk-3.2", { noWait: true });
-  await legacy.waitForURL(/chunk\.html\?id=3\.2/);
+  await legacy.waitForURL(/chunks\/3\.2\/$/);
   assert(true, "old #chunk- link redirects");
   var bare = await open("index.html#2.2", { noWait: true });
-  await bare.waitForURL(/chunk\.html\?id=2\.2/);
+  await bare.waitForURL(/chunks\/2\.2\/$/);
   var oldSection = await open("index.html#schedule", { noWait: true });
   await oldSection.waitForURL(/guide\.html#schedule/);
   assert(true, "old section link moves to the guide");
 
+  // Old chunk.html?id= links move to the chunk's own page, keeping the step.
+  var oldChunk = await open("chunk.html?id=2.2#recall", { noWait: true });
+  await oldChunk.waitForURL(/chunks\/2\.2\/#recall$/);
+  assert(true, "old chunk link moves to its own page");
+
+  // Chunk and guide pages are built ahead of time, so they read without JavaScript.
+  var noJs = await browser.newContext({ javaScriptEnabled: false });
+  var nj = await noJs.newPage();
+  await nj.goto(base + "chunks/2.2/");
+  assert(await nj.locator("h1").textContent() === f22.title, "chunk readable without JavaScript");
+  assert(await nj.locator(".qcard").count() === f22.quiz.length, "recall questions built");
+  assert(await nj.locator("pre.astro-code").count() >= 1, "code built and highlighted");
+  assert(await nj.locator("a[rel=next]").getAttribute("href") === ch("2.3"), "pager built");
+  await nj.goto(base + "guide.html");
+  assert(await nj.locator("#how-this-teaches .approach").count() === 8, "guide readable without JavaScript");
+  assert((await nj.locator("#reviewer figure.code").nth(1).textContent()).indexOf("REVIEWER") !== -1, "REVIEWER.md built");
+  await noJs.close();
+
   // Chunk page: title, steps, prerequisites, pager.
-  var c = await open("chunk.html?id=2.2");
+  var c = await open("chunks/2.2/");
   assert(await c.title() === "2.2 " + f22.title + " | " + course.title, "chunk title");
   assert((await c.locator("article.chunk").count()) === 1, "one article");
   assert((await c.locator("section.step").count()) === 5, "five steps");
   assert((await c.locator(".chunk-hero h1").textContent()) === f22.title, "chunk heading");
-  assert((await c.locator(".prereq a[href='chunk.html?id=2.1']").count()) >= 1, "prerequisite linked");
+  assert((await c.locator(".prereq a[href='" + ch("2.1") + "']").count()) >= 1, "prerequisite linked");
   assert((await c.locator(".prereq.is-warn").count()) === 1, "prerequisite not done warns");
-  assert((await c.locator("a[rel=prev]").getAttribute("href")) === "chunk.html?id=2.1", "previous link");
-  assert((await c.locator("a[rel=next]").getAttribute("href")) === "chunk.html?id=2.3", "next link");
-  assert((await c.locator("#sidebar a.side-chunk.active").getAttribute("href")) === "chunk.html?id=2.2", "sidebar highlights current chunk");
+  assert((await c.locator("a[rel=prev]").getAttribute("href")) === ch("2.1"), "previous link");
+  assert((await c.locator("a[rel=next]").getAttribute("href")) === ch("2.3"), "next link");
+  assert((await c.locator("#sidebar a.side-chunk.active").getAttribute("href")) === ch("2.2"), "sidebar highlights current chunk");
   var st = await stored(c);
   assert(st.last === "2.2" && st.chunks["2.2"].s === "active", "opening a chunk marks it in progress");
 
@@ -146,33 +165,33 @@ async function main() {
   assert(st.cards["2.2:0"].due === day(1), "first review due tomorrow");
   assert(st.activity[day()] > 0, "activity logged today");
   assert(await c.locator("#progressPill").textContent() === "1 of 38 chunks done", "pill updates");
-  assert(await c.locator('#sidebar a.side-chunk[href="chunk.html?id=2.2"].is-done').count() === 1, "sidebar shows done");
-  assert((await c.locator(".finish-card a.btn-primary").getAttribute("href")) === "chunk.html?id=2.3", "up next link");
+  assert(await c.locator('#sidebar a.side-chunk[href="' + ch("2.2") + '"].is-done').count() === 1, "sidebar shows done");
+  assert((await c.locator(".finish-card a.btn-primary").getAttribute("href")) === ch("2.3"), "up next link");
   await c.locator('[data-action="uncomplete"]').click();
   st = await stored(c);
   assert(st.chunks["2.2"].s === "active", "mark as not done");
 
   // First and last chunk pagers, unknown chunk.
-  var first = await open("chunk.html?id=0.1");
-  assert(await first.locator("a[rel=prev]").count() === 0 && (await first.locator("a[rel=next]").getAttribute("href")) === "chunk.html?id=1.1", "first chunk pager");
-  var last = await open("chunk.html?id=9.5");
+  var first = await open("chunks/0.1/");
+  assert(await first.locator("a[rel=prev]").count() === 0 && (await first.locator("a[rel=next]").getAttribute("href")) === ch("1.1"), "first chunk pager");
+  var last = await open("chunks/9.5/");
   assert(await last.locator("a[rel=next]").count() === 0, "last chunk has no next");
   var missing = await open("chunk.html?id=nope");
   assert((await missing.locator("main").textContent()).indexOf("Chunk not found") !== -1, "unknown chunk message");
-  assert((await missing.locator("main a.btn").getAttribute("href")) === "index.html", "unknown chunk links home");
+  assert((await missing.locator("main a.btn").getAttribute("href")) === basePath + "index.html", "unknown chunk links home");
 
   // Keyboard: arrow to the next chunk.
-  var kb = await open("chunk.html?id=3.1");
+  var kb = await open("chunks/3.1/");
   await kb.keyboard.press("ArrowRight");
-  await kb.waitForURL(/id=3\.2/);
+  await kb.waitForURL(/chunks\/3\.2\/$/);
   assert(true, "right arrow opens the next chunk");
 
   // Old progress format migrates.
   var oldStore = {}; oldStore[OLD_KEY] = JSON.stringify({ "chunk-1.1": true, "chunk-9.5": true, "milestone-1": true });
   var mig = await open("index.html", { storage: oldStore });
   assert(await mig.locator("#progressPill").textContent() === "2 of 38 chunks done", "v1 progress migrates");
-  assert(await mig.locator('a.crow[href="chunk.html?id=1.1"] .tick').textContent() === "\u2713", "migrated tick");
-  assert(await mig.locator('a.crow[href="chunk.html?id=0.1"] .tick').textContent() === "", "no tick on untouched chunk");
+  assert(await mig.locator('a.crow[href="' + ch("1.1") + '"] .tick').textContent() === "\u2713", "migrated tick");
+  assert(await mig.locator('a.crow[href="' + ch("0.1") + '"] .tick').textContent() === "", "no tick on untouched chunk");
   st = await stored(mig);
   assert(st.milestones["milestone-1"], "migrated milestone");
   assert(st.cards["1.1:0"], "migrated chunks get review cards");
@@ -227,7 +246,7 @@ async function main() {
   var firstHit = await pal.locator(".pal-item").first().textContent();
   assert(firstHit.indexOf("4.2") === 0, "palette finds BM25 chunk, got " + firstHit);
   await pal.keyboard.press("Enter");
-  await pal.waitForURL(/id=4\.2/);
+  await pal.waitForURL(/chunks\/4\.2\/$/);
   var th = await open("index.html");
   await th.locator("#themeBtn").click();
   assert(await th.evaluate(function () { return document.documentElement.getAttribute("data-theme"); }) === "light", "theme toggles to light");
@@ -236,7 +255,7 @@ async function main() {
   assert(await th.evaluate(function () { return document.documentElement.getAttribute("data-theme"); }) === "dark", "theme persists");
 
   // Mobile: menu drawer and tab bar.
-  var mob = await open("chunk.html?id=1.2", { viewport: { width: 390, height: 800 } });
+  var mob = await open("chunks/1.2/", { viewport: { width: 390, height: 800 } });
   assert(await mob.locator(".tabbar").isVisible(), "tab bar on phones");
   await mob.locator("#menuBtn").click();
   assert(await mob.locator("#sidebar.open").count() === 1 && (await mob.locator("#menuBtn").getAttribute("aria-expanded")) === "true", "menu opens");
@@ -259,7 +278,7 @@ async function main() {
   await imp.waitForFunction(function () { return JSON.parse(localStorage.getItem("agency-learning-v2")).chunks["2.2"]; });
   st = await stored(imp);
   assert(!st.chunks["2.2"].grade[0] && !st.activity[day()], "import drops bad grade and activity values");
-  await imp.goto(base + "chunk.html?id=2.2"); await imp.waitForSelector("body[data-ready=true]");
+  await imp.goto(base + "chunks/2.2/"); await imp.waitForSelector("body[data-ready=true]");
   assert(await imp.locator("[onmouseover], #pwn").count() === 0, "no injected attributes");
   await imp.goto(base + "progress.html"); await imp.waitForSelector("body[data-ready=true]");
   assert(await imp.locator("#pwn").count() === 0 && !(await imp.evaluate(function () { return window.__pwned; })), "no injected elements");
@@ -267,8 +286,8 @@ async function main() {
   // A second tab's progress is not overwritten by an older tab.
   var tabCtx = await browser.newContext({ viewport: { width: 1400, height: 900 } });
   var tabA = await tabCtx.newPage(), tabB = await tabCtx.newPage();
-  await tabA.goto(base + "chunk.html?id=3.1"); await tabA.waitForSelector("body[data-ready=true]");
-  await tabB.goto(base + "chunk.html?id=3.2"); await tabB.waitForSelector("body[data-ready=true]");
+  await tabA.goto(base + "chunks/3.1/"); await tabA.waitForSelector("body[data-ready=true]");
+  await tabB.goto(base + "chunks/3.2/"); await tabB.waitForSelector("body[data-ready=true]");
   await tabB.locator("#completeBtn").click();
   await tabB.waitForSelector(".finish-card.is-done");
   await tabA.waitForFunction(function () { return document.getElementById("progressPill").textContent === "1 of 38 chunks done"; });
@@ -281,13 +300,15 @@ async function main() {
   var bundles = fs.readdirSync(path.join(siteDir, "_astro")).filter(function (f) { return f.endsWith(".js"); });
   assert(bundles.length > 0, "built script found");
   bundles.forEach(function (f) { assert(fs.readFileSync(path.join(siteDir, "_astro", f), "utf8").indexOf("(?<") === -1, "no regex lookbehind in " + f); });
-  var hl = await open("chunk.html?id=2.2");
-  assert((await hl.locator("#build .tk-kw").first().textContent()) === "git", "bash commands highlighted");
+  var hl = await open("chunks/2.2/");
+  var tok = hl.locator("#build pre.astro-code span[style*='--shiki-light']", { hasText: "git" }).first();
+  assert(await tok.count() === 1, "bash commands highlighted");
+  assert(await tok.evaluate(function (el) { return getComputedStyle(el).color; }) !== await hl.locator("#build pre.astro-code").evaluate(function (el) { return getComputedStyle(el).color; }), "highlight colour applied");
   // Arrow keys inside a code block do not change page.
   await hl.locator("#build pre").focus();
   await hl.keyboard.press("ArrowRight");
   await hl.waitForTimeout(300);
-  assert(hl.url().indexOf("id=2.2") !== -1, "arrow in code block stays on the chunk");
+  assert(hl.url().indexOf("chunks/2.2/") !== -1, "arrow in code block stays on the chunk");
 
   // After week 12, unfinished chunks count as behind and no week is current.
   var late = await open("index.html", { storage: seed({ startDate: day(-100), chunks: { "0.1": { s: "done", done: day(-90) } } }) });
@@ -296,7 +317,7 @@ async function main() {
   assert(await late.locator(".plan-week.is-current").count() === 0, "no current week after the plan");
 
   // Focus mode does not break the phone menu.
-  var fm = await open("chunk.html?id=1.2", { viewport: { width: 390, height: 800 }, storage: seed({ prefs: { focus: true } }) });
+  var fm = await open("chunks/1.2/", { viewport: { width: 390, height: 800 }, storage: seed({ prefs: { focus: true } }) });
   await fm.locator("#menuBtn").click();
   await fm.waitForTimeout(400);
   assert(await fm.locator("#sidebar").isVisible() && (await fm.locator("#sidebar").boundingBox()).x >= 0, "menu opens in focus mode on phones");
