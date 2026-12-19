@@ -1,0 +1,20 @@
+{
+  "name": "agency-learning-site",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "node test/e2e.cjs"
+  },
+  "dependencies": {
+    "astro": "^7.5.2"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

@@ -1,0 +1,31 @@
+---
+/* Shell shared by every page. During the migration src/scripts/app.js still renders
+   the page into #app from data/*.json; pages move to components one at a time. */
+import "../styles/global.css";
+import { getCourse } from "../lib/course";
+
+interface Props {
+  page: "home" | "chunk" | "review" | "progress" | "guide";
+  title?: string;
+}
+
+const { page, title } = Astro.props;
+const course = await getCourse();
+const fullTitle = title ? `${title} | ${course.title}` : course.title;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{fullTitle}</title>
+  <meta name="description" content="A self-contained, async learning path for AI agents and agentic systems.">
+  <meta name="theme-color" content="#5b4cf0">
+  <link rel="icon" href={`${import.meta.env.BASE_URL.replace(/\/?$/, "/")}favicon.svg`} type="image/svg+xml">
+  <script is:inline>try{var t=(JSON.parse(localStorage.getItem("agency-learning-v2")||"{}").prefs||{}).theme;if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body data-page={page}>
+  <div id="app"><noscript><p style="padding:24px">This course needs JavaScript to load its content.</p></noscript></div>
+  <script src="../scripts/app.js"></script>
+</body>
+</html>
