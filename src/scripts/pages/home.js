@@ -1,4 +1,4 @@
-/* The home page. Astro builds the first-visit hero and the learning path (src/pages/index.astro);
+/* The home page. Astro builds the first-visit hero and the learning path (src/components/HomePage.astro);
    this swaps the hero for a dashboard once there is progress, and marks progress on the path. */
 import { MILESTONES, STEPS, esc, icon } from "../../lib/method.js";
 import { $, $$, addDays, dayKey, fmtDay, fmtMins, plural, relDay } from "../lib/util.js";
@@ -90,6 +90,7 @@ function welcomeHtml() {
 /** Shows the hero on a first visit, else the dashboard, then marks progress on the path. */
 export function render() {
   var fresh = doneCount() === 0 && !chunks.some(function (c) { return status(c) === "active"; });
+  document.documentElement.classList.remove("has-progress");
   var hero = $("[data-hero]"), old = $(".welcome");
   if (old) old.remove();
   if (hero) {

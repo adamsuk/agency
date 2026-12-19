@@ -29,7 +29,7 @@ const fullTitle = title ? `${title} | ${course.title}` : course.title;
   <meta name="description" content="A self-contained, async learning path for AI agents and agentic systems.">
   <meta name="theme-color" content="#5b4cf0">
   <link rel="icon" href={url("favicon.svg")} type="image/svg+xml">
-  <script is:inline>try{var t=(JSON.parse(localStorage.getItem("agency-learning-v2")||"{}").prefs||{}).theme;if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+  <script is:inline>try{var s=JSON.parse(localStorage.getItem("agency-learning-v2")||"{}"),d=document.documentElement,t=(s.prefs||{}).theme;if(t==="light"||t==="dark")d.setAttribute("data-theme",t);if(s.chunks&&Object.keys(s.chunks).length)d.classList.add("has-progress")}catch(e){}</script>
   <slot name="head" />
   <noscript><style>
     /* Without JavaScript: hide what only works with it, and show the model answers. */

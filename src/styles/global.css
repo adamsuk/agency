@@ -205,6 +205,7 @@ button { font: inherit; color: inherit; }
 .layout { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); min-height: calc(100vh - var(--top)); }
 main { min-width: 0; padding: 36px clamp(18px, 4vw, 56px) 80px; outline: none; }
 main > * { max-width: 1080px; margin-left: auto; margin-right: auto; }
+.load-slow { text-align: center; color: var(--muted); visibility: hidden; animation: reveal-late 0s 8s forwards; }
 .loading { display: flex; align-items: center; gap: 12px; color: var(--muted); padding: 60px 0; justify-content: center; }
 .spinner { width: 20px; height: 20px; border-radius: 50%; border: 2.5px solid var(--line-2); border-top-color: var(--accent); animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -274,6 +275,10 @@ details[open] > summary .caret { transform: rotate(180deg); }
 
 /* ---------- hero (new learner) ---------- */
 .hero[hidden] { display: none; }
+/* A returning learner gets the dashboard, so keep the first-visit hero out of sight until
+   the script decides. If the script never runs, it shows after a few seconds. */
+html.has-progress [data-hero] { visibility: hidden; animation: reveal-late 0s 3s forwards; }
+@keyframes reveal-late { to { visibility: visible; } }
 .hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px; align-items: center; padding: 18px 0 8px; }
 .hero h1 { font-size: clamp(32px, 4.6vw, 50px); line-height: 1.06; letter-spacing: -.035em; margin-bottom: 18px; }
 .lead { font-size: 18.5px; color: var(--ink-2); line-height: 1.6; max-width: 62ch; }

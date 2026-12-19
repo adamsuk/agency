@@ -224,8 +224,10 @@ export function init() {
   document.addEventListener("input", function (e) {
     var i = e.target.getAttribute && e.target.getAttribute("data-ans");
     if (i === null || i === undefined) return;
-    var s = cw(c.id); s.ans = s.ans || {}; s.ans[i] = e.target.value;
+    var value = e.target.value, s = cw(c.id);
+    s.ans = s.ans || {}; s.ans[i] = value;
     clearTimeout(timer);
-    timer = setTimeout(persist, 300);
+    // Written again into whatever state is current then, in case another tab saved meanwhile.
+    timer = setTimeout(function () { var t = cw(c.id); t.ans = t.ans || {}; t.ans[i] = value; persist(); }, 300);
   });
 }

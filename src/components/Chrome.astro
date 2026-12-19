@@ -67,7 +67,7 @@ const hasContent = Astro.slots.has("default");
       })}
     </div>
   </nav>
-  <main id="main" tabindex="-1">{hasContent ? <slot /> : <Fragment><div class="loading"><span class="spinner"></span>Loading the course</div><noscript><p class="noscript-note">This page needs JavaScript, because it shows progress saved in this browser. The <a href={url("index.html")}>course map</a>, the <a href={url("guide.html")}>guide</a> and every chunk can be read without it.</p></noscript></Fragment>}</main>
+  <main id="main" tabindex="-1">{hasContent ? <slot /> : <Fragment><div class="loading"><span class="spinner"></span>Loading the course</div><p class="load-slow small">Still loading? Reload the page. The <a href={url("index.html")}>course map</a>, the <a href={url("guide.html")}>guide</a> and every chunk can be read while this page is unavailable.</p><noscript><p class="noscript-note">This page needs JavaScript, because it shows progress saved in this browser. The <a href={url("index.html")}>course map</a>, the <a href={url("guide.html")}>guide</a> and every chunk can be read without it.</p></noscript></Fragment>}</main>
 </div>
 <nav class="tabbar" aria-label="Main">
   {NAV.map((n) => (

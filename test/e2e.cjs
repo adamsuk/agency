@@ -366,6 +366,38 @@ async function main() {
   assert(slowState.chunks["2.2"].ans["0"] === "typed early" && slowState.chunks["2.2"].repo["0"] === true, "early edits saved");
   await slowCtx.close();
 
+  // Back to a chunk after a reset shows what is saved, not the values the browser remembers.
+  var backCtx = await browser.newContext({ viewport: { width: 1400, height: 900 } });
+  var back = await backCtx.newPage();
+  back.on("dialog", function (d) { d.accept(); });
+  await back.goto(base + "chunks/3.1/"); await back.waitForSelector("body[data-ready=true]");
+  await back.fill("#ans-0", "typed");
+  await back.locator('[data-check="repo:0"]').check({ force: true });
+  await back.waitForTimeout(400);
+  await back.goto(base + "progress.html"); await back.waitForSelector("body[data-ready=true]");
+  await back.locator("#resetProgress").click();
+  await back.goBack(); await back.waitForSelector("body[data-ready=true]");
+  await back.waitForTimeout(300);
+  assert(await back.inputValue("#ans-0") === "", "answer not restored over a reset");
+  assert(!(await back.isChecked('[data-check="repo:0"]')), "tick not restored over a reset");
+  var backState = await stored(back);
+  assert(!backState.chunks["3.1"].ans && !backState.chunks["3.1"].repo, "reset stays reset after Back");
+  await backCtx.close();
+
+  // A returning learner does not see the first-visit hero while the script loads.
+  var heroCtx = await browser.newContext({ viewport: { width: 1400, height: 900 } });
+  await heroCtx.addInitScript(function (s) { localStorage.setItem("agency-learning-v2", s); }, seed({ chunks: { "0.1": { s: "done", done: day(-1) } } })[KEY]);
+  var heroGate, heroHeld = new Promise(function (r) { heroGate = r; });
+  await heroCtx.route("**/_astro/*.js", function (route) { heroHeld.then(function () { route.continue(); }); });
+  var hp = await heroCtx.newPage();
+  await hp.goto(base + "index.html", { waitUntil: "commit" });
+  await hp.waitForSelector("[data-hero]", { state: "attached" });
+  assert(await hp.locator("[data-hero]").evaluate(function (el) { return getComputedStyle(el).visibility; }) === "hidden", "hero hidden for a returning learner before the script runs");
+  heroGate();
+  await hp.waitForSelector("body[data-ready=true]");
+  assert(await hp.locator(".welcome").count() === 1 && !(await hp.locator("[data-hero]").isVisible()), "dashboard shown once the script runs");
+  await heroCtx.close();
+
   // If the script fails to load, the built pages stay readable.
   var failCtx = await browser.newContext({ viewport: { width: 1400, height: 900 } });
   await failCtx.route("**/_astro/*.js", function (route) { route.fulfill({ status: 503, body: "down" }); });
@@ -374,6 +406,9 @@ async function main() {
   assert(await fail.locator("article.chunk section.step").count() === 5, "chunk content kept when the script fails");
   await fail.goto(base + "index.html");
   assert(await fail.locator("#contents a.crow").count() === 38, "home path kept when the script fails");
+  await fail.goto(base + "review.html");
+  await fail.waitForSelector(".load-slow", { state: "visible", timeout: 12000 });
+  assert(true, "review page explains when the script does not load");
   await failCtx.close();
 
   // The course index is embedded in each page, so nothing else is fetched for it.

@@ -275,6 +275,8 @@ export function startChrome(p) {
   $("#backdrop").addEventListener("click", function () { setMenu(false); });
   window.addEventListener("hashchange", onHash);
   window.addEventListener("storage", onStorage);
+  // A page restored by Back or Forward keeps its old progress in memory: reload it.
+  window.addEventListener("pageshow", function (e) { if (e.persisted) onStorage({ key: STORE_KEY, newValue: "restored" }); });
   window.addEventListener("scroll", onScroll, { passive: true });
   refreshChrome();
   placeSidebar();
