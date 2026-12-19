@@ -68,6 +68,8 @@ async function main() {
 
   // Home for a new learner: hero, every module and every chunk in order.
   var home = await open("index.html");
+  // The built CSS keeps the standard property, not only the -webkit- one for Safari.
+  assert(await home.locator(".topbar").evaluate(function (el) { return getComputedStyle(el).backdropFilter; }) !== "none", "top bar blur survives the CSS build");
   assert(await home.title() === course.title, "home title");
   assert(await home.locator(".hero h1").textContent() === course.title, "hero shows the course title");
   assert(await home.locator("#progressPill").textContent() === "0 of 38 chunks done", "empty progress pill");

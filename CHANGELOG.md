@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- 2026-12-19: Fixes from the independent review of the Astro build: the CSS is built for named browsers, so the blur behind the top bar, step bar and tab bar works again outside Safari and the phone layout still works on Safari before 16.4; text in the content is checked without being trimmed, so code blocks keep their indentation; links in the content must be http or https; the README notes when to change `BASE_PATH`. A browser test checks the blur survives the build.
 - 2026-12-19: The site moved from `site/` into an Astro project: content to `src/content/`, `app.js` to `src/scripts/`, styles to `src/styles/global.css`, the favicon to `public/`, and the five HTML pages to `src/pages/` with one shared layout. Astro bundles and minifies the script and styles. URLs, saved progress and behaviour are unchanged.
 - 2026-12-19: The workflow builds the site once for the GitHub Pages path, runs the browser tests against that build, and deploys the same build. The separate JSON and chunk file checks were replaced by the build's schema checks, which no longer expect exactly 38 chunks.
 - 2026-12-19: Browser tests moved to `test/e2e.cjs` and run against the build in `dist/`, under a base path if `BASE_PATH` is set. The lookbehind check now reads the bundled script.

@@ -5,9 +5,11 @@ import { defineCollection } from "astro:content";
 import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
 
-const text = z.string().trim().min(1);
+// Checked, never changed: trimming would quietly alter code blocks and indented text.
+const text = z.string().refine((s) => s.trim().length > 0, "must not be blank");
+const href = z.url({ protocol: /^https?$/, error: "must be a full http or https link" });
 const chunkId = z.string().regex(/^\d+\.\d+$/, "chunk ids look like 2.2");
-const link = z.strictObject({ title: text, href: z.url(), note: text.optional() });
+const link = z.strictObject({ title: text, href, note: text.optional() });
 
 const chunks = defineCollection({
   // The file name is the id, so 2.2.json is chunk "2.2". The default id would drop the dot.
@@ -44,10 +46,10 @@ const course = defineCollection({
     modules: z.array(z.strictObject({ id: z.string().regex(/^m\d+$/), label: text, goal: text })).min(1),
     chunkOrder: z.array(chunkId).min(1),
     weeks: z.array(z.tuple([text, text, text])),
-    postResources: z.array(z.strictObject({ n: text, title: text, href: z.url(), by: text })),
+    postResources: z.array(z.strictObject({ n: text, title: text, href, by: text })),
     reviewerMd: text,
     gates: z.array(z.strictObject({ id: text, after: chunkId, heading: text, prompt: text })),
-    learningSources: z.array(z.strictObject({ title: text, href: z.url(), date: text }))
+    learningSources: z.array(z.strictObject({ title: text, href, date: text }))
   })
 });
 

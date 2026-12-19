@@ -116,6 +116,10 @@ To test a build made for a base path, give the tests the same path, for example 
 - **Validate site** runs on every pull request and push. It checks there are no em or en dashes, then builds the site for `/agency/`. The build checks all content against the schema, as described in [Editing the content](#editing-the-content). It then runs the browser tests in `test/e2e.cjs` against that build with Playwright and Chromium, and uploads it as the `site-preview` artifact.
 - **Deploy to GitHub Pages** runs only on a push to `main`, or when started by hand, and only when the repo is public. It deploys the exact build that was tested, from the `site-preview` artifact. While the repo is private it is skipped, so runs stay green.
 
+The workflow sets `BASE_PATH` to `/<repo name>`, which is right for a project site at https://adamsuk.github.io/agency/. If the site moves to a custom domain or a user site at the root, set `BASE_PATH` to `/` in the workflow.
+
+The browsers the CSS is built for are set by `cssTarget` in `astro.config.mjs`. The CSS minifier adds the vendor prefixes those browsers need, so write only the standard property in `src/styles/global.css` (for example `backdrop-filter`, not `-webkit-backdrop-filter` as well).
+
 ## Moving to Astro
 
 The site is moving from hand-written JavaScript to Astro in phases, so it keeps working at every step and the browser tests pass after each one.

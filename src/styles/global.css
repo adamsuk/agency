@@ -152,7 +152,7 @@ button { font: inherit; color: inherit; }
 .topbar {
   position: sticky; top: 0; z-index: 40; height: var(--top);
   display: flex; align-items: center; gap: 14px; padding: 0 16px;
-  background: color-mix(in srgb, var(--surface) 82%, transparent); backdrop-filter: saturate(1.6) blur(14px); -webkit-backdrop-filter: saturate(1.6) blur(14px);
+  background: color-mix(in srgb, var(--surface) 82%, transparent); backdrop-filter: saturate(1.6) blur(14px);
   border-bottom: 1px solid var(--line);
 }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; min-width: 0; margin-right: 6px; }
@@ -445,7 +445,7 @@ input[type="date"] { font: inherit; font-size: 15px; height: 40px; padding: 0 10
 
 .stepper-wrap {
   position: sticky; top: var(--top); z-index: 20; margin: 22px -12px 0; padding: 10px 12px;
-  background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
 }
 .stepper { list-style: none; margin: 0; padding: 0; }
 .stepper-h { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
@@ -867,7 +867,7 @@ dialog::backdrop { background: rgba(10, 12, 20, .45); backdrop-filter: blur(3px)
   .tabbar {
     position: fixed; z-index: 35; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, 1fr);
     padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--surface) 90%, transparent);
-    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line);
+    backdrop-filter: blur(14px); border-top: 1px solid var(--line);
   }
   .tab { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 10px; color: var(--muted); text-decoration: none; font-size: 11.5px; font-weight: 600; }
   .tab .ico { width: 22px; height: 22px; }
