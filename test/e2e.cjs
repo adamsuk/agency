@@ -101,6 +101,9 @@ async function main() {
   var oldChunk = await open("chunk.html?id=2.2#recall", { noWait: true });
   await oldChunk.waitForURL(/chunks\/2\.2\/#recall$/);
   assert(true, "old chunk link moves to its own page");
+  var oddLink = await open("chunk.html?ref=?id=2.2&id=3.1#check", { noWait: true });
+  await oddLink.waitForURL(/chunks\/3\.1\/#check$/);
+  assert(true, "old chunk link reads the real id parameter");
 
   // Chunk and guide pages are built ahead of time, so they read without JavaScript.
   var noJs = await browser.newContext({ javaScriptEnabled: false });
