@@ -1,0 +1,60 @@
+---
+/* The home page as a first-time visitor sees it: the hero and the learning path, with no
+   progress. src/scripts/pages/home.js swaps the hero for a dashboard once there is progress,
+   and marks progress on the path. */
+import Icon from "./Icon.astro";
+import Footer from "./Footer.astro";
+import LoopDiagram from "./LoopDiagram.astro";
+import { APPROACHES, approachKey } from "../lib/method.js";
+import { chunkUrl, url } from "../lib/paths";
+import { modHue, modName, modNum } from "../lib/view";
+import { fmtMins, parseMins } from "../scripts/lib/util.js";
+import type { Chunk, Course } from "../lib/course";
+
+interface Props { course: Course; chunks: Chunk[] }
+const { course, chunks } = Astro.props;
+const totalMins = (list: Chunk[]) => list.reduce((s, c) => s + parseMins(c.time), 0);
+const first = chunks[0];
+const approach = (c: Chunk) => APPROACHES[approachKey(c.approach) as keyof typeof APPROACHES];
+---
+<section class="hero" id="overview" data-hero><div class="hero-copy">
+  <p class="eyebrow"><Icon name="sparkles" />Self-paced course</p>
+  <h1>{course.title}</h1>
+  <p class="lead">A path through AI agents for people who already ship code with them. Short chunks you actually finish, each with a build, a self-check and a review by your own agent.</p>
+  <p class="meta">{course.meta}</p>
+  <div class="hero-cta"><a class="btn btn-primary btn-lg" href={chunkUrl(first.id)}><Icon name="play" />Start with {first.id} {first.title}</a><a class="btn btn-ghost btn-lg" href={url("guide.html#how-this-works")}>How this course works</a></div>
+  <ul class="hero-facts"><li><b>{course.modules.length}</b> modules</li><li><b>{chunks.length}</b> chunks</li><li><b>{fmtMins(totalMins(chunks)).replace(/ \d+m$/, "")}</b> of focused work</li><li><b>3</b> milestones</li></ul>
+</div><div class="hero-art"><LoopDiagram /></div></section>
+<section class="block path" id="contents">
+  <div class="section-head"><h2>Your learning path</h2><p>Work through the modules in order. Every chunk has its own page; a tick means it is done.</p></div>
+  <ol class="modules">
+    {course.modules.map((m) => {
+      const list = chunks.filter((c) => c.mod === m.id);
+      return (
+        <li class="module" id={`module-${m.id}`} style={`--mh:${modHue(course, m.id)}`} data-module={m.id}>
+          <div class="module-rail"><span class="module-node">{modNum(m.label)}</span></div>
+          <div class="module-card">
+            <div class="module-head"><div><p class="module-kicker">Module {modNum(m.label)}</p><h3>{modName(m.label)}</h3><p class="module-goal">{m.goal}</p></div><div class="module-stats"><b data-mod-done={m.id}>{`0/${list.length}`}</b><span data-mod-left>{fmtMins(totalMins(list))} left</span></div></div>
+            <div class="segbar">{list.map((c) => <span class="seg is-new" title={`${c.id} ${c.title}`}></span>)}</div>
+            <ul class="contents">
+              {list.map((c) => {
+                const a = approach(c);
+                return (
+                  <Fragment>
+                    <li><a class="crow is-new" href={chunkUrl(c.id)} data-row-chunk={c.id}><span class="st" aria-hidden="true"></span><span class="tick" data-tick={`chunk-${c.id}`}></span><span class="cid">{c.id}</span><span class="ctitle">{c.title}</span><span class="cmeta"><span class="chip chip-approach" style={`--ah:${a.hue}`} title={`${a.label}. ${a.why}`}><Icon name={a.icon} />{c.approach}</span><span class="ctime"><Icon name="clock" />{c.time}</span></span><span class="sr-only"></span></a></li>
+                    {course.gates.filter((g) => g.after === c.id).map((g) => {
+                      const ms = /^m\dgate$/.test(g.id);
+                      return <li class={"gate-row" + (ms ? " is-milestone" : "")}><a href={chunkUrl(c.id, `gate-${g.id}`)}><Icon name={ms ? "trophy" : "flag"} /><span>{g.heading}</span></a></li>;
+                    })}
+                  </Fragment>
+                );
+              })}
+            </ul>
+          </div>
+        </li>
+      );
+    })}
+  </ol>
+</section>
+<section class="block guide-teaser"><div class="teaser"><Icon name="compass" /><div><h2>New here, or want the why?</h2><p>The guide explains how each chunk works, how to set up your own reviewer agent, the research behind the method and the full resource list.</p></div><a class="btn btn-ghost" href={url("guide.html")}>Open the guide<Icon name="arrowRight" /></a></div></section>
+<Footer />

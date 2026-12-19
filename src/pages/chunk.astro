@@ -1,16 +1,18 @@
 ---
 /* The old chunk.html?id=2.2 address. It sends known chunks to chunks/2.2/ straight away,
-   keeping any #step. For an unknown id, app.js shows "Chunk not found". */
+   keeping any #step. Anything else, or any link without JavaScript, gets "Chunk not found" with a way on. */
 import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
 import { getCourseData } from "../lib/course";
-import { ROOT } from "../lib/paths";
+import { ROOT, url } from "../lib/paths";
 
 const ids = (await getCourseData()).course.chunkOrder;
 ---
-<Base page="chunk">
+<Base page="notfound" title="Chunk not found">
   <script slot="head" is:inline define:vars={{ ids, root: ROOT }}>
-    // The first id parameter, read the same way as app.js does.
+    // The first id parameter, as URLSearchParams reads it.
     var id = new URLSearchParams(location.search).get("id") || "";
     if (ids.indexOf(id) !== -1) location.replace(root + "chunks/" + encodeURIComponent(id) + "/" + location.hash);
   </script>
+  <section class="empty"><Icon name="compass" /><h1>Chunk not found</h1><p>That chunk does not exist, or this old link needs JavaScript to find it. Pick the chunk from the course map.</p><a class="btn btn-primary" href={url("index.html")}>Back to the course</a></section>
 </Base>
