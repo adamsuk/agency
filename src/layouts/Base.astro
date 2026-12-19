@@ -1,9 +1,10 @@
 ---
-/* Shell shared by every page: head, page frame and app.js. Pages built by Astro pass their
-   content as children; the home, review and progress pages are still drawn by app.js. */
+/* Shell shared by every page: head, page frame, the course index as JSON and the site script.
+   Pages pass their content as children; the review and progress pages have none, because
+   everything on them depends on saved progress, so src/scripts/site.js draws them. */
 import "../styles/global.css";
 import Chrome from "../components/Chrome.astro";
-import { getCourse } from "../lib/course";
+import { getCourse, getCourseIndex } from "../lib/course";
 import { ROOT, url } from "../lib/paths";
 
 interface Props {
@@ -15,6 +16,8 @@ interface Props {
 
 const { page, title, chunk } = Astro.props;
 const course = await getCourse();
+// Escaped so no "</script>" in the course text can end the element early.
+const courseJson = JSON.stringify(await getCourseIndex()).replace(/</g, "\\u003c");
 const fullTitle = title ? `${title} | ${course.title}` : course.title;
 ---
 <!doctype html>
@@ -36,7 +39,8 @@ const fullTitle = title ? `${title} | ${course.title}` : course.title;
   </style></noscript>
 </head>
 <body data-page={page} data-root={ROOT} data-chunk={chunk}>
-  <div id="app">{Astro.slots.has("default") ? <Chrome page={page}><slot /></Chrome> : <Chrome page={page} />}</div>
-  <script src="../scripts/app.js"></script>
+  <div id="app">{Astro.slots.has("default") ? <Chrome page={page} chunk={chunk}><slot /></Chrome> : <Chrome page={page} chunk={chunk} />}</div>
+  <script type="application/json" id="course-data" set:html={courseJson}></script>
+  <script src="../scripts/site.js"></script>
 </body>
 </html>

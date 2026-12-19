@@ -1,4 +1,4 @@
-/* Shared by src/scripts/app.js (in the browser) and the Astro components (at build time),
+/* Shared by src/scripts (in the browser) and the Astro components (at build time),
    so markup drawn in either place matches: the learning steps, approaches, milestones and icons. */
 
 export const MILESTONES = [

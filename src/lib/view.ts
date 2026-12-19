@@ -1,5 +1,5 @@
 /* Small helpers for drawing course content at build time. They match the helpers of the
-   same names in src/scripts/app.js, so pages look the same whichever side drew them. */
+   same names in src/scripts/lib/course.js, so pages look the same whichever side drew them. */
 import { esc } from "./method.js";
 import { chunkUrl, url } from "./paths";
 import type { Chunk, Course } from "./course";

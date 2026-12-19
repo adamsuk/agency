@@ -1,12 +1,19 @@
 ---
-/* The page frame: top bar, course map, tab bar and dialogs. It matches what app.js used
-   to draw in the browser; app.js fills in the course map, progress and streak. */
+/* The page frame: top bar, course map, tab bar and dialogs. src/scripts/chrome.js fills in
+   progress and the streak, and opens the module to carry on with. */
 import Icon from "./Icon.astro";
 import { LOGO } from "../lib/method.js";
-import { url } from "../lib/paths";
+import { getCourseData } from "../lib/course";
+import { chunkUrl, url } from "../lib/paths";
+import { modHue, modName, modNum } from "../lib/view";
 
-interface Props { page: string }
-const { page } = Astro.props;
+interface Props {
+  page: string;
+  /** On a chunk page, its id: the map opens its module and marks it as current. */
+  chunk?: string;
+}
+const { page, chunk: current } = Astro.props;
+const { course, chunks } = await getCourseData();
 const NAV = [
   { page: "home", href: url("index.html"), label: "Home", icon: "home" },
   { page: "guide", href: url("guide.html"), label: "Guide", icon: "compass" },
@@ -29,14 +36,38 @@ const hasContent = Astro.slots.has("default");
   <div class="top-actions">
     <button id="searchBtn" class="search-trigger" type="button" data-action="palette" aria-label="Search the course"><Icon name="search" /><span>Search</span><kbd>/</kbd></button>
     <span class="streak-chip" id="streakChip" title="Days in a row with activity"><Icon name="flame" /><b>0</b></span>
-    <a class="ring-chip" id="ringChip" href={url("progress.html")}><svg class="ring " viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-bg" cx="18" cy="18" r="15.5"/><circle class="ring-fg" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="0 100"/></svg><span id="progressPill">0 of 38 chunks done</span></a>
+    <a class="ring-chip" id="ringChip" href={url("progress.html")}><svg class="ring " viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-bg" cx="18" cy="18" r="15.5"/><circle class="ring-fg" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="0 100"/></svg><span id="progressPill">{`0 of ${chunks.length} chunks done`}</span></a>
     <button id="themeBtn" class="iconbtn" type="button" data-action="theme" aria-label="Change theme"><Icon name="monitor" /></button>
   </div>
   <div class="readbar" aria-hidden="true"><span id="readFill"></span></div>
 </header>
 <div class="layout">
-  <nav id="sidebar" class="sidebar" aria-label="Course map"></nav>
-  <main id="main" tabindex="-1">{hasContent ? <slot /> : <Fragment><div class="loading"><span class="spinner"></span>Loading the course</div><noscript><p class="noscript-note">This page needs JavaScript. The <a href={url("guide.html")}>guide</a> and each chunk's page can be read without it.</p></noscript></Fragment>}</main>
+  <nav id="sidebar" class="sidebar" aria-label="Course map">
+    <div class="side-summary"><div class="side-sum-top"><span>Course progress</span><b id="sidePct">0%</b></div><div class="bar"><span id="sideBar"></span></div></div>
+    <div class="side-nav">
+      {NAV.map((n) => (
+        <a class={"side-link" + (n.page === page ? " is-current" : "")} href={n.href} aria-current={n.page === page ? "page" : undefined}><Icon name={n.icon} /><span>{n.label}</span>{n.badge && <b class="due-badge" data-due-badge hidden></b>}</a>
+      ))}
+    </div>
+    <div class="side-title">Modules</div>
+    <div class="side-modules">
+      {course.modules.map((m) => {
+        const list = chunks.filter((c) => c.mod === m.id);
+        return (
+          <details class="side-mod" data-side-mod={m.id} style={`--mh:${modHue(course, m.id)}`} open={list.some((c) => c.id === current)}>
+            <summary><span class="mod-num">{modNum(m.label)}</span><span class="mod-name">{modName(m.label)}</span><span class="mod-count" data-mod-count={m.id}></span><Icon name="chevronDown" class="caret" /></summary>
+            <ol class="side-chunks">
+              {list.map((c) => (
+                <li><a class={"side-chunk" + (c.id === current ? " active" : "")} href={chunkUrl(c.id)} data-side-chunk={c.id} aria-current={c.id === current ? "page" : undefined}><span class="st" aria-hidden="true"></span><span class="cid">{c.id}</span><span class="ct">{c.title}</span></a></li>
+              ))}
+            </ol>
+            <a class="side-mod-link" href={url(`index.html#module-${m.id}`)}>Module overview</a>
+          </details>
+        );
+      })}
+    </div>
+  </nav>
+  <main id="main" tabindex="-1">{hasContent ? <slot /> : <Fragment><div class="loading"><span class="spinner"></span>Loading the course</div><noscript><p class="noscript-note">This page needs JavaScript, because it shows progress saved in this browser. The <a href={url("index.html")}>course map</a>, the <a href={url("guide.html")}>guide</a> and every chunk can be read without it.</p></noscript></Fragment>}</main>
 </div>
 <nav class="tabbar" aria-label="Main">
   {NAV.map((n) => (

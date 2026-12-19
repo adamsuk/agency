@@ -14,13 +14,14 @@ var siteDir = path.join(__dirname, "..", "dist");
 var basePath = ("/" + (process.env.BASE_PATH || "").replace(/^\/+|\/+$/g, "") + "/").replace("//", "/");
 function ch(id, step) { return basePath + "chunks/" + encodeURIComponent(id) + "/" + (step ? "#" + step : ""); }
 if (!fs.existsSync(path.join(siteDir, "index.html"))) { console.error("No build found in dist/. Run npm run build first."); process.exit(1); }
-var course = JSON.parse(fs.readFileSync(path.join(siteDir, "data", "course.json"), "utf8"));
+var contentDir = path.join(__dirname, "..", "src", "content");
+var course = JSON.parse(fs.readFileSync(path.join(contentDir, "course.json"), "utf8"));
 var KEY = "agency-learning-v2";
 var OLD_KEY = "agency-learning-progress-v1";
 var TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml" };
 var passed = 0;
 
-function chunkFile(id) { return JSON.parse(fs.readFileSync(path.join(siteDir, "data", "chunks", id + ".json"), "utf8")); }
+function chunkFile(id) { return JSON.parse(fs.readFileSync(path.join(contentDir, "chunks", id + ".json"), "utf8")); }
 function assert(cond, msg) { if (!cond) throw new Error("FAIL: " + msg); passed++; }
 function day(offset) { var d = new Date(); d.setDate(d.getDate() + (offset || 0)); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 
@@ -105,11 +106,17 @@ async function main() {
   await oddLink.waitForURL(/chunks\/3\.1\/#check$/);
   assert(true, "old chunk link reads the real id parameter");
 
-  // Chunk and guide pages are built ahead of time, so they read without JavaScript.
+  // The home page, course map, chunk and guide pages are built ahead of time, so they read without JavaScript.
   var noJs = await browser.newContext({ javaScriptEnabled: false });
   var nj = await noJs.newPage();
+  await nj.goto(base + "index.html");
+  assert(await nj.locator(".hero h1").textContent() === course.title, "home hero without JavaScript");
+  assert(await nj.locator("#contents a.crow").count() === 38, "learning path without JavaScript");
+  assert(await nj.locator("#contents .gate-row").count() === course.gates.length, "gates on the path without JavaScript");
+  assert(await nj.locator("#sidebar a.side-chunk").count() === 38, "course map without JavaScript");
   await nj.goto(base + "chunks/2.2/");
   assert(await nj.locator("h1").textContent() === f22.title, "chunk readable without JavaScript");
+  assert(await nj.locator('#sidebar details[data-side-mod="' + f22.mod + '"][open] a.side-chunk.active[aria-current=page]').count() === 1, "course map opens at the current chunk");
   assert(await nj.locator(".qcard").count() === f22.quiz.length, "recall questions built");
   assert(await nj.locator("pre.astro-code").count() >= 1, "code built and highlighted");
   assert(await nj.locator("a[rel=next]").getAttribute("href") === ch("2.3"), "pager built");
@@ -339,14 +346,16 @@ async function main() {
   assert(await saved.locator("#statusChip").textContent() !== "", "status chip filled");
   await saved.context().close();
 
-  // Answers typed and boxes ticked before the course data loads are kept and saved.
+  // Answers typed and boxes ticked before the script runs are kept and saved.
   var slowCtx = await browser.newContext({ viewport: { width: 1400, height: 900 } });
   var release;
   var gate = new Promise(function (r) { release = r; });
-  await slowCtx.route("**/data/**", function (route) { gate.then(function () { route.continue(); }); });
+  await slowCtx.route("**/_astro/*.js", function (route) { gate.then(function () { route.continue(); }); });
   var slow = await slowCtx.newPage();
   slow.on("pageerror", function (e) { errors.push("slow: " + e.message); });
-  await slow.goto(base + "chunks/2.2/", { waitUntil: "domcontentloaded" });
+  // The script is held back, so DOMContentLoaded waits for it: wait for the built field instead.
+  await slow.goto(base + "chunks/2.2/", { waitUntil: "commit" });
+  await slow.waitForSelector("#ans-0");
   await slow.fill("#ans-0", "typed early");
   await slow.check('input[data-check="repo:0"]');
   release();
@@ -357,17 +366,28 @@ async function main() {
   assert(slowState.chunks["2.2"].ans["0"] === "typed early" && slowState.chunks["2.2"].repo["0"] === true, "early edits saved");
   await slowCtx.close();
 
-  // If course data fails to load, the built page stays readable with a warning.
+  // If the script fails to load, the built pages stay readable.
   var failCtx = await browser.newContext({ viewport: { width: 1400, height: 900 } });
-  await failCtx.route("**/data/chunks/9.5.json", function (route) { route.fulfill({ status: 503, body: "down" }); });
+  await failCtx.route("**/_astro/*.js", function (route) { route.fulfill({ status: 503, body: "down" }); });
   var fail = await failCtx.newPage();
   await fail.goto(base + "chunks/2.2/");
-  await fail.waitForSelector(".load-warn");
-  assert(await fail.locator("article.chunk section.step").count() === 5, "chunk content kept when data fails");
-  await fail.goto(base + "guide.html");
-  await fail.waitForSelector(".load-warn");
-  assert(await fail.locator(".guide section.block").count() === 7, "guide kept when data fails");
+  assert(await fail.locator("article.chunk section.step").count() === 5, "chunk content kept when the script fails");
+  await fail.goto(base + "index.html");
+  assert(await fail.locator("#contents a.crow").count() === 38, "home path kept when the script fails");
   await failCtx.close();
+
+  // The course index is embedded in each page, so nothing else is fetched for it.
+  var embedded = fs.readFileSync(path.join(siteDir, "index.html"), "utf8").match(/<script type="application\/json" id="course-data">([^<]*)<\/script>/);
+  assert(embedded && JSON.parse(embedded[1]).chunkOrder.join() === course.chunkOrder.join(), "course index embedded and complete");
+  assert(!fs.existsSync(path.join(siteDir, "data")), "no data files built");
+  var reqCtx = await browser.newContext({ viewport: { width: 1400, height: 900 } });
+  var requested = [];
+  reqCtx.on("request", function (r) { requested.push(r.url()); });
+  var rp = await reqCtx.newPage();
+  for (var u of ["index.html", "chunks/2.2/", "review.html", "progress.html", "guide.html"]) { await rp.goto(base + u); await rp.waitForSelector("body[data-ready=true]"); }
+  var extra = requested.filter(function (u) { return !/\.(html|js|css|svg)$|\/$/.test(u.split(/[?#]/)[0]); });
+  assert(extra.length === 0, "only pages, scripts, styles and icons requested: " + extra.join(", "));
+  await reqCtx.close();
 
   // Unknown addresses get the 404 page, with a link home under the base path.
   var nf = await open("404.html");
