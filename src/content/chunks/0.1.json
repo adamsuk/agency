@@ -2,7 +2,7 @@
   "id": "0.1",
   "mod": "m0",
   "title": "Set up your learning repo",
-  "objective": "Create a private GitHub repo that holds your notes, exercise code, retrieval answers and reflections for the whole plan.",
+  "objective": "Create a public GitHub repo that holds your notes, exercise code, retrieval answers and reflections for the whole plan.",
   "prereq": "Git and the GitHub CLI (gh) installed and signed in (gh auth login).",
   "time": "30 to 40 minutes",
   "approach": "Accountability and a visible record",
@@ -15,7 +15,7 @@
   "code": [
     {
       "lang": "bash",
-      "text": "gh repo create agents-learning --private --clone\ncd agents-learning\nmkdir -p notes exercises retrieval reflections reviews\ntouch notes/.gitkeep exercises/.gitkeep retrieval/.gitkeep reflections/.gitkeep reviews/.gitkeep"
+      "text": "gh repo create agents-learning --public --clone\ncd agents-learning\nmkdir -p notes exercises retrieval reflections reviews\ntouch notes/.gitkeep exercises/.gitkeep retrieval/.gitkeep reflections/.gitkeep reviews/.gitkeep"
     },
     {
       "lang": "text",
@@ -33,7 +33,7 @@
   ],
   "commit": "git add .\ngit commit -m \"0.1 set up learning repo\"\ngit push -u origin main",
   "done": [
-    "The private repo agents-learning exists on your GitHub.",
+    "The public repo agents-learning exists on your GitHub and is linked on the progress page.",
     "The folder structure and learning log are committed and pushed."
   ],
   "quiz": [
@@ -48,5 +48,5 @@
       "href": "https://cli.github.com/manual/gh_repo_create"
     }
   ],
-  "reviewPrompt": "Review my work for chunk 0.1, Set up your learning repo.\nLearning objective: Create a private GitHub repo that holds your notes, exercise code, retrieval answers and reflections for the whole plan.\nLearning approach: Accountability and a visible record.\n\nFiles and repos for this chunk:\n- Create the repo and folders above.\n- Add README.md with the learning log table.\n- Add a row for chunk 0.1.\n\nDefinition of done:\n- The private repo agents-learning exists on your GitHub.\n- The folder structure and learning log are committed and pushed.\n\nReview focus:\n- Check the repo structure, the README.md learning log and REVIEWER.md exist and are pushed.\n- Ask me how I plan to use the log and the review branches.\n\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGrade each definition-of-done item as pass, needs work or fail, with a reason, then give an overall verdict and suggest additions to reviews/revisit.md."
+  "reviewPrompt": "Review my work for chunk 0.1, Set up your learning repo.\nLearning objective: Create a public GitHub repo that holds your notes, exercise code, retrieval answers and reflections for the whole plan.\nLearning approach: Accountability and a visible record.\n\nFiles and repos for this chunk:\n- Create the repo and folders above.\n- Add README.md with the learning log table.\n- Add a row for chunk 0.1.\n\nDefinition of done:\n- The public repo agents-learning exists on your GitHub and is linked on the progress page.\n- The folder structure and learning log are committed and pushed.\n\nReview focus:\n- Check the repo structure, the README.md learning log and REVIEWER.md exist and are pushed.\n- Ask me how I plan to use the log and the review branches.\n\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGrade each definition-of-done item as pass, needs work or fail, with a reason, then give an overall verdict and suggest additions to reviews/revisit.md."
 }

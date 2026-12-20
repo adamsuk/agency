@@ -1,6 +1,7 @@
 /* Loads the course and its chunks from the content collections and checks that they fit
    together. Any problem fails the build, so a broken course can not be deployed. */
 import { getCollection, getEntry, type CollectionEntry } from "astro:content";
+import { repoPath } from "./method.js";
 
 export type Course = Omit<CollectionEntry<"course">["data"], "id">;
 export type Chunk = CollectionEntry<"chunks">["data"];
@@ -60,7 +61,8 @@ export async function getCourseIndex() {
     weeks: course.weeks,
     chunks: chunks.map((c) => ({
       id: c.id, mod: c.mod, title: c.title, objective: c.objective, concepts: c.concepts ?? [], time: c.time,
-      approach: c.approach, prereq: c.prereq, quiz: c.quiz, repoCount: c.repo.length, doneCount: c.done.length
+      approach: c.approach, prereq: c.prereq, quiz: c.quiz, repoCount: c.repo.length, doneCount: c.done.length,
+      repoPaths: c.repo.map(repoPath)
     }))
   };
 }

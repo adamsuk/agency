@@ -18,12 +18,16 @@ What the site includes:
   5. Review: the reviewer prompt, a "my reviewer gave a pass" tick, any stage gate prompt and the go deeper links.
   A finish panel marks the chunk done (with a small celebration), adds its questions to the review queue and links to the next chunk. Previous and next links, and the left and right arrow keys, move between chunks. Focus mode hides the course map.
 - **Spaced review** (`review.html`). Every finished chunk's questions come back at about 1, 7 and 21 days (then 60 and 120), mixed across chunks so you practise choosing the right idea. Grade each card as missed, partly or nailed it; the buttons show when it will come back. A two week forecast shows what is coming, and a practice mode works even when nothing is due.
-- **Progress** (`progress.html`). Stats, an activity heatmap, milestones, progress by module, the 12 week schedule tied to your start date, and export, import and reset.
+- **Progress** (`progress.html`). Stats, an activity heatmap, milestones, progress by module, the 12 week schedule tied to your start date, your learning repo, and export, import and reset.
+- **Your learning repo.** On the progress page, a learner links their `agents-learning` repo on GitHub (typing just their username is enough). The site never signs in to GitHub and holds no keys:
+  - "Commit to GitHub" in a chunk's Recall step opens github.com's new file page with `retrieval/<id>.md` and the answers filled in, and the learner presses Commit there. If the file is already in the repo, it opens the file for editing with the answers copied. For a public repo the file list decides, read again after each commit; for a private one the site can only remember that it opened GitHub for that repo before. Because this commits on GitHub, the learner runs `git pull` before their next push from their own clone; the site says so.
+  - If the repo is public, the site reads its file list from the GitHub API, which needs no key for public repos, and ticks the Build items whose files are there, marked "found in your repo". Each item is ticked only the first time its file is found, so a learner who unticks it keeps it unticked, and a missing file never unticks anything. It reads the repo's default branch, and commit links use that branch (`main` until the repo has been read). Only the paths the course asks about are kept from the list, so a big repo can not fill the browser's storage. The answer is reused for 10 minutes (1 minute after an error), because GitHub allows 60 requests an hour without a key. Shared files (`README.md`, `reviews/revisit.md`) and work in the milestone repos are not checked.
+  - The guide and chunk 0.1 ask for a public repo, so this works for most learners. A learner who keeps it private still gets commit links; the site says it can not read the repo, and Build items are ticked by hand.
 - **Guide** (`guide.html`). How this works, using your own agentic reviewer with the full `REVIEWER.md`, how the course teaches (each approach with the chunks that use it), the learning repo layout, the schedule and every resource.
 - **Everywhere.** A course map sidebar with per-chunk status, a search palette (press `/` or Ctrl K) over chunks, pages and actions, keyboard shortcuts (press `?`), light, dark and system themes, copy buttons on all code and prompts, and a phone layout with a slide-out course map and a bottom tab bar.
 - Old links still work: `chunk.html?id=2.2` and `index.html#chunk-2.2` open the chunk's page, keeping a step such as `#recall`, and old section links such as `index.html#schedule` open the guide.
 
-Progress, answers, review cards and preferences are saved in the browser with localStorage under `agency-learning-v2`. Progress saved by the earlier version of the site is migrated automatically.
+Progress, answers, review cards and preferences (including the linked repo) are saved in the browser with localStorage under `agency-learning-v2`. The last file list read from the repo is kept apart, under `agency-repo-files`, so it is not exported. Progress saved by the earlier version of the site is migrated automatically.
 
 ## File structure
 
@@ -54,6 +58,7 @@ src/
     lib/store.js      saved progress in localStorage, review cards and streaks
     lib/course.js     reads the course index from the page, and helpers about the course
     lib/ui.js         markup and effects shared by pages: rings, tiles, toasts, confetti
+    lib/repo.js       the learner's GitHub repo: commit links and reading a public repo's files
     lib/util.js       DOM, date and duration helpers
     pages/            one module per page: home, chunk, review and progress
   styles/global.css   design system, light and dark themes, mobile layout

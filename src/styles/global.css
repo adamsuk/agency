@@ -365,7 +365,7 @@ a.stat:hover { border-color: var(--line-2); box-shadow: var(--shadow); }
 .wchip.is-active .st .ico { width: 16px; height: 16px; stroke-width: 2; }
 .inline-form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .inline-form label { font-weight: 600; font-size: 14.5px; }
-input[type="date"] { font: inherit; font-size: 15px; height: 40px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); }
+input[type="date"], .inline-form input[type="text"] { font: inherit; font-size: 15px; height: 40px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); }
 
 /* ---------- learning path ---------- */
 .modules { list-style: none; margin: 0; padding: 0; }
@@ -736,6 +736,9 @@ textarea:focus { outline: none; border-color: var(--accent); background: var(--s
 .pw-chunks .wchip { font-family: var(--mono); font-size: 12.5px; padding: 4px 8px; }
 .pw-review { display: flex; gap: 6px; align-items: flex-start; margin: 0; font-size: 13px; color: var(--muted); }
 .pw-review .ico { width: 14px; height: 14px; margin-top: 3px; }
+.repo-status { margin-top: 12px; }
+.inline-form input[type="text"] { min-width: 16em; }
+.check.is-found .check-text::after { content: "\00a0\00b7\00a0 found in your repo"; color: var(--muted); font-size: 12px; }
 .data-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
 /* ---------- guide ---------- */

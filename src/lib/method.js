@@ -102,3 +102,16 @@ export function approachKey(text) {
   APPROACH_KEYS.forEach(function (k) { var i = t.search(k[1]); if (i !== -1 && i < at) { at = i; best = k[0]; } });
   return best || "elaborate";
 }
+
+/* ---------- the learner's repo ---------- */
+/** The repo the course asks every learner to keep (see the guide). */
+export const LEARNING_REPO = "agents-learning";
+/** The file or folder a Build item asks for in agents-learning, such as "notes/2.1-loop.md" or
+    "exercises/2.2-faded/", or null when it is not one file of this chunk's own: README.md and
+    reviews/revisit.md are shared by many chunks, and milestone work lives in other repos. */
+export function repoPath(text) {
+  const m = String(text).match(/^(?:In agents-learning:\s+)?((?:notes|retrieval|exercises|reviews|reflections)\/[^\s:]+)/);
+  if (!m) return null;
+  const p = m[1].replace(/[.,;]$/, "");
+  return p === "reviews/revisit.md" ? null : p;
+}

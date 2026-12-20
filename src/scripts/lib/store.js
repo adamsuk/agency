@@ -12,6 +12,9 @@ export var INTERVALS = [1, 7, 21, 60, 120];
 /** A card in this box or higher has survived 21 days and counts as mastered. */
 export var MASTERED_BOX = 3;
 
+/** owner/name on GitHub. */
+export var REPO_RE = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})\/(?!\.+$)[A-Za-z0-9._-]{1,100}$/;
+
 export function blank() { return { v: 2, chunks: {}, milestones: {}, cards: {}, activity: {}, last: null, startDate: null, prefs: {} }; }
 
 /** Repairs anything loaded or imported, so nothing unexpected reaches the page. */
@@ -39,11 +42,18 @@ export function normalise(s) {
     if (c.grade && typeof c.grade === "object") Object.keys(c.grade).forEach(function (i) { if (!GRADES[c.grade[i]]) delete c.grade[i]; }); else delete c.grade;
     if (c.ans && typeof c.ans === "object") Object.keys(c.ans).forEach(function (i) { c.ans[i] = String(c.ans[i]); }); else delete c.ans;
     c.reviewed = !!c.reviewed;
+    // Repo paths first found, and repos GitHub was opened for: maps to day keys.
+    ["found", "opened"].forEach(function (f) {
+      if (!c[f] || typeof c[f] !== "object" || Array.isArray(c[f])) { delete c[f]; return; }
+      Object.keys(c[f]).forEach(function (k) { if (!dayOr(c[f][k])) delete c[f][k]; });
+    });
+    delete c.committed;
   });
   s.startDate = dayOr(s.startDate) || null;
   if (s.last !== null && typeof s.last !== "string") s.last = null;
   if (["light", "dark", "system"].indexOf(s.prefs.theme) === -1) delete s.prefs.theme;
   s.prefs.focus = !!s.prefs.focus;
+  if (typeof s.prefs.repo !== "string" || !REPO_RE.test(s.prefs.repo)) delete s.prefs.repo;
   s.v = 2;
   return s;
 }

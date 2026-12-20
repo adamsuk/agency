@@ -4,7 +4,8 @@ import { MILESTONES, STEPS, esc, icon } from "../../lib/method.js";
 import { $, $$, addDays, dayKey, fmtDay, plural, reducedMotion } from "../lib/util.js";
 import { ROOT, byId, chunkHref, chunks, currentChunkId, neighbour, prereqIds } from "../lib/course.js";
 import { bump, cs, cw, doneCount, dueCards, ensureCards, isDone, persist, save, state, stepDone, stepsDone, syncing } from "../lib/store.js";
-import { confetti, toast, writeClipboard } from "../lib/ui.js";
+import { confetti, copyNow, toast, writeClipboard } from "../lib/ui.js";
+import { checkRepo, describe, editFileUrl, forgetCheck, hasPath, lastCheck, newFileUrl, repoName } from "../lib/repo.js";
 
 var c = byId[currentChunkId()] || null;
 var observers = [];
@@ -79,6 +80,74 @@ export function render() {
   refresh();
   watch();
   setFocus(!!state.prefs.focus);
+  syncRepo(false);
+}
+
+/* ---------- the learner's repo ---------- */
+/** Updates the status text, keeping the Check again button (and its focus) as it is.
+    data-checked marks a finished check. */
+function setRepoStatus(html, linked, done) {
+  var box = $("[data-repo-status]"), text = $("[data-repo-text]"), btn = $('[data-repo-status] [data-action="repo-check"]');
+  if (text) text.innerHTML = html;
+  if (btn) btn.hidden = !linked;
+  if (box) box.toggleAttribute("data-checked", !!done);
+}
+/** Ticks Build items whose files are in the learner's public repo, and says what was found.
+    Each item is ticked only the first time its file is found, so a learner who unticks it
+    keeps it unticked. It never unticks: a missing file may just not be pushed yet. */
+function syncRepo(force) {
+  $$(".check.is-found").forEach(function (el) { el.classList.remove("is-found"); });
+  if (!repoName()) {
+    setRepoStatus('Add your repo on the <a href="' + ROOT + 'progress.html#repo">progress page</a> to commit your answers in one click and, if it is public, tick these from what you have pushed.', false, true);
+    return;
+  }
+  setRepoStatus(esc("Checking " + repoName() + "\u2026"), true, false);
+  checkRepo(force).then(function (check) {
+    // Null when a newer check or another repo superseded this one: that one reports.
+    if (!check) return;
+    $$(".check.is-found").forEach(function (el) { el.classList.remove("is-found"); });
+    var s = cw(c.id), found = 0, added = 0, marked = 0;
+    (c.repoPaths || []).forEach(function (p, j) {
+      if (!hasPath(check, p)) return;
+      found++;
+      var input = $('input[data-check="repo:' + j + '"]');
+      if (input) input.closest(".check").classList.add("is-found");
+      // Saved only when something changes, so a redraw from another tab can not ping-pong.
+      if (s.found && s.found[p]) return;
+      s.found = s.found || {}; s.found[p] = dayKey(); marked++;
+      if (!(s.repo && s.repo[j])) { s.repo = s.repo || {}; s.repo[j] = true; if (input) input.checked = true; added++; }
+    });
+    if (marked) { if (added) bump(); save(); }
+    if (added) toast("Found " + plural(added, "file") + " in your repo");
+    var checkable = (c.repoPaths || []).filter(Boolean).length;
+    setRepoStatus(esc(describe(check) + (check.found && checkable ? " " + found + " of " + checkable + " files for this chunk are there." : "")), true, true);
+  });
+}
+/** Opens GitHub to commit this chunk's answers as retrieval/<id>.md: a new file the first
+    time, else the existing file for editing, with the answers copied to paste over it.
+    For a public repo the file list decides. For a private one the site can only remember
+    that it opened GitHub for this repo before, which is the best guess it has. */
+function commitAnswers() {
+  if (!repoName()) { location.href = ROOT + "progress.html#repo"; return; }
+  var path = "retrieval/" + c.id + ".md", text = answersMarkdown(), s = cw(c.id);
+  var check = lastCheck(), repo = repoName();
+  var exists = check && check.found ? hasPath(check, path) : !!(s.opened && s.opened[repo]);
+  var link = newFileUrl(path, text);
+  // Copied first, while this page still has focus, then GitHub opens in the same click so
+  // pop-up blockers allow it.
+  var copied = exists || !link.filled ? copyNow(text) : true;
+  var w = window.open(exists ? editFileUrl(path) : link.url, "_blank");
+  if (w) w.opener = null;
+  if (w) {
+    s.opened = s.opened || {}; s.opened[repo] = dayKey(); save();
+    // Read the repo again next time, to see whether the commit happened.
+    forgetCheck();
+  }
+  var pull = " Run git pull before your next push.";
+  if (!w) toast("Your browser blocked the GitHub tab. Allow pop-ups for this site and try again.", "err");
+  else if (!copied) toast("Opened GitHub, but your answers could not be copied. Use Copy my answers, then paste them there." + pull);
+  else toast((exists ? "Answers copied. Paste them over the file on GitHub, then commit. If GitHub says it does not exist, create it instead." :
+    link.filled ? "Opened GitHub. Check the file, then press Commit changes." : "Answers copied. Paste them into the new file on GitHub, then commit.") + pull);
 }
 
 export function refresh() {
@@ -208,6 +277,8 @@ export var actions = {
   grade: grade,
   "copy-answers": function () { writeClipboard(answersMarkdown(), function () { toast("Answers copied as Markdown"); }); },
   complete: complete,
+  "commit-answers": commitAnswers,
+  "repo-check": function () { syncRepo(true); },
   uncomplete: function () { var s = cw(c.id); s.s = "active"; delete s.done; save(); toast("Marked as not done"); }
 };
 
