@@ -1,9 +1,10 @@
 /* The progress page, drawn here because everything on it depends on saved progress. */
-import { MILESTONES, esc, icon } from "../../lib/method.js";
+import { LEARNING_REPO, MILESTONES, esc, icon } from "../../lib/method.js";
 import { $, addDays, dayKey, fmtDay, fmtMins, parseDay, plural } from "../lib/util.js";
 import { ROOT, byId, chunkHref, chunks, chunksIn, course, modStyle, totalMins, weekChunks } from "../lib/course.js";
-import { MASTERED_BOX, blank, bump, cardList, doneCount, fromV1, isDone, longestStreak, normalise, save, setState, state, status, streak, weekInfo } from "../lib/store.js";
+import { REPO_RE, MASTERED_BOX, blank, bump, cardList, doneCount, fromV1, isDone, longestStreak, normalise, save, setState, state, status, streak, weekInfo } from "../lib/store.js";
 import { chunkIcon, confetti, footer, ringSvg, statTile, toast } from "../lib/ui.js";
+import { checkRepo, describe, forgetCheck, lastCheck, repoName, repoUrl } from "../lib/repo.js";
 
 export function render() {
   var done = doneCount(), total = chunks.length, pct = Math.round(done / total * 100);
@@ -29,14 +30,37 @@ export function render() {
     return '<li' + modStyle(m.id) + '><a href="' + ROOT + 'index.html#module-' + esc(m.id) + '"><span class="mb-name">' + esc(m.label) + '</span><span class="mb-bar"><span style="width:' + Math.round(d / list.length * 100) + '%"></span></span><span class="mb-n">' + d + "/" + list.length + "</span></a></li>";
   }).join("") + "</ul></section>");
   h.push(planHtml());
+  h.push(repoHtml());
   h.push('<section class="block" id="data"><div class="section-head"><h2>Your data</h2><p>Move your progress to another browser, or start again.</p></div><div class="data-actions">' +
     '<button class="btn btn-ghost" type="button" data-action="export">' + icon("download") + "Export progress</button>" +
     '<label class="btn btn-ghost">' + icon("upload") + 'Import progress<input type="file" accept="application/json,.json" id="importFile" class="sr-only"></label>' +
     '<button class="btn btn-danger" type="button" data-action="reset" id="resetProgress">' + icon("reset") + "Reset progress</button></div></section>");
   h.push(footer());
   $("#main").innerHTML = h.join("");
+  if (repoName()) checkRepo(false).then(showRepoStatus);
 }
 export function refresh() {}
+
+/* ---------- the learner's repo ---------- */
+function repoHtml() {
+  var r = repoName();
+  return '<section class="block" id="repo"><div class="section-head"><h2>Your learning repo</h2>' +
+    '<p>Link your ' + LEARNING_REPO + ' repo on GitHub. Chunk pages then open GitHub with your recall answers ready to commit. If the repo is public, the site also reads its file list and ticks Build items you have pushed. Nothing is sent to GitHub except that public read, and the site never signs in.</p></div>' +
+    '<form class="inline-form" data-form="repo"><label for="repoName">GitHub repo</label><input type="text" id="repoName" value="' + esc(r) + '" placeholder="username/' + LEARNING_REPO + '" autocomplete="off" spellcheck="false" required>' +
+    '<button class="btn btn-soft" type="submit">' + (r ? "Update" : "Link repo") + "</button>" +
+    (r ? '<button class="linkbtn" type="button" data-action="repo-check">Check now</button><button class="linkbtn" type="button" data-action="repo-clear">Unlink</button>' : "") + "</form>" +
+    (r ? '<p class="small muted"><a href="' + esc(repoUrl()) + '" target="_blank" rel="noopener">Open ' + esc(r) + " on GitHub</a>. " + '<span data-repo-status>' + esc(describe(lastCheck())) + "</span></p>" : "") +
+    "</section>";
+}
+function showRepoStatus(check) {
+  var el = $("[data-repo-status]"); if (el) el.textContent = describe(check);
+}
+/** "scott" alone means scott/agents-learning; a pasted github.com link is accepted too. */
+function readRepo(v) {
+  v = String(v).trim().replace(/^https?:\/\/github\.com\//i, "").replace(/\.git$/, "").replace(/\/+$/, "");
+  if (v && v.indexOf("/") === -1) v += "/" + LEARNING_REPO;
+  return REPO_RE.test(v) ? v : "";
+}
 
 function heatmap() {
   var weeks = 18, end = dayKey(), d = parseDay(end);
@@ -112,7 +136,9 @@ export var actions = {
     if (!window.confirm("Reset all progress, answers and review cards in this browser? This can not be undone.")) return;
     var next = blank(); next.prefs.theme = state.prefs.theme; setState(next); save(); render(); toast("Progress reset");
   },
-  "clear-start": function () { state.startDate = null; save(); render(); }
+  "clear-start": function () { state.startDate = null; save(); render(); },
+  "repo-check": function () { var el = $("[data-repo-status]"); if (el) el.textContent = "Checking\u2026"; checkRepo(true).then(showRepoStatus); },
+  "repo-clear": function () { delete state.prefs.repo; forgetCheck(); save(); render(); toast("Repo unlinked"); }
 };
 
 export function init() {
@@ -130,6 +156,14 @@ export function init() {
   });
   document.addEventListener("submit", function (e) {
     var f = e.target;
+    if (f.getAttribute("data-form") === "repo") {
+      e.preventDefault();
+      var r = readRepo(f.querySelector("input").value);
+      if (!r) { toast("Enter it as username/" + LEARNING_REPO, "err"); return; }
+      if (r !== repoName()) forgetCheck();
+      state.prefs.repo = r; save(); render(); toast("Linked " + r);
+      return;
+    }
     if (f.getAttribute("data-form") !== "start") return;
     e.preventDefault();
     var v = f.querySelector("input[type=date]").value;

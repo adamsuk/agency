@@ -430,6 +430,62 @@ async function main() {
   assert(extra.length === 0, "only pages, scripts, styles and icons requested: " + extra.join(", "));
   await reqCtx.close();
 
+  // The learner's repo: Build items are read from its file list, and recall answers open on GitHub to commit.
+  var idx = JSON.parse(embedded[1]);
+  var paths = function (id) { return idx.chunks.filter(function (x) { return x.id === id; })[0].repoPaths; };
+  assert(paths("2.1").join() === "exercises/2.1-loop/agent.py,notes/2.1-loop.md,retrieval/2.1.md", "repo paths read from Build items");
+  assert(paths("1.3").join() === "reviews/1.3-foundations-1d.md,", "shared files are not checked");
+  assert(paths("4.1").every(function (p) { return p === null; }), "milestone repo items are not checked");
+  assert(paths("7.4")[2] === "notes/7.4-harbor.md", "agents-learning items in milestone chunks are checked");
+  var ghCtx = await browser.newContext({ viewport: { width: 1400, height: 900 } });
+  var apiCalls = [];
+  await ghCtx.route("https://api.github.com/**", function (route) {
+    var u = route.request().url();
+    apiCalls.push(u);
+    if (u.indexOf("/repos/tester/agents-learning/git/trees/HEAD?recursive=1") !== -1) {
+      return route.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" },
+        body: JSON.stringify({ tree: [{ path: "notes", type: "tree" }, { path: "notes/2.1-loop.md", type: "blob" }, { path: "exercises", type: "tree" }, { path: "exercises/2.1-loop", type: "tree" }, { path: "exercises/2.1-loop/agent.py", type: "blob" }, { path: "exercises/2.2-faded", type: "tree" }, { path: "exercises/2.2-faded/run.py", type: "blob" }] }) });
+    }
+    route.fulfill({ status: 404, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: "{}" });
+  });
+  await ghCtx.addInitScript(function () { window.__opened = []; window.open = function (u) { window.__opened.push(u); return null; }; });
+  var gh = await ghCtx.newPage();
+  gh.on("pageerror", function (e) { errors.push("gh: " + e.message); });
+  await gh.goto(base + "chunks/2.1/"); await gh.waitForSelector("body[data-ready=true]");
+  assert((await gh.locator("[data-repo-status] a").getAttribute("href")) === basePath + "progress.html#repo", "chunk page points to the repo setting");
+  assert(apiCalls.length === 0, "no GitHub calls without a linked repo");
+  await gh.goto(base + "progress.html"); await gh.waitForSelector("body[data-ready=true]");
+  await gh.fill("#repoName", "https://github.com/tester");
+  await gh.locator('form[data-form="repo"] button[type=submit]').click();
+  await gh.waitForFunction(function () { var el = document.querySelector("[data-repo-status]"); return el && /Found/.test(el.textContent); });
+  assert((await stored(gh)).prefs.repo === "tester/agents-learning", "username alone links username/agents-learning");
+  assert((await gh.locator("[data-repo-status]").textContent()) === "Found 3 files in tester/agents-learning.", "progress page shows what was found");
+  await gh.goto(base + "chunks/2.1/"); await gh.waitForSelector("body[data-ready=true]");
+  await gh.waitForSelector(".check.is-found");
+  assert(await gh.locator(".check.is-found").count() === 2, "found files marked");
+  assert(await gh.isChecked('[data-check="repo:0"]') && await gh.isChecked('[data-check="repo:1"]') && !(await gh.isChecked('[data-check="repo:2"]')), "found files ticked, missing one not");
+  var ghState = await stored(gh);
+  assert(ghState.chunks["2.1"].repo[0] && ghState.chunks["2.1"].repo[1] && !ghState.chunks["2.1"].repo[2], "found files saved as ticked");
+  assert((await gh.locator("[data-repo-status]").textContent()).indexOf("2 of 3 files for this chunk") !== -1, "chunk status counts its files");
+  assert(apiCalls.length === 1, "file list reused within 10 minutes, calls: " + apiCalls.length);
+  await gh.fill("#ans-0", "loop & <tools>");
+  await gh.locator('[data-action="commit-answers"]').click();
+  var opened = await gh.evaluate(function () { return window.__opened; });
+  assert(opened.length === 1 && opened[0].indexOf("https://github.com/tester/agents-learning/new/main?filename=retrieval%2F2.1.md&value=") === 0, "commit opens a new file on GitHub: " + opened[0]);
+  assert(decodeURIComponent(opened[0].split("&value=")[1]).indexOf("loop & <tools>") !== -1, "answers filled in the new file");
+  await gh.goto(base + "chunks/2.2/"); await gh.waitForSelector("body[data-ready=true]");
+  await gh.waitForSelector(".check.is-found");
+  assert(await gh.isChecked('[data-check="repo:0"]'), "a folder counts when it has files");
+  // A private or missing repo can not be read: say so and tick nothing.
+  await gh.goto(base + "progress.html"); await gh.waitForSelector("body[data-ready=true]");
+  await gh.fill("#repoName", "tester/private-notes");
+  await gh.locator('form[data-form="repo"] button[type=submit]').click();
+  await gh.waitForFunction(function () { var el = document.querySelector("[data-repo-status]"); return el && /private/.test(el.textContent); });
+  await gh.goto(base + "chunks/3.1/"); await gh.waitForSelector("body[data-ready=true]");
+  await gh.waitForFunction(function () { return /private/.test(document.querySelector("[data-repo-status]").textContent); });
+  assert(await gh.locator(".check.is-found").count() === 0 && !(await gh.isChecked('[data-check="repo:0"]')), "nothing ticked for a private repo");
+  await ghCtx.close();
+
   // Unknown addresses get the 404 page, with a link home under the base path.
   var nf = await open("404.html");
   assert((await nf.locator("main h1").textContent()) === "Page not found", "404 page");

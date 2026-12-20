@@ -5,6 +5,7 @@ import { $, $$, addDays, dayKey, fmtDay, plural, reducedMotion } from "../lib/ut
 import { ROOT, byId, chunkHref, chunks, currentChunkId, neighbour, prereqIds } from "../lib/course.js";
 import { bump, cs, cw, doneCount, dueCards, ensureCards, isDone, persist, save, state, stepDone, stepsDone, syncing } from "../lib/store.js";
 import { confetti, toast, writeClipboard } from "../lib/ui.js";
+import { checkRepo, describe, editFileUrl, hasPath, lastCheck, newFileUrl, repoName } from "../lib/repo.js";
 
 var c = byId[currentChunkId()] || null;
 var observers = [];
@@ -79,6 +80,47 @@ export function render() {
   refresh();
   watch();
   setFocus(!!state.prefs.focus);
+  syncRepo(false);
+}
+
+/* ---------- the learner's repo ---------- */
+/** Ticks Build items whose files are in the learner's public repo, and says what was found.
+    It only ever ticks: a missing file may just not be pushed yet. */
+function syncRepo(force) {
+  var box = $("[data-repo-status]");
+  if (!repoName()) {
+    if (box) box.innerHTML = 'Add your repo on the <a href="' + ROOT + 'progress.html#repo">progress page</a> to commit your answers in one click and, if it is public, tick these from what you have pushed.';
+    return;
+  }
+  if (box) box.innerHTML = esc("Checking " + repoName() + "\u2026");
+  checkRepo(force).then(function (check) {
+    var s = cw(c.id), found = 0, added = 0;
+    (c.repoPaths || []).forEach(function (p, j) {
+      if (!hasPath(check, p)) return;
+      found++;
+      var input = $('input[data-check="repo:' + j + '"]');
+      if (input) input.closest(".check").classList.add("is-found");
+      if (!(s.repo && s.repo[j])) { s.repo = s.repo || {}; s.repo[j] = true; if (input) input.checked = true; added++; }
+    });
+    if (added) { bump(); save(); toast("Found " + plural(added, "file") + " in your repo"); }
+    if (box) {
+      var checkable = (c.repoPaths || []).filter(Boolean).length;
+      box.innerHTML = esc(describe(check)) +
+        (check && check.paths && checkable ? " " + esc(found + " of " + checkable + " files for this chunk are there.") : "") +
+        ' <button class="linkbtn" type="button" data-action="repo-check">Check again</button>';
+    }
+  });
+}
+function commitAnswers() {
+  if (!repoName()) { location.href = ROOT + "progress.html#repo"; return; }
+  var path = "retrieval/" + c.id + ".md", text = answersMarkdown();
+  // Copy first, while this page has focus, then open GitHub in the same click so pop-up
+  // blockers allow it. A file already in the repo opens for editing.
+  var exists = hasPath(lastCheck(), path), link = newFileUrl(path, text);
+  if (exists || !link.filled) writeClipboard(text, function () {});
+  window.open(exists ? editFileUrl(path) : link.url, "_blank", "noopener");
+  toast(exists ? "Answers copied. Paste them over the file on GitHub, then commit." :
+    link.filled ? "Opened GitHub. Check the file, then press Commit changes." : "Answers copied. Paste them into the new file on GitHub, then commit.");
 }
 
 export function refresh() {
@@ -208,6 +250,8 @@ export var actions = {
   grade: grade,
   "copy-answers": function () { writeClipboard(answersMarkdown(), function () { toast("Answers copied as Markdown"); }); },
   complete: complete,
+  "commit-answers": commitAnswers,
+  "repo-check": function () { syncRepo(true); },
   uncomplete: function () { var s = cw(c.id); s.s = "active"; delete s.done; save(); toast("Marked as not done"); }
 };
 
