@@ -39,7 +39,7 @@ export const APPROACH_KEYS = [
 export const STEPS = [
   { id: "learn", label: "Learn", icon: "book", blurb: "Read the explanation and work through the examples." },
   { id: "recall", label: "Recall", icon: "bulb", blurb: "Answer from memory first, then check. Effortful recall is what makes it stick." },
-  { id: "build", label: "Build", icon: "git", blurb: "Add these files to your agents-learning repo and commit." },
+  { id: "build", label: "Build", icon: "git", blurb: "Add these files to your agents-learning repo and commit.", landing: "Commit the chunk's files to your agents-learning repo." },
   { id: "check", label: "Check", icon: "target", blurb: "Tick each item only when it is really true." },
   { id: "review", label: "Review", icon: "shield", blurb: "Have your own reviewer agent question your work." }
 ];

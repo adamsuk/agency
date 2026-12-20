@@ -8,7 +8,7 @@ The course is published as a static site on GitHub Pages, built with [Astro](htt
 
 What the site includes:
 
-- **Home dashboard.** New learners get a hero with the course method (learn, recall, build, review) and a start button. Returning learners get a resume card that opens the next unfinished step, a progress ring, a day streak, the number of review cards due, the next milestone and, once a start date is set, this week's chunks with an on track or behind flag.
+- **Home page.** First-time visitors get a landing page that explains the course: what it is and the method (learn, recall, build, review), why it exists, who it is and is not for, what you will be able to do after each module, how a chunk works, the three milestones, the time it takes, and the free sources it is built on, with a start button at the top and bottom. Returning learners see a dashboard instead. Their dashboard has a resume card that opens the next unfinished step, a progress ring, a day streak, the number of review cards due, the next milestone and, once a start date is set, this week's chunks with an on track or behind flag.
 - **Learning path.** All 10 modules as a timeline, each with its goal, a segmented progress bar, time left, and every chunk with its status, learning approach tag and time. Stage gates and milestone gates sit after the chunk they follow.
 - **Guided chunk pages**, each with its own address such as `chunks/2.2/`. A header with the objective, prerequisites (linked, with a warning if they are not done yet) and the learning approach explained. Then five steps, with a sticky step bar and a side rail that tick off as you go:
   1. Learn: the explanation, key ideas, highlighted code and the example.
@@ -34,7 +34,7 @@ Progress, answers, review cards and preferences (including the linked repo) are 
 ```
 src/
   pages/              one file per page
-    index.astro       home page: hero and learning path (index.html)
+    index.astro       home page: landing and learning path (index.html)
     chunks/[id]/index.astro   one page per chunk (chunks/2.2/)
     chunk.astro       old chunk.html?id=2.2 links, sent on to chunks/2.2/
     404.astro         page not found, served by GitHub Pages for unknown addresses
@@ -44,7 +44,7 @@ src/
   layouts/Base.astro  the page shell shared by every page, with the course index as JSON
   components/
     Chrome.astro      top bar, course map, tab bar and dialogs
-    HomePage.astro    the home page hero and learning path, before any progress
+    HomePage.astro    the first-visit landing and the learning path, before any progress
     ChunkPage.astro   a chunk's header, five steps and pager
     GuidePage.astro   the guide
     CodeCard.astro    a code block, highlighted at build time by Shiki
