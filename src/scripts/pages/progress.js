@@ -49,11 +49,11 @@ function repoHtml() {
     '<form class="inline-form" data-form="repo"><label for="repoName">GitHub repo</label><input type="text" id="repoName" value="' + esc(r) + '" placeholder="username/' + LEARNING_REPO + '" autocomplete="off" spellcheck="false" required>' +
     '<button class="btn btn-soft" type="submit">' + (r ? "Update" : "Link repo") + "</button>" +
     (r ? '<button class="linkbtn" type="button" data-action="repo-check">Check now</button><button class="linkbtn" type="button" data-action="repo-clear">Unlink</button>' : "") + "</form>" +
-    (r ? '<p class="small muted"><a href="' + esc(repoUrl()) + '" target="_blank" rel="noopener">Open ' + esc(r) + " on GitHub</a>. " + '<span data-repo-status>' + esc(describe(lastCheck())) + "</span></p>" : "") +
+    (r ? '<p class="small muted"><a href="' + esc(repoUrl()) + '" target="_blank" rel="noopener">Open ' + esc(r) + " on GitHub</a>. " + '<span data-repo-status role="status" aria-live="polite">' + esc(describe(lastCheck())) + "</span></p>" : "") +
     "</section>";
 }
 function showRepoStatus(check) {
-  var el = $("[data-repo-status]"); if (el) el.textContent = describe(check);
+  var el = $("[data-repo-status]"); if (el && check) el.textContent = describe(check);
 }
 /** "scott" alone means scott/agents-learning; a pasted github.com link is accepted too. */
 function readRepo(v) {

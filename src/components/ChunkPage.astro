@@ -58,13 +58,13 @@ const GRADES = [["missed", "Missed it"], ["partly", "Partly"], ["got", "Nailed i
               </div>
             </div>
           ))}</div>
-          <div class="step-foot"><button class="btn btn-ghost btn-sm" type="button" data-action="copy-answers"><Icon name="copy" />Copy my answers as Markdown</button><button class="btn btn-ghost btn-sm" type="button" data-action="commit-answers"><Icon name="git" />Commit to GitHub</button><span class="muted small">Saves them as <code>retrieval/{c.id}.md</code> in your repo.</span></div>
+          <div class="step-foot"><button class="btn btn-ghost btn-sm" type="button" data-action="copy-answers"><Icon name="copy" />Copy my answers as Markdown</button><button class="btn btn-ghost btn-sm" type="button" data-action="commit-answers"><Icon name="git" />Commit to GitHub</button><span class="muted small">Saves them as <code>retrieval/{c.id}.md</code> in your repo on GitHub. Run <code>git pull</code> before your next push.</span></div>
         </Fragment>
       )}
       {s.id === "build" && (
         <Fragment>
           <ul class="checklist">{c.repo.map((r, j) => <li><label class="check"><input type="checkbox" data-check={`repo:${j}`} autocomplete="off" /><span class="box"><Icon name="check" /></span><span class="check-text" set:html={splitTerm(r)} /></label></li>)}</ul>
-          <p class="repo-status small muted" data-repo-status></p>
+          <p class="repo-status small muted" data-repo-status><span data-repo-text role="status" aria-live="polite"></span> <button class="linkbtn" type="button" data-action="repo-check" hidden>Check again</button></p>
           <p class="small muted">Then commit and push:</p>
           <CodeCard text={c.commit} lang="bash" />
         </Fragment>

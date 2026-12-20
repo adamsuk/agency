@@ -61,6 +61,15 @@ export function confetti() {
     if (el < 2200) requestAnimationFrame(frame); else cv.remove();
   })(start);
 }
+/** Copies at once, while the page has focus, and says whether it worked. */
+export function copyNow(text) {
+  var ta = document.createElement("textarea"), ok = false;
+  ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+  document.body.removeChild(ta);
+  return ok;
+}
 export function writeClipboard(text, done) {
   function fallback() {
     var ta = document.createElement("textarea");
