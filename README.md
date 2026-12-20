@@ -73,7 +73,7 @@ src/
 public/favicon.svg    copied to the site as it is
 test/e2e.cjs          browser tests, run against the build with npm test
 astro.config.mjs      Astro settings, including the base path for GitHub Pages
-.github/workflows/pages.yml   builds, checks and tests the site, uploads a preview, and deploys to Pages when public
+.github/workflows/pages.yml   builds, checks and tests the site, uploads a preview, and deploys to Pages from main
 CHANGELOG.md
 ```
 
@@ -137,7 +137,7 @@ To test a build made for a base path, give the tests the same path, for example 
 `.github/workflows/pages.yml` has two jobs:
 
 - **Validate site** runs on every pull request and push. It checks there are no em or en dashes, then builds the site for `/agency/`. The build checks all content against the schema, as described in [Editing the content](#editing-the-content). It then runs the browser tests in `test/e2e.cjs` against that build with Playwright and Chromium, and uploads it as the `site-preview` artifact.
-- **Deploy to GitHub Pages** runs only on a push to `main`, or when started by hand, and only when the repo is public. It deploys the exact build that was tested, from the `site-preview` artifact. While the repo is private it is skipped, so runs stay green.
+- **Deploy to GitHub Pages** runs on every push to `main`, or when started by hand. It deploys the exact build that was tested, from the `site-preview` artifact. It is skipped if the repo is ever made private again, so runs stay green.
 
 The workflow sets `BASE_PATH` to `/<repo name>`, which is right for a project site at https://adamsuk.github.io/agency/. If the site moves to a custom domain or a user site at the root, set `BASE_PATH` to `/` in the workflow.
 
@@ -152,16 +152,6 @@ The site moved from hand-written JavaScript to Astro in phases, so it kept worki
 3. **Done: interactive parts as modules.** `app.js` was split into small modules (`src/scripts/`), with one module for saved progress shared by every page. The `agency-learning-v2` key and the migration from older versions are kept. The course map and the home page are built ahead of time too. They use plain modules rather than a UI framework, because the pages only fill in progress on built markup.
 4. **Done: remove `app.js` and the `data/` JSON endpoints.** The course index is embedded in each page instead, so a chunk page needs no requests beyond its script and styles.
 
-## Going live
+## Live site
 
-The repo is private for now. To publish the site:
-
-1. Make the repo public: Settings, then General, then Danger Zone, then Change visibility.
-2. Enable Pages with GitHub Actions as the source. Either go to Settings, then Pages, and set Source to "GitHub Actions", or run:
-
-   ```sh
-   gh api -X POST repos/adamsuk/agency/pages -f build_type=workflow
-   ```
-
-3. Merge the pull request, or re-run the "Build and deploy learning site" workflow on `main` from the Actions tab.
-4. The site appears at https://adamsuk.github.io/agency/.
+The site is live at https://adamsuk.github.io/agency/. Every push to `main` that passes the checks and tests is deployed there by the workflow. Pages is set to deploy from GitHub Actions (Settings, then Pages, then Source). To deploy again without a new commit, run the "Build and deploy learning site" workflow on `main` from the Actions tab.
