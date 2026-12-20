@@ -96,7 +96,8 @@ async function main() {
   outcomeLinks.forEach(function (h, i) { assert(h === "#module-" + course.modules[i + 1].id, "outcome links to its module"); });
   for (var oh of outcomeLinks) assert(await home.locator(oh).count() === 1, "outcome target exists " + oh);
   assert(await home.locator(".sources a").count() === course.postResources.length, "landing credits every source");
-  assert(await home.locator('.sources a:not([rel~="noopener"])').count() === 0, "source links open safely");
+  assert(await home.locator('.sources a:not([target="_blank"][rel~="noopener"])').count() === 0, "source links open in a new tab safely");
+  assert(await home.locator(".sources a .sr-only").count() === course.postResources.length, "source links say they open a new tab");
   assert(await home.locator(".ms-landing a").count() === 3, "three milestones on the landing");
   assert(await home.locator(".cta-band a.btn-primary").getAttribute("href") === ch("0.1"), "closing call to action opens 0.1");
   await home.setViewportSize({ width: 390, height: 844 });
@@ -412,13 +413,24 @@ async function main() {
   await heroCtx.route("**/_astro/*.js", function (route) { heroHeld.then(function () { route.continue(); }); });
   var hp = await heroCtx.newPage();
   await hp.goto(base + "index.html", { waitUntil: "commit" });
-  await hp.waitForSelector("[data-hero]", { state: "attached" });
+  await hp.waitForSelector("#contents", { state: "attached" });
   assert(await hp.locator("[data-hero] .hero").evaluate(function (el) { return getComputedStyle(el).visibility; }) === "hidden", "hero hidden for a returning learner before the script runs");
-  assert(await hp.locator("[data-hero] #why").evaluate(function (el) { return getComputedStyle(el).display; }) === "none", "landing sections hidden for a returning learner before the script runs");
+  var heroVis = await hp.locator("[data-hero] > *").evaluateAll(function (els) { return els.map(function (el) { return getComputedStyle(el).visibility; }); });
+  assert(heroVis.length > 8 && heroVis.every(function (v) { return v === "hidden"; }), "every landing section hidden for a returning learner before the script runs");
   heroGate();
   await hp.waitForSelector("body[data-ready=true]");
   assert(await hp.locator(".welcome").count() === 1 && !(await hp.locator("[data-hero]").isVisible()), "dashboard shown once the script runs");
   await heroCtx.close();
+
+  // If the script never loads, a returning learner gets the whole landing back after a few seconds.
+  var deadCtx = await browser.newContext({ viewport: { width: 1400, height: 900 } });
+  await deadCtx.addInitScript(function (s) { localStorage.setItem("agency-learning-v2", s); }, seed({ chunks: { "0.1": { s: "done", done: day(-1) } } })[KEY]);
+  await deadCtx.route("**/_astro/*.js", function (route) { route.abort(); });
+  var dp = await deadCtx.newPage();
+  await dp.goto(base + "index.html");
+  await dp.waitForFunction(function () { return getComputedStyle(document.querySelector("[data-hero] #why")).visibility === "visible"; }, null, { timeout: 6000 });
+  assert(await dp.locator("[data-hero] .cta-band").isVisible(), "landing comes back if the script never loads");
+  await deadCtx.close();
 
   // If the script fails to load, the built pages stay readable.
   var failCtx = await browser.newContext({ viewport: { width: 1400, height: 900 } });

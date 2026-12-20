@@ -18,14 +18,14 @@ const first = chunks[0];
 const approach = (c: Chunk) => APPROACHES[approachKey(c.approach) as keyof typeof APPROACHES];
 const mod = (n: number) => course.modules[n];
 const why = [
-  ["layers", "One path, not twelve tabs", "Twelve free courses, guides and assignments, worked into 38 short chunks in a deliberate order. Each chunk teaches the idea on the page and links to the original when you want more depth."],
-  ["wrench", "Build it, do not just watch it", "Every chunk ends with something you commit. Along the way you build an agent loop by hand, an MCP server, an eval and three milestone projects."],
+  ["layers", "One path, not twelve tabs", "Twelve free courses, articles and assignments, worked into 38 short chunks in a deliberate order. Each chunk teaches the idea on the page and links to the original when you want more depth."],
+  ["wrench", "Build it, do not just watch it", "Every chunk ends with something you commit. Along the way you build an agent loop by hand, an MCP server and three milestone projects."],
   ["target", "Prove you understand it", "Recall questions answered from memory, spaced review at 1, 7 and 21 days, and your own reviewer agent questioning your work. If you can not explain it, it is not done."]
 ];
 const fit = [
   "You already write code, and use AI coding assistants day to day",
   "You want to know what is inside an agent, not just how to call one",
-  "You can give it about 5 to 6 hours a week for 12 weeks",
+  "You can give it about 5 to 6 hours a week for 12 weeks, including review and reading",
   "You are happy to learn in public, in a GitHub repo of your own"
 ];
 const notFit = [
@@ -42,13 +42,13 @@ const outcomes: [number, string][] = [
   [6, "Judge what a framework really adds, including human approval"],
   [7, "Design an eval task and measure an agent with it"],
   [8, "Trace, secure and cost-control an agent in production"],
-  [9, "Ship a capstone and prove it is better with your own eval"]
+  [9, "Ship a capstone and measure the change with your own eval"]
 ];
 const takes = [
-  ["calendar", "12 weeks", "at about 5 to 6 hours a week, with a suggested schedule"],
-  ["clock", "30 to 90 minutes", "per chunk, so each one fits in a single sitting"],
-  ["sparkles", "Free", "every source is free to read, apart from one optional paid handbook"],
-  ["shield", "No account", "progress stays in your browser, your work in your own GitHub repo"]
+  ["calendar", "12 weeks", "at about 5 to 6 hours a week including review and reading, with a suggested schedule"],
+  ["clock", "30 to 90 minutes", "per chunk, so most fit in a single sitting"],
+  ["sparkles", "Free to follow", "every source is free apart from one optional handbook; you pay only for the model API calls your agents make"],
+  ["shield", "No sign-up", "progress stays in your browser, your work in your own GitHub repo"]
 ];
 ---
 <div class="landing" id="overview" data-hero>
@@ -76,18 +76,18 @@ const takes = [
 
 <section class="block" id="outcomes">
   <div class="section-head"><h2>What you will be able to do</h2><p>One outcome per module, each backed by something in your repo.</p></div>
-  <ol class="outcomes">{outcomes.map(([n, text]) => <li style={`--mh:${modHue(course, mod(n).id)}`}><a href={`#module-${mod(n).id}`}><span class="outcome-num">{n}</span><span class="outcome-text"><b>{modName(mod(n).label)}</b>{text}</span></a></li>)}</ol>
+  <ol class="outcomes" role="list">{outcomes.map(([n, text]) => <li style={`--mh:${modHue(course, mod(n).id)}`}><a href={`#module-${mod(n).id}`}><span class="outcome-num">{n}</span><span class="outcome-text"><b>{modName(mod(n).label)}</b>{text}</span></a></li>)}</ol>
 </section>
 
 <section class="block" id="how">
   <div class="section-head"><h2>How every chunk works</h2><p>The same five steps, every time, so you always know what done looks like.</p></div>
-  <ol class="five">{STEPS.map((st, i) => <li><span class="step-ico"><Icon name={st.icon} /></span><b>{i + 1}. {st.label}</b><span>{st.blurb}</span></li>)}</ol>
+  <ol class="five" role="list">{STEPS.map((st, i) => <li><span class="step-ico"><Icon name={st.icon} /></span><b>{i + 1}. {st.label}</b><span>{st.landing ?? st.blurb}</span></li>)}</ol>
   <p class="how-more"><Icon name="repeat" />Then its questions come back for spaced review, mixed with other chunks. <a href={url("guide.html#how-this-works")}>Read how the course teaches, and why</a>.</p>
 </section>
 
 <section class="block" id="milestones-intro">
-  <div class="section-head"><h2>Three milestones, three real repos</h2><p>Borrowed from Stanford: you may use AI to write the code, but you must explain every design decision in 10 minutes.</p></div>
-  <ol class="ms-landing">{MILESTONES.map((m) => <li><a href={chunkUrl(m.chunk)}><span class="ms-ico"><Icon name="trophy" /></span><span class="ms-n">Milestone {m.n}</span><b>{m.title}</b><span>{m.text}</span><span class="ms-at">Chunk {m.chunk}<Icon name="arrowRight" /></span></a></li>)}</ol>
+  <div class="section-head"><h2>Three milestones, three real repos</h2><p>Borrowed from Stanford: you may use AI to write the code, but you must be able to explain every design decision.</p></div>
+  <ol class="ms-landing" role="list">{MILESTONES.map((m) => <li><a href={chunkUrl(m.chunk)}><span class="ms-ico"><Icon name="trophy" /></span><span class="ms-n">Milestone {m.n}</span><b>{m.title}</b><span>{m.text}</span><span class="ms-at">Chunk {m.chunk}<Icon name="arrowRight" /></span></a></li>)}</ol>
 </section>
 
 <section class="block" id="takes">
@@ -96,8 +96,8 @@ const takes = [
 </section>
 
 <section class="block" id="sources">
-  <div class="section-head"><h2>Built on the best free material</h2><p>Each chunk credits the source it draws on. These are the originals, worth reading in full.</p></div>
-  <ul class="sources">{course.postResources.map((r) => <li><a href={r.href} target="_blank" rel="noopener"><b>{r.title}</b><span>{r.by}</span></a></li>)}</ul>
+  <div class="section-head"><h2>Built on the best material, nearly all free</h2><p>Each chunk credits the source it draws on. These are the originals, worth reading in full.</p></div>
+  <ul class="sources" role="list">{course.postResources.map((r) => <li><a href={r.href} target="_blank" rel="noopener"><b>{r.title}</b><span>{r.by}</span><Icon name="external" /><span class="sr-only">(opens in a new tab)</span></a></li>)}</ul>
 </section>
 
 <section class="block cta-band"><div><h2>Ready to start?</h2><p>Chunk {first.id} takes {first.time} and sets up the repo you will use for the whole course.</p></div><div class="cta-actions"><a class="btn btn-primary btn-lg" href={chunkUrl(first.id)}><Icon name="play" />Start with {first.id}</a><a class="btn btn-ghost btn-lg" href={url("guide.html")}>Read the guide</a></div></section>
