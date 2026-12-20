@@ -5,7 +5,7 @@ import { $, $$, addDays, dayKey, fmtDay, plural, reducedMotion } from "../lib/ut
 import { ROOT, byId, chunkHref, chunks, currentChunkId, neighbour, prereqIds } from "../lib/course.js";
 import { bump, cs, cw, doneCount, dueCards, ensureCards, isDone, persist, save, state, stepDone, stepsDone, syncing } from "../lib/store.js";
 import { confetti, copyNow, toast, writeClipboard } from "../lib/ui.js";
-import { checkRepo, describe, editFileUrl, hasPath, lastCheck, newFileUrl, noteCommitted, repoName } from "../lib/repo.js";
+import { checkRepo, describe, editFileUrl, forgetCheck, hasPath, lastCheck, newFileUrl, repoName } from "../lib/repo.js";
 
 var c = byId[currentChunkId()] || null;
 var observers = [];
@@ -96,22 +96,24 @@ function setRepoStatus(html, linked, done) {
     Each item is ticked only the first time its file is found, so a learner who unticks it
     keeps it unticked. It never unticks: a missing file may just not be pushed yet. */
 function syncRepo(force) {
+  $$(".check.is-found").forEach(function (el) { el.classList.remove("is-found"); });
   if (!repoName()) {
     setRepoStatus('Add your repo on the <a href="' + ROOT + 'progress.html#repo">progress page</a> to commit your answers in one click and, if it is public, tick these from what you have pushed.', false, true);
     return;
   }
   setRepoStatus(esc("Checking " + repoName() + "\u2026"), true, false);
-  // Redrawn because another tab saved: show what is found, but leave saving to that tab.
-  var quiet = syncing;
   checkRepo(force).then(function (check) {
+    // Null when a newer check or another repo superseded this one: that one reports.
     if (!check) return;
+    $$(".check.is-found").forEach(function (el) { el.classList.remove("is-found"); });
     var s = cw(c.id), found = 0, added = 0, marked = 0;
     (c.repoPaths || []).forEach(function (p, j) {
       if (!hasPath(check, p)) return;
       found++;
       var input = $('input[data-check="repo:' + j + '"]');
       if (input) input.closest(".check").classList.add("is-found");
-      if (quiet || (s.found && s.found[p])) return;
+      // Saved only when something changes, so a redraw from another tab can not ping-pong.
+      if (s.found && s.found[p]) return;
       s.found = s.found || {}; s.found[p] = dayKey(); marked++;
       if (!(s.repo && s.repo[j])) { s.repo = s.repo || {}; s.repo[j] = true; if (input) input.checked = true; added++; }
     });
@@ -122,23 +124,29 @@ function syncRepo(force) {
   });
 }
 /** Opens GitHub to commit this chunk's answers as retrieval/<id>.md: a new file the first
-    time, else the existing file for editing, with the answers copied to paste over it. */
+    time, else the existing file for editing, with the answers copied to paste over it.
+    For a public repo the file list decides. For a private one the site can only remember
+    that it opened GitHub for this repo before, which is the best guess it has. */
 function commitAnswers() {
   if (!repoName()) { location.href = ROOT + "progress.html#repo"; return; }
   var path = "retrieval/" + c.id + ".md", text = answersMarkdown(), s = cw(c.id);
-  var exists = !!s.committed || hasPath(lastCheck(), path), link = newFileUrl(path, text);
+  var check = lastCheck(), repo = repoName();
+  var exists = check && check.found ? hasPath(check, path) : !!(s.opened && s.opened[repo]);
+  var link = newFileUrl(path, text);
   // Copied first, while this page still has focus, then GitHub opens in the same click so
   // pop-up blockers allow it.
   var copied = exists || !link.filled ? copyNow(text) : true;
   var w = window.open(exists ? editFileUrl(path) : link.url, "_blank");
   if (w) w.opener = null;
-  s.committed = s.committed || dayKey();
-  noteCommitted(path);
-  save();
+  if (w) {
+    s.opened = s.opened || {}; s.opened[repo] = dayKey(); save();
+    // Read the repo again next time, to see whether the commit happened.
+    forgetCheck();
+  }
   var pull = " Run git pull before your next push.";
   if (!w) toast("Your browser blocked the GitHub tab. Allow pop-ups for this site and try again.", "err");
   else if (!copied) toast("Opened GitHub, but your answers could not be copied. Use Copy my answers, then paste them there." + pull);
-  else toast((exists ? "Answers copied. Paste them over the file on GitHub, then commit." :
+  else toast((exists ? "Answers copied. Paste them over the file on GitHub, then commit. If GitHub says it does not exist, create it instead." :
     link.filled ? "Opened GitHub. Check the file, then press Commit changes." : "Answers copied. Paste them into the new file on GitHub, then commit.") + pull);
 }
 

@@ -15,6 +15,9 @@ var RETRY_MS = 60 * 1000;
 /** Longer links risk being cut off by the browser or GitHub. */
 var MAX_URL = 7000;
 
+/** Counts checks, so only the newest one's answer is kept. */
+var generation = 0;
+
 export function repoName() { return state.prefs.repo || ""; }
 
 /** Every path the site asks about: each Build item and each chunk's retrieval answers. Only
@@ -44,12 +47,6 @@ export function lastCheck() {
   return c && c.repo === repoName() ? c : null;
 }
 export function forgetCheck() { try { localStorage.removeItem(CACHE_KEY); } catch (e) { /* ignore */ } }
-/** Notes a file the learner has just committed, so the next commit edits it. */
-export function noteCommitted(path) {
-  var c = lastCheck();
-  if (c && c.found && c.found.indexOf(path) === -1) { c.found.push(path); writeCache(c); }
-}
-
 function getJson(url) {
   return fetch(url, { headers: { Accept: "application/vnd.github+json" } }).then(function (res) {
     if (res.ok) return res.json();
@@ -69,7 +66,7 @@ export function checkRepo(force) {
   if (!repo) return Promise.resolve(null);
   var c = lastCheck();
   if (!force && c && Date.now() - c.at < (c.error ? RETRY_MS : FRESH_MS)) return Promise.resolve(c);
-  var at = Date.now(), branch = "main";
+  var at = Date.now(), branch = "main", mine = ++generation;
   return getJson(API + repo)
     .then(function (info) {
       branch = info.default_branch || "main";
@@ -84,8 +81,8 @@ export function checkRepo(force) {
       return { repo: repo, at: at, branch: branch, error: error, reset: err.reset || 0 };
     })
     .then(function (result) {
-      // Linked to another repo meanwhile: this answer is about the old one.
-      if (result.repo !== repoName()) return null;
+      // Superseded by a newer check, or linked to another repo meanwhile.
+      if (mine !== generation || result.repo !== repoName()) return null;
       writeCache(result);
       return result;
     });

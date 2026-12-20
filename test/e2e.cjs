@@ -516,6 +516,11 @@ async function main() {
   assert(opened[0] === "https://github.com/tester/agents-learning/new/main?filename=retrieval%2F2.2.md", "long answers open an empty new file: " + opened[0]);
   await chunkPage("2.2");
   assert(await gh.isChecked('[data-check="repo:0"]'), "a folder counts when it has files");
+  // Malformed saved records from an import are dropped, so the check still runs.
+  await gh.evaluate(function () { var st = JSON.parse(localStorage.getItem("agency-learning-v2")); st.chunks["2.3"] = { s: "active", found: "x", opened: 1 }; localStorage.setItem("agency-learning-v2", JSON.stringify(st)); });
+  await chunkPage("2.3");
+  var cleaned = (await stored(gh)).chunks["2.3"];
+  assert(!("found" in cleaned && typeof cleaned.found !== "object") && !("opened" in cleaned), "malformed found and opened records dropped");
   // Another default branch, and a list GitHub cut short.
   await linkRepo("tester/old-notes");
   await gh.waitForFunction(function () { return /too big/.test(document.querySelector("[data-repo-status]").textContent); });

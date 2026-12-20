@@ -42,6 +42,12 @@ export function normalise(s) {
     if (c.grade && typeof c.grade === "object") Object.keys(c.grade).forEach(function (i) { if (!GRADES[c.grade[i]]) delete c.grade[i]; }); else delete c.grade;
     if (c.ans && typeof c.ans === "object") Object.keys(c.ans).forEach(function (i) { c.ans[i] = String(c.ans[i]); }); else delete c.ans;
     c.reviewed = !!c.reviewed;
+    // Repo paths first found, and repos GitHub was opened for: maps to day keys.
+    ["found", "opened"].forEach(function (f) {
+      if (!c[f] || typeof c[f] !== "object" || Array.isArray(c[f])) { delete c[f]; return; }
+      Object.keys(c[f]).forEach(function (k) { if (!dayOr(c[f][k])) delete c[f][k]; });
+    });
+    delete c.committed;
   });
   s.startDate = dayOr(s.startDate) || null;
   if (s.last !== null && typeof s.last !== "string") s.last = null;
