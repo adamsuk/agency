@@ -87,6 +87,21 @@ async function main() {
   assert(row22.indexOf(f22.title) !== -1 && row22.indexOf(f22.time) !== -1, "row shows title and time");
   assert(await home.locator("#sidebar a.side-chunk").count() === 38, "sidebar links every chunk");
   assert(await home.locator(".hero-cta a.btn-primary").getAttribute("href") === ch("0.1"), "start button opens 0.1");
+  // The first-visit landing explains the course before the path.
+  for (var sec of ["#why", "#for", "#outcomes", "#how", "#milestones-intro", "#takes", "#sources", ".cta-band"]) {
+    assert(await home.locator(".landing " + sec).isVisible(), "landing section " + sec);
+  }
+  var outcomeLinks = await home.locator(".outcomes a").evaluateAll(function (as) { return as.map(function (a) { return a.getAttribute("href"); }); });
+  assert(outcomeLinks.length === course.modules.length - 1, "one outcome per taught module");
+  outcomeLinks.forEach(function (h, i) { assert(h === "#module-" + course.modules[i + 1].id, "outcome links to its module"); });
+  for (var oh of outcomeLinks) assert(await home.locator(oh).count() === 1, "outcome target exists " + oh);
+  assert(await home.locator(".sources a").count() === course.postResources.length, "landing credits every source");
+  assert(await home.locator('.sources a:not([rel~="noopener"])').count() === 0, "source links open safely");
+  assert(await home.locator(".ms-landing a").count() === 3, "three milestones on the landing");
+  assert(await home.locator(".cta-band a.btn-primary").getAttribute("href") === ch("0.1"), "closing call to action opens 0.1");
+  await home.setViewportSize({ width: 390, height: 844 });
+  assert(await home.evaluate(function () { return document.documentElement.scrollWidth <= document.documentElement.clientWidth; }), "landing has no sideways scroll on a phone");
+  await home.setViewportSize({ width: 1400, height: 900 });
 
   // Legacy links still land somewhere sensible.
   var legacy = await open("index.html#chunk-3.2", { noWait: true });
@@ -398,7 +413,8 @@ async function main() {
   var hp = await heroCtx.newPage();
   await hp.goto(base + "index.html", { waitUntil: "commit" });
   await hp.waitForSelector("[data-hero]", { state: "attached" });
-  assert(await hp.locator("[data-hero]").evaluate(function (el) { return getComputedStyle(el).visibility; }) === "hidden", "hero hidden for a returning learner before the script runs");
+  assert(await hp.locator("[data-hero] .hero").evaluate(function (el) { return getComputedStyle(el).visibility; }) === "hidden", "hero hidden for a returning learner before the script runs");
+  assert(await hp.locator("[data-hero] #why").evaluate(function (el) { return getComputedStyle(el).display; }) === "none", "landing sections hidden for a returning learner before the script runs");
   heroGate();
   await hp.waitForSelector("body[data-ready=true]");
   assert(await hp.locator(".welcome").count() === 1 && !(await hp.locator("[data-hero]").isVisible()), "dashboard shown once the script runs");

@@ -1,11 +1,11 @@
 ---
-/* The home page as a first-time visitor sees it: the hero and the learning path, with no
-   progress. src/scripts/pages/home.js swaps the hero for a dashboard once there is progress,
-   and marks progress on the path. */
+/* The home page as a first-time visitor sees it: a landing page explaining the course, then
+   the learning path with no progress. src/scripts/pages/home.js swaps the landing page for a
+   dashboard once there is progress, and marks progress on the path. */
 import Icon from "./Icon.astro";
 import Footer from "./Footer.astro";
 import LoopDiagram from "./LoopDiagram.astro";
-import { APPROACHES, approachKey } from "../lib/method.js";
+import { APPROACHES, MILESTONES, STEPS, approachKey } from "../lib/method.js";
 import { chunkUrl, url } from "../lib/paths";
 import { modHue, modName, modNum } from "../lib/view";
 import { fmtMins, parseMins } from "../scripts/lib/util.js";
@@ -16,15 +16,93 @@ const { course, chunks } = Astro.props;
 const totalMins = (list: Chunk[]) => list.reduce((s, c) => s + parseMins(c.time), 0);
 const first = chunks[0];
 const approach = (c: Chunk) => APPROACHES[approachKey(c.approach) as keyof typeof APPROACHES];
+const mod = (n: number) => course.modules[n];
+const why = [
+  ["layers", "One path, not twelve tabs", "Twelve free courses, guides and assignments, worked into 38 short chunks in a deliberate order. Each chunk teaches the idea on the page and links to the original when you want more depth."],
+  ["wrench", "Build it, do not just watch it", "Every chunk ends with something you commit. Along the way you build an agent loop by hand, an MCP server, an eval and three milestone projects."],
+  ["target", "Prove you understand it", "Recall questions answered from memory, spaced review at 1, 7 and 21 days, and your own reviewer agent questioning your work. If you can not explain it, it is not done."]
+];
+const fit = [
+  "You already write code, and use AI coding assistants day to day",
+  "You want to know what is inside an agent, not just how to call one",
+  "You can give it about 5 to 6 hours a week for 12 weeks",
+  "You are happy to learn in public, in a GitHub repo of your own"
+];
+const notFit = [
+  "You are new to programming. Start with a Python course, then come back.",
+  "You want a certificate. There is none: your repo and your explanations are the proof.",
+  "You want a quick overview. One of the sources below will get you there faster."
+];
+const outcomes: [number, string][] = [
+  [1, "Name the parts of an agentic system and the model behaviours that shape its design"],
+  [2, "Write an agent loop by hand, then extend it with tools and a saved transcript"],
+  [3, "Give an agent knowledge and tools, and build a small MCP server"],
+  [4, "Build an agent harness without a framework, and defend its design in 10 minutes"],
+  [5, "Tell reasoning, reflection, memory and multi-agent patterns apart, and pick the right one"],
+  [6, "Judge what a framework really adds, including human approval"],
+  [7, "Design an eval task and measure an agent with it"],
+  [8, "Trace, secure and cost-control an agent in production"],
+  [9, "Ship a capstone and prove it is better with your own eval"]
+];
+const takes = [
+  ["calendar", "12 weeks", "at about 5 to 6 hours a week, with a suggested schedule"],
+  ["clock", "30 to 90 minutes", "per chunk, so each one fits in a single sitting"],
+  ["sparkles", "Free", "every source is free to read, apart from one optional paid handbook"],
+  ["shield", "No account", "progress stays in your browser, your work in your own GitHub repo"]
+];
 ---
-<section class="hero" id="overview" data-hero><div class="hero-copy">
-  <p class="eyebrow"><Icon name="sparkles" />Self-paced course</p>
+<div class="landing" id="overview" data-hero>
+<section class="hero"><div class="hero-copy">
+  <p class="eyebrow"><Icon name="sparkles" />Free, self-paced course</p>
   <h1>{course.title}</h1>
-  <p class="lead">A path through AI agents for people who already ship code with them. Short chunks you actually finish, each with a build, a self-check and a review by your own agent.</p>
+  <p class="lead">Learn how AI agents really work by building them: the loop, tools and retrieval, memory, evals and production. Written for engineers who already ship code with agents and want to understand what is under the hood.</p>
   <p class="meta">{course.meta}</p>
-  <div class="hero-cta"><a class="btn btn-primary btn-lg" href={chunkUrl(first.id)}><Icon name="play" />Start with {first.id} {first.title}</a><a class="btn btn-ghost btn-lg" href={url("guide.html#how-this-works")}>How this course works</a></div>
+  <div class="hero-cta"><a class="btn btn-primary btn-lg" href={chunkUrl(first.id)}><Icon name="play" />Start with {first.id} {first.title}</a><a class="btn btn-ghost btn-lg" href="#contents">See the full path</a></div>
   <ul class="hero-facts"><li><b>{course.modules.length}</b> modules</li><li><b>{chunks.length}</b> chunks</li><li><b>{fmtMins(totalMins(chunks)).replace(/ \d+m$/, "")}</b> of focused work</li><li><b>3</b> milestones</li></ul>
 </div><div class="hero-art"><LoopDiagram /></div></section>
+
+<section class="block" id="why">
+  <div class="section-head"><h2>Why this course exists</h2><p>There is no shortage of good free material on agents. The hard part is knowing what to read in which order, and turning it into skill rather than a pile of bookmarks.</p></div>
+  <div class="why-grid">{why.map(([ico, title, text]) => <div class="why-card"><span class="why-ico"><Icon name={ico} /></span><h3>{title}</h3><p>{text}</p></div>)}</div>
+</section>
+
+<section class="block" id="for">
+  <div class="section-head"><h2>Who it is for</h2><p>It assumes you can already code. It does not assume you know how agents work inside.</p></div>
+  <div class="fit-grid">
+    <div class="fit-card is-yes"><h3><Icon name="check" />A good fit if</h3><ul>{fit.map((x) => <li><Icon name="check" /><span>{x}</span></li>)}</ul></div>
+    <div class="fit-card is-no"><h3><Icon name="x" />Not the right fit if</h3><ul>{notFit.map((x) => <li><Icon name="x" /><span>{x}</span></li>)}</ul></div>
+  </div>
+</section>
+
+<section class="block" id="outcomes">
+  <div class="section-head"><h2>What you will be able to do</h2><p>One outcome per module, each backed by something in your repo.</p></div>
+  <ol class="outcomes">{outcomes.map(([n, text]) => <li style={`--mh:${modHue(course, mod(n).id)}`}><a href={`#module-${mod(n).id}`}><span class="outcome-num">{n}</span><span class="outcome-text"><b>{modName(mod(n).label)}</b>{text}</span></a></li>)}</ol>
+</section>
+
+<section class="block" id="how">
+  <div class="section-head"><h2>How every chunk works</h2><p>The same five steps, every time, so you always know what done looks like.</p></div>
+  <ol class="five">{STEPS.map((st, i) => <li><span class="step-ico"><Icon name={st.icon} /></span><b>{i + 1}. {st.label}</b><span>{st.blurb}</span></li>)}</ol>
+  <p class="how-more"><Icon name="repeat" />Then its questions come back for spaced review, mixed with other chunks. <a href={url("guide.html#how-this-works")}>Read how the course teaches, and why</a>.</p>
+</section>
+
+<section class="block" id="milestones-intro">
+  <div class="section-head"><h2>Three milestones, three real repos</h2><p>Borrowed from Stanford: you may use AI to write the code, but you must explain every design decision in 10 minutes.</p></div>
+  <ol class="ms-landing">{MILESTONES.map((m) => <li><a href={chunkUrl(m.chunk)}><span class="ms-ico"><Icon name="trophy" /></span><span class="ms-n">Milestone {m.n}</span><b>{m.title}</b><span>{m.text}</span><span class="ms-at">Chunk {m.chunk}<Icon name="arrowRight" /></span></a></li>)}</ol>
+</section>
+
+<section class="block" id="takes">
+  <div class="section-head"><h2>What it takes</h2></div>
+  <div class="takes">{takes.map(([ico, big, text]) => <div class="take"><Icon name={ico} /><b>{big}</b><span>{text}</span></div>)}</div>
+</section>
+
+<section class="block" id="sources">
+  <div class="section-head"><h2>Built on the best free material</h2><p>Each chunk credits the source it draws on. These are the originals, worth reading in full.</p></div>
+  <ul class="sources">{course.postResources.map((r) => <li><a href={r.href} target="_blank" rel="noopener"><b>{r.title}</b><span>{r.by}</span></a></li>)}</ul>
+</section>
+
+<section class="block cta-band"><div><h2>Ready to start?</h2><p>Chunk {first.id} takes {first.time} and sets up the repo you will use for the whole course.</p></div><div class="cta-actions"><a class="btn btn-primary btn-lg" href={chunkUrl(first.id)}><Icon name="play" />Start with {first.id}</a><a class="btn btn-ghost btn-lg" href={url("guide.html")}>Read the guide</a></div></section>
+</div>
+
 <section class="block path" id="contents">
   <div class="section-head"><h2>Your learning path</h2><p>Work through the modules in order. Every chunk has its own page; a tick means it is done.</p></div>
   <ol class="modules">
