@@ -67,7 +67,8 @@ describe("files the learner is asked for", () => {
   // A path to a file or folder in a repo: notes/2.2-faded.md, exercises/2.2-faded/, REVIEWER.md, .env.
   const PATH = /(?<![\w/.-])((?:[\w.-]+\/)*(?:[\w.-]*\w\.(?:md|py|json|jsonl|txt|ya?ml|toml|csv|sh|js|ts|ipynb)|\.env|Dockerfile|Makefile)|(?:notes|retrieval|exercises|reviews|reflections)\/[\w./-]*)/g;
   // A folder at the end of a sentence, "reviews/.", is the folder.
-  const paths = (text: string) => [...text.matchAll(PATH)].map((m) => m[1].replace(/\/\.$/, "/"));
+  // An example after "e.g." is not a file to create: "notes/  one file per chunk, e.g. notes/1.1-foundations.md".
+  const paths = (text: string) => [...text.replace(/\be\.g\. \S+/g, "").matchAll(PATH)].map((m) => m[1].replace(/\/\.$/, "/"));
   /** Only a Build item or a code block creates a file. Prose that mentions one does not. */
   const creates = (c: (typeof chunks)[number]) => [...c.repo, ...(c.code ?? []).map((k) => k.text)].flatMap(paths);
   const introducedBy = new Map<string, string>();
@@ -218,7 +219,11 @@ describe("learning approaches", () => {
 
 describe("code blocks", () => {
   const blocks = chunks.flatMap((c) => (c.code ?? []).map((k, i) => [`${c.id} block ${i + 1} (${k.lang})`, k] as const));
+  // Python examples are parsed with python3, which CI has. Without it locally, say so rather than pass.
   const python = spawnSync("python3", ["--version"]).status === 0;
+  it("can check Python examples (needs python3 on the PATH)", () => {
+    expect(python, "python3 was not found, so Python examples can not be checked: install Python 3").toBe(true);
+  });
   it.each(blocks)("%s is valid", (_, k) => {
     if (k.lang === "json") {
       // Examples may hold several objects with // comments between them.

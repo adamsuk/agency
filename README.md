@@ -133,7 +133,7 @@ There are two kinds, and CI runs both on every pull request.
 
 - `test/unit/` covers the libraries: dates and durations, saved progress (repairing bad data, migration, step status, streaks, review card intervals and interleaving, the 12 week plan), reading chunk ids and prerequisites out of course text, the learning repo check (with GitHub faked) and the course cross-checks in `src/lib/course.ts`.
 - `test/components/` renders the chunk page for every chunk, the home page, the guide, the page frame, code cards and icons with Astro's Container API, and checks what a learner sees: every step, question, Build and done item, the full reviewer prompt, links that go somewhere, labelled fields and no missing values or unknown icons.
-- `test/content/` checks the course itself, beyond the schema. Every file a review prompt, definition of done, stage gate or commit command asks for must be created by a Build item or code block in that chunk or an earlier one (this is what caught REVIEWER.md, which every review asks for but no chunk set up). Commands in code blocks, such as `uv`, must be named under Before you start by then. It also checks that review prompts match their chunk, prerequisites and the 12 week plan name real, earlier chunks, every module ends with a stage gate, commit commands add every file, code blocks parse, links are https, times can be read and the writing follows the house style.
+- `test/content/` checks the course itself, beyond the schema. Every file path a review prompt, definition of done, stage gate or commit command asks for must be created by a Build item or code block in that chunk or an earlier one. It recognises paths under the repo's folders (notes, exercises, retrieval, reflections, reviews), common file types (such as .md, .py, .json, .sh, .ts and .yaml) and .env, Dockerfile and Makefile; a path it does not recognise is not checked (this is what caught REVIEWER.md, which every review asks for but no chunk set up). Commands in code blocks, such as `uv`, must be named under Before you start by then. It also checks that review prompts match their chunk, prerequisites and the 12 week plan name real, earlier chunks, every module ends with a stage gate, commit commands add every file, code blocks parse, links are https, times can be read and the writing follows the house style.
 
 Both read the content through Astro's content collections, so a test sees exactly what the build does. A setup step (`test/helpers/sync-content.ts`) syncs the collections first, so the tests never read stale content.
 
@@ -148,7 +148,7 @@ npm run build
 npm test
 ```
 
-`npm run test:watch` reruns the unit, component and content tests as you edit. To test a build made for a base path, give the tests the same path, for example `BASE_PATH=/agency npm run build && BASE_PATH=/agency npm test`.
+`npm run test:watch` reruns the unit, component and content tests as you edit code and tests. It reads the content as it was when it started, so restart it after editing `src/content`. The content tests parse the Python examples with `python3`, so Python 3 must be installed; without it they fail and say so. To test a build made for a base path, give the tests the same path, for example `BASE_PATH=/agency npm run build && BASE_PATH=/agency npm test`.
 
 ## Checks and deployment
 

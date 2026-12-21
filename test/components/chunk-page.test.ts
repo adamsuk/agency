@@ -40,6 +40,11 @@ describe.each(pages)("chunk $c.id", ({ c, html }) => {
     expect(label).toBeDefined();
     expect(label!.querySelector("pre")!.textContent).toBe(c.reviewPrompt);
   });
+  it("shows REVIEWER.md in full in the first chunk's Build step, and nowhere else", () => {
+    const card = [...doc.getElementById("build")!.querySelectorAll("figure.code")].find((f) => f.querySelector(".code-lang")!.textContent === "REVIEWER.md");
+    expect(!!card).toBe(c.id === chunks[0].id);
+    if (card) expect(card.querySelector("pre")!.textContent).toBe(course.reviewerMd);
+  });
   it("shows REVIEWER.md in full when the chunk asks you to add it", () => {
     const card = [...doc.querySelectorAll("figure.code")].find((f) => f.querySelector(".code-lang")!.textContent === "REVIEWER.md");
     expect(!!card).toBe(c.repo.some((r) => r.includes("REVIEWER.md")));
