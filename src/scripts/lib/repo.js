@@ -28,7 +28,7 @@ function wanted() {
     (c.repoPaths || []).forEach(function (p) { if (p) out.push(p); });
     out.push("retrieval/" + c.id + ".md");
   });
-  return out;
+  return out.filter(function (p, i) { return out.indexOf(p) === i; });
 }
 function matches(all, path) {
   if (path.slice(-1) === "/") return all.some(function (p) { return p.indexOf(path) === 0 && p !== path; });

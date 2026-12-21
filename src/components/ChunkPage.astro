@@ -65,6 +65,7 @@ const GRADES = [["missed", "Missed it"], ["partly", "Partly"], ["got", "Nailed i
         <Fragment>
           <ul class="checklist">{c.repo.map((r, j) => <li><label class="check"><input type="checkbox" data-check={`repo:${j}`} autocomplete="off" /><span class="box"><Icon name="check" /></span><span class="check-text" set:html={splitTerm(r)} /></label></li>)}</ul>
           <p class="repo-status small muted" data-repo-status><span data-repo-text role="status" aria-live="polite"></span> <button class="linkbtn" type="button" data-action="repo-check" hidden>Check again</button></p>
+          {c.repo.some((r) => r.includes("REVIEWER.md")) && <CodeCard text={course.reviewerMd} lang="markdown" label="REVIEWER.md" />}
           <p class="small muted">Then commit and push:</p>
           <CodeCard text={c.commit} lang="bash" />
         </Fragment>

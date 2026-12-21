@@ -25,8 +25,8 @@ const rules = [
   "For retrieval and review chunks, the reviewer quizzes you from memory rather than marking your notes.",
   "For projects and milestones, it does a code review plus a viva-style check of your design decisions."
 ];
-const branchFlow = "git checkout -b chunk-2.2\n# do the chunk, add its files\ngit add notes/2.2-faded.md exercises/2.2-faded retrieval/2.2.md\ngit commit -m \"2.2 faded example\"\ngit push -u origin chunk-2.2\ngh pr create --fill   # optional: review through a pull request\n# after a pass verdict\ngit checkout main && git merge chunk-2.2 && git push";
-const repoLayout = "agents-learning/\n  README.md       learning log, one row per chunk\n  notes/          one file per chunk\n  exercises/      small code, one folder per chunk\n  retrieval/      self-check answers written from memory\n  reflections/    explain-it-back write-ups and milestone reviews\n  reviews/        spaced review answers and revisit.md";
+const branchFlow = "git checkout -b chunk-2.2\n# do the chunk, add its files\ngit add exercises/2.2-faded notes/2.2-faded.md retrieval/2.2.md README.md\ngit commit -m \"2.2 faded example\"\ngit push -u origin chunk-2.2\ngh pr create --fill   # optional: review through a pull request\n# after a pass verdict\ngit checkout main && git merge chunk-2.2 && git push";
+const repoLayout = "agents-learning/\n  README.md       learning log, one row per chunk\n  REVIEWER.md     standing instructions for your reviewer agent\n  notes/          one file per chunk\n  exercises/      small code, one folder per chunk\n  retrieval/      self-check answers written from memory\n  reflections/    explain-it-back write-ups and milestone reviews\n  reviews/        spaced review answers and revisit.md";
 ---
 <section class="page-head" id="overview"><p class="eyebrow"><Icon name="compass" />Guide</p><h1>{course.title}</h1><p class="lead">{course.meta}</p></section>
 <nav class="toc" aria-label="On this page"><p class="eyebrow">On this page</p><ol>{GUIDE_TOC.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}</ol></nav>
