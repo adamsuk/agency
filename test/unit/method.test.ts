@@ -8,11 +8,13 @@ describe("repoPath", () => {
     expect(repoPath("In agents-learning: retrieval/3.1.md")).toBe("retrieval/3.1.md");
     expect(repoPath("reflections/4.5-memo.md.")).toBe("reflections/4.5-memo.md");
     expect(repoPath("reviews/1.3-day7.md, answered cold")).toBe("reviews/1.3-day7.md");
+    expect(repoPath("REVIEWER.md: the reviewer instructions")).toBe("REVIEWER.md");
   });
   it("skips shared files and anything outside agents-learning's folders", () => {
     expect(repoPath("reviews/revisit.md: updated.")).toBeNull();
     expect(repoPath("README.md: add a row for 2.1")).toBeNull();
     expect(repoPath("REVIEWER.md with the reviewer instructions")).toBeNull();
+    expect(repoPath("Read REVIEWER.md: then start")).toBeNull();
     expect(repoPath("Capstone repo or branch: the change.")).toBeNull();
     expect(repoPath("Create the repo and folders above.")).toBeNull();
     expect(repoPath("See notes/2.1.md later")).toBeNull();

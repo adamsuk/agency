@@ -10,6 +10,8 @@ export default getViteConfig({
   test: {
     include: ["test/{unit,components,content}/**/*.test.{js,ts}"],
     environment: "node",
-    globalSetup: ["test/helpers/sync-content.ts"]
+    globalSetup: ["test/helpers/sync-content.ts"],
+    // Undo vi.stubGlobal (the jsdom window in test/helpers/client.ts) after every test.
+    unstubGlobals: true
   }
 });

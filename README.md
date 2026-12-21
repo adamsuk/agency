@@ -96,7 +96,7 @@ Run `npm run build` after editing to check your changes. The build stops with a 
 - a chunk's `id` does not match its file name, or its `mod` is not a module in `course.json`
 - a stage gate comes after a chunk that does not exist, or a module has no chunks
 
-Then run `npm run test:unit`. The content tests catch what the schema can not: a review prompt or definition of done asking for a file no chunk has told the learner to create, a review prompt that no longer matches its chunk's Build and done lists, a prerequisite naming a later chunk, a chunk missing from the 12 week plan, a commit command that leaves out a file, a code block that does not parse, and so on. The failing test names the chunk and the problem.
+Then run `npm run test:unit`. The content tests catch what the schema cannot: a review prompt or definition of done asking for a file no chunk has told the learner to create, a review prompt that no longer matches its chunk's Build and done lists, a prerequisite naming a later chunk, a chunk missing from the 12 week plan, a commit command that leaves out a file, a code block that does not parse, and so on. The failing test names the chunk and the problem.
 
 To add a new field to chunks, add it to the schema in `src/content.config.ts` first.
 
@@ -133,7 +133,7 @@ There are two kinds, and CI runs both on every pull request.
 
 - `test/unit/` covers the libraries: dates and durations, saved progress (repairing bad data, migration, step status, streaks, review card intervals and interleaving, the 12 week plan), reading chunk ids and prerequisites out of course text, the learning repo check (with GitHub faked) and the course cross-checks in `src/lib/course.ts`.
 - `test/components/` renders the chunk page for every chunk, the home page, the guide, the page frame, code cards and icons with Astro's Container API, and checks what a learner sees: every step, question, Build and done item, the full reviewer prompt, links that go somewhere, labelled fields and no missing values or unknown icons.
-- `test/content/` checks the course itself, beyond the schema. Every file a review prompt or definition of done asks for must be created by that chunk or an earlier one (this is what caught REVIEWER.md, which every review asks for but no chunk set up). It also checks that review prompts match their chunk, prerequisites and the 12 week plan name real, earlier chunks, every module ends with a stage gate, commit commands add every file, code blocks parse, links are https, times can be read and the writing follows the house style.
+- `test/content/` checks the course itself, beyond the schema. Every file a review prompt, definition of done, stage gate or commit command asks for must be created by a Build item or code block in that chunk or an earlier one (this is what caught REVIEWER.md, which every review asks for but no chunk set up). Commands in code blocks, such as `uv`, must be named under Before you start by then. It also checks that review prompts match their chunk, prerequisites and the 12 week plan name real, earlier chunks, every module ends with a stage gate, commit commands add every file, code blocks parse, links are https, times can be read and the writing follows the house style.
 
 Both read the content through Astro's content collections, so a test sees exactly what the build does. A setup step (`test/helpers/sync-content.ts`) syncs the collections first, so the tests never read stale content.
 

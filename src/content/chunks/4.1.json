@@ -3,7 +3,7 @@
   "mod": "m4",
   "title": "Milestone 1 setup and email pipelines",
   "objective": "Set up Stanford Assignment 1 in its own repo and build the single-call email prioritiser and daily digest.",
-  "prereq": "Modules 2 and 3.",
+  "prereq": "Modules 2 and 3, plus an OpenRouter API key.",
   "time": "90 minutes",
   "approach": "Project-based learning",
   "why": "A real assignment with tests gives a meaningful goal and honest feedback on whether your pipelines work.",

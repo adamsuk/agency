@@ -3,7 +3,7 @@
   "mod": "m3",
   "title": "MCP: build a small server",
   "objective": "Explain the Model Context Protocol and build a small MCP server with one tool.",
-  "prereq": "Chunk 3.3.",
+  "prereq": "Chunk 3.3, plus uv installed and an MCP client such as Claude Code.",
   "time": "75 to 90 minutes",
   "approach": "Project-based learning",
   "why": "MCP is best learned by building something you'll use, and connecting it to a real client gives immediate feedback.",

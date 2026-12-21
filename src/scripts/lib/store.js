@@ -190,14 +190,16 @@ function canSpread(pool, prev) {
   pool.forEach(function (x) { count[x.chunk.id] = (count[x.chunk.id] || 0) + 1; });
   return Object.keys(count).every(function (id) { return count[id] <= (id === prev ? Math.floor(n / 2) : Math.ceil(n / 2)); });
 }
-/** Shuffles, never putting two cards from the same chunk back to back where some order avoids it. */
+/** Shuffles, never putting two cards from the same chunk back to back where some order avoids
+    it. Where none does, the chunk with most cards left goes first, so as few as possible touch. */
 export function interleave(list) {
   var pool = shuffle(list.slice()), out = [];
   while (pool.length) {
-    var prev = out.length ? out[out.length - 1].chunk.id : null, pick = -1, fallback = -1;
+    var prev = out.length ? out[out.length - 1].chunk.id : null, pick = -1, fallback = -1, count = {};
+    pool.forEach(function (x) { count[x.chunk.id] = (count[x.chunk.id] || 0) + 1; });
     for (var i = 0; i < pool.length && pick === -1; i++) {
       if (pool[i].chunk.id === prev) continue;
-      if (fallback === -1) fallback = i;
+      if (fallback === -1 || count[pool[i].chunk.id] > count[pool[fallback].chunk.id]) fallback = i;
       if (canSpread(pool.slice(0, i).concat(pool.slice(i + 1)), pool[i].chunk.id)) pick = i;
     }
     out.push(pool.splice(pick !== -1 ? pick : fallback !== -1 ? fallback : 0, 1)[0]);

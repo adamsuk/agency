@@ -64,23 +64,39 @@ describe("times", () => {
 });
 
 describe("files the learner is asked for", () => {
-  // A path to a file or a folder in a repo: notes/2.2-faded.md, exercises/2.2-faded/, REVIEWER.md.
-  const PATH = /(?<![\w/.-])((?:[\w.-]+\/)*[\w.-]*\w\.(?:md|py|json|jsonl|txt|ya?ml|toml|csv)|(?:notes|retrieval|exercises|reviews|reflections)\/[\w./-]*)/g;
-  const paths = (text: string) => [...text.matchAll(PATH)].map((m) => m[1]);
-  const introduced = new Map<string, string>();
-  const rows = chunks.map((c) => {
-    for (const t of [...c.repo, ...c.explain, ...(c.code ?? []).map((k) => k.text), c.example ?? "", c.commit]) for (const p of paths(t)) if (!introduced.has(p)) introduced.set(p, c.id);
-    const known = new Set(introduced.keys());
-    const asked = [...new Set([...paths(c.reviewPrompt), ...c.done.flatMap(paths)])];
-    return [c.id, asked.filter((p) => !known.has(p) && !(p.endsWith("/") && [...known].some((k) => k.startsWith(p))))] as const;
+  // A path to a file or folder in a repo: notes/2.2-faded.md, exercises/2.2-faded/, REVIEWER.md, .env.
+  const PATH = /(?<![\w/.-])((?:[\w.-]+\/)*(?:[\w.-]*\w\.(?:md|py|json|jsonl|txt|ya?ml|toml|csv|sh|js|ts|ipynb)|\.env|Dockerfile|Makefile)|(?:notes|retrieval|exercises|reviews|reflections)\/[\w./-]*)/g;
+  // A folder at the end of a sentence, "reviews/.", is the folder.
+  const paths = (text: string) => [...text.matchAll(PATH)].map((m) => m[1].replace(/\/\.$/, "/"));
+  /** Only a Build item or a code block creates a file. Prose that mentions one does not. */
+  const creates = (c: (typeof chunks)[number]) => [...c.repo, ...(c.code ?? []).map((k) => k.text)].flatMap(paths);
+  const introducedBy = new Map<string, string>();
+  const knownAfter = new Map<string, Set<string>>();
+  for (const c of chunks) {
+    for (const p of creates(c)) if (!introducedBy.has(p)) introducedBy.set(p, c.id);
+    knownAfter.set(c.id, new Set(introducedBy.keys()));
+  }
+  const missing = (texts: string[], id: string) => {
+    const known = knownAfter.get(id)!;
+    return [...new Set(texts.flatMap(paths))].filter((p) => !known.has(p) && !(p.endsWith("/") && [...known].some((k) => k.startsWith(p))));
+  };
+
+  it.each(chunks.map((c) => [c.id, c]))("%s only asks for files this chunk or an earlier one has you create", (_, c) => {
+    expect(missing([c.reviewPrompt, ...c.done], c.id)).toEqual([]);
   });
-  it.each(rows)("%s only asks for files this chunk or an earlier one tells you to create", (_, missing) => {
-    expect(missing).toEqual([]);
+  it.each(chunks.map((c) => [c.id, c]))("%s only commits files this chunk or an earlier one has you create", (_, c) => {
+    const added = c.commit.split("\n").filter((l) => /^\s*git add /.test(l)).flatMap((l) => l.trim().split(/\s+/).slice(2)).filter((w) => w !== "." && w !== "-A");
+    const known = knownAfter.get(c.id)!;
+    for (const a of added) expect([...known].some((k) => k === a || k.startsWith(a.replace(/\/?$/, "/"))), a).toBe(true);
   });
-  it("REVIEWER.md, which every review prompt follows, is created in the first chunk", () => {
+  it.each(course.gates.map((g) => [g.id, g]))("stage gate %s only asks for files created by the time it runs", (_, g) => {
+    expect(missing([g.heading, g.prompt], g.after)).toEqual([]);
+  });
+  it("REVIEWER.md, which every review prompt follows, is a Build item and a done item of the first chunk", () => {
     expect(chunks.every((c) => c.reviewPrompt.includes("follow REVIEWER.md"))).toBe(true);
-    expect(introduced.get("REVIEWER.md")).toBe(order[0]);
+    expect(chunks[0].repo.some((r) => r.startsWith("REVIEWER.md"))).toBe(true);
     expect(chunks[0].done.some((d) => d.includes("REVIEWER.md"))).toBe(true);
+    expect(introducedBy.get("REVIEWER.md")).toBe(order[0]);
   });
   it("gives every chunk's own files a unique path, so a found file ticks one item only", () => {
     const owner = new Map<string, string>();
@@ -95,6 +111,25 @@ describe("files the learner is asked for", () => {
     if (/git add (\.|-A)(\s|$)/.test(adds)) return;
     const added = adds.split(/\s+/).filter((w) => w && !["git", "add"].includes(w));
     for (const p of c.repo.map(repoPath)) if (p) expect(added.some((a) => p === a || p.startsWith(a.replace(/\/?$/, "/")) || a === p.replace(/\/$/, "")), p).toBe(true);
+  });
+});
+
+describe("tools the learner needs", () => {
+  // Commands any shell has, and the tools each chunk may assume once they are named.
+  const SHELL = new Set(["cd", "mkdir", "touch", "cp", "mv", "ls", "cat", "echo", "rm", "export", "source", "git"]);
+  const TOOLS: Record<string, RegExp> = { gh: /GitHub CLI|\bgh\b/, uv: /\buv\b/, claude: /Claude Code/, python: /\bPython\b/, python3: /\bPython\b/, pytest: /\bpytest\b/ };
+  /** What the learner has been told to have by this chunk: every "Before you start" so far. */
+  const told = (id: string) => chunks.slice(0, pos(id) + 1).map((c) => c.prereq).join(" ");
+  const commands = (t: string) => t.split("\n").map((l) => l.replace(/#.*$/, "").trim()).filter(Boolean)
+    .flatMap((l) => l.split(/&&|\|\||;|\|/)).map((p) => p.trim().split(/\s+/).find((w) => !/^\w+=/.test(w))).filter((w): w is string => !!w);
+  it.each(chunks.map((c) => [c.id, c]))("%s only runs commands the learner has been told to have", (_, c) => {
+    const shell = [...(c.code ?? []).filter((k) => k.lang === "bash").map((k) => k.text), c.commit];
+    for (const cmd of shell.flatMap(commands)) {
+      if (SHELL.has(cmd)) continue;
+      expect(TOOLS[cmd], `${cmd} is not a known tool: add it to TOOLS with how it is named`).toBeDefined();
+      expect(told(c.id), `${cmd} is used before a chunk says to install it`).toMatch(TOOLS[cmd]);
+    }
+    if ((c.code ?? []).some((k) => k.lang === "python")) expect(told(c.id), "Python code before Python is asked for").toMatch(TOOLS.python);
   });
 });
 
@@ -116,7 +151,9 @@ describe("review prompts", () => {
 
 describe("links between chunks", () => {
   it.each(chunks.map((c) => [c.id, c]))("%s's prerequisites name only earlier chunks, modules and milestones", (_, c) => {
-    for (const id of c.prereq.match(/\b\d+\.\d+\b/g) ?? []) {
+    expect(c.prereq, "list modules as \"Modules 2 and 3\" or \"Modules 4 to 7\", which the site can read").not.toMatch(/Modules \d+,/);
+    // Chunk ids, not version numbers such as Python 3.11.
+    for (const id of c.prereq.match(/(?<!Python )\b\d+\.\d+\b/g) ?? []) {
       expect(pos(id), `${id} does not exist`).toBeGreaterThanOrEqual(0);
       expect(pos(id), `${id} comes later`).toBeLessThan(pos(c.id));
     }
@@ -167,9 +204,8 @@ describe("stage gates and milestones", () => {
       expect(course.gates.some((g) => g.after === ms.chunk && g.id === `m${ms.n}gate`), ms.id).toBe(true);
     }
   });
-  it("places gates in course order", () => {
-    const at = course.gates.map((g) => pos(g.after));
-    for (const p of at) expect(p).toBeGreaterThanOrEqual(0);
+  it("places every gate after a chunk that exists", () => {
+    for (const g of course.gates) expect(pos(g.after), g.id).toBeGreaterThanOrEqual(0);
   });
 });
 

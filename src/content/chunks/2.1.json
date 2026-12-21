@@ -3,7 +3,7 @@
   "mod": "m2",
   "title": "Worked example: a minimal agent loop",
   "objective": "Read and run a complete, minimal agent loop and explain every line.",
-  "prereq": "Module 1.",
+  "prereq": "Module 1, and Python 3.11 or newer installed.",
   "time": "60 to 75 minutes",
   "approach": "Worked example",
   "why": "For a new technical pattern, studying a full solution first lowers cognitive load before you write your own (Paas and van Merriënboer, 2020).",

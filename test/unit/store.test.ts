@@ -188,6 +188,26 @@ describe("review cards", () => {
     expect(store.state.activity["2026-12-21"]).toBe(1);
     store.gradeCard("nope", "got");
   });
+  /** Runs fn with Math.random replaced by a seeded generator, so a failing order can be replayed. */
+  function seeded(seed: number, fn: () => void) {
+    let x = seed;
+    const spy = vi.spyOn(Math, "random").mockImplementation(() => ((x = (x * 1103515245 + 12345) % 2147483648) / 2147483648));
+    try { fn(); } finally { spy.mockRestore(); }
+  }
+  const touching = (out: { chunk: { id: string } }[]) => out.filter((x, i) => i && x.chunk.id === out[i - 1].chunk.id).length;
+  const cards = (ids: string[]) => ids.map((id, i) => ({ key: id + ":" + i, chunk: { id } }));
+  it("leave as few cards from one chunk together as possible, whatever the shuffle", () => {
+    const lists = [["a", "a", "a", "b"], ["a", "a", "a", "a", "b", "c"], ["a", "a", "b", "b", "c"], ["a", "b", "c"], ["a", "a", "a", "a", "a", "b", "b"]];
+    for (const ids of lists) {
+      const max = Math.max(...["a", "b", "c"].map((id) => ids.filter((x) => x === id).length));
+      const least = Math.max(0, max - (ids.length - max) - 1);
+      for (let seed = 1; seed <= 200; seed++) seeded(seed, () => {
+        const out = store.interleave(cards(ids));
+        expect(out.map((x) => x.key).sort()).toEqual(cards(ids).map((x) => x.key).sort());
+        expect(touching(out), `${ids.join("")} with seed ${seed}`).toBe(least);
+      });
+    }
+  });
   it("are interleaved even when one chunk has half the cards", () => {
     const list = ["1.1", "1.1", "1.1", "2.1", "3.1"].map((id, i) => ({ key: id + ":" + i, chunk: { id } }));
     for (let run = 0; run < 50; run++) expect(store.interleave(list).map((x) => x.chunk.id).filter((_, i) => i % 2 === 0)).toEqual(["1.1", "1.1", "1.1"]);
@@ -213,6 +233,7 @@ describe("the 12 week plan", () => {
   });
   it("puts the learner in week 1 on their first day, with nothing behind", () => {
     store.state.startDate = "2026-12-21";
+    expect(store.weekInfo()!.ids).toEqual(["0.1", "1.1", "1.2", "1.3"]);
     expect(store.weekInfo()).toMatchObject({ n: 1, idx: 1, total: index.weeks.length, behind: [], before: false, after: false });
   });
   it("lists chunks from earlier weeks that are not done yet", () => {

@@ -18,6 +18,11 @@ describe("guide", () => {
     const top = (layout: string) => layout.split("\n").slice(1).filter((l) => /^ {2}\S/.test(l)).map((l) => l.trim().split(/\s+/)[0]);
     expect(top(card("Repo layout")!.querySelector("pre")!.textContent!)).toEqual(top(setup));
   });
+  it("shows the same files in its branch example as chunk 2.2 commits", () => {
+    const adds = (t: string) => t.split("\n").filter((l) => l.startsWith("git add ")).flatMap((l) => l.split(/\s+/).slice(2)).sort();
+    const flow = [...doc.querySelectorAll("#reviewer figure.code pre")].map((p) => p.textContent!).find((t) => t.includes("git checkout -b chunk-2.2"))!;
+    expect(adds(flow)).toEqual(adds(chunks.find((c) => c.id === "2.2")!.commit));
+  });
   it("lists every resource and states the right count", () => {
     expect(doc.querySelectorAll("#post-resources a")).toHaveLength(course.postResources.length);
     expect(doc.getElementById("post-resources")!.textContent).toContain(`All ${course.postResources.length} links`);

@@ -21,7 +21,8 @@ describe("home page", () => {
     const total = chunks.reduce((s, c) => s + parseMins(c.time), 0);
     expect(facts).toContain(`${course.modules.length} modules`);
     expect(facts).toContain(`${chunks.length} chunks`);
-    expect(facts.some((f) => f.startsWith(fmtMins(total).split(" ")[0]))).toBe(true);
+    expect(facts).toContain(`${Math.floor(Math.round(total) / 60)}h of focused work`);
+    expect(fmtMins(total)).toMatch(new RegExp(`^${Math.floor(Math.round(total) / 60)}h`));
     expect(facts).toContain(`${MILESTONES.length} milestones`);
   });
   it("lists the path: every module, then every chunk in order", () => {
