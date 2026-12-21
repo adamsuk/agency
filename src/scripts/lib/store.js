@@ -182,15 +182,25 @@ function shuffle(a) {
   for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
   return a;
 }
-/** Shuffles, avoiding two cards from the same chunk back to back where possible. */
+/** True if the cards left can still be laid out with no two from one chunk together, given
+    the chunk of the card just placed: no chunk may hold more than half of them, rounded up,
+    and the one just placed no more than half, rounded down. */
+function canSpread(pool, prev) {
+  var n = pool.length, count = {};
+  pool.forEach(function (x) { count[x.chunk.id] = (count[x.chunk.id] || 0) + 1; });
+  return Object.keys(count).every(function (id) { return count[id] <= (id === prev ? Math.floor(n / 2) : Math.ceil(n / 2)); });
+}
+/** Shuffles, never putting two cards from the same chunk back to back where some order avoids it. */
 export function interleave(list) {
   var pool = shuffle(list.slice()), out = [];
   while (pool.length) {
-    var prev = out.length ? out[out.length - 1].chunk.id : null;
-    var i = 0;
-    while (i < pool.length && pool[i].chunk.id === prev) i++;
-    if (i === pool.length) i = 0;
-    out.push(pool.splice(i, 1)[0]);
+    var prev = out.length ? out[out.length - 1].chunk.id : null, pick = -1, fallback = -1;
+    for (var i = 0; i < pool.length && pick === -1; i++) {
+      if (pool[i].chunk.id === prev) continue;
+      if (fallback === -1) fallback = i;
+      if (canSpread(pool.slice(0, i).concat(pool.slice(i + 1)), pool[i].chunk.id)) pick = i;
+    }
+    out.push(pool.splice(pick !== -1 ? pick : fallback !== -1 ? fallback : 0, 1)[0]);
   }
   return out;
 }

@@ -8,7 +8,9 @@ export type Chunk = CollectionEntry<"chunks">["data"];
 
 let cached: Promise<{ course: Course; chunks: Chunk[] }> | undefined;
 
-function check(course: Course, entries: CollectionEntry<"chunks">[]): Chunk[] {
+/** Checks that the course and its chunk files fit together, and returns the chunks in
+    chunkOrder. Throws with every problem listed. Exported for the unit tests. */
+export function checkCourse(course: Course, entries: Pick<CollectionEntry<"chunks">, "id" | "data">[]): Chunk[] {
   const problems: string[] = [];
   const byId = new Map(entries.map((e) => [e.id, e.data]));
   const modules = new Set(course.modules.map((m) => m.id));
@@ -36,7 +38,7 @@ async function load() {
   const entry = await getEntry("course", "course");
   if (!entry) throw new Error("src/content/course.json did not load");
   const { id: _id, ...course } = entry.data;
-  const chunks = check(course, await getCollection("chunks"));
+  const chunks = checkCourse(course, await getCollection("chunks"));
   return { course, chunks };
 }
 

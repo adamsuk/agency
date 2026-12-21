@@ -48,13 +48,17 @@ export function idsInText(text) {
   out = out.filter(function (id) { if (seen[id]) return false; seen[id] = 1; return true; });
   return out.sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); });
 }
-export function weekChunks(w) { return idsInText(w[1]); }
+/** A week's chunks: those in its Chunks column and any review chunk named in its Review
+    column, such as "1.3 the next day", so every chunk belongs to a week. */
+export function weekChunks(w) { return idsInText(w[1] + " " + w[2]); }
 export function prereqIds(c) {
   var t = String(c.prereq || ""), ids = idsInText(t);
-  t.replace(/Modules? (\d+)(?: and (\d+))?/g, function (m, a, b) {
-    [a, b].forEach(function (n) {
-      if (n === undefined) return;
-      var mod = course.modules[Number(n)];
+  // "Module 1", "Modules 2 and 3" or "Modules 4 to 7".
+  t.replace(/Modules? (\d+)(?: (and|to) (\d+))?/g, function (m, a, how, b) {
+    var from = Number(a), to = b === undefined ? from : Number(b), nums = how === "to" ? [] : [from, to];
+    if (how === "to") for (var n = from; n <= to; n++) nums.push(n);
+    nums.forEach(function (n) {
+      var mod = course.modules[n];
       if (mod) chunksIn(mod.id).forEach(function (x) { ids.push(x.id); });
     });
     return m;

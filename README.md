@@ -71,7 +71,11 @@ src/
   content.config.ts   the schema every chunk and course.json must match
   lib/course.ts       loads the course, checks the files fit together and builds the course index
 public/favicon.svg    copied to the site as it is
-test/e2e.cjs          browser tests, run against the build with npm test
+test/unit/            unit tests for the libraries in src/lib and src/scripts/lib
+test/components/      component tests: each page part rendered with Astro's Container API
+test/content/         checks across the whole course content
+test/e2e.cjs          browser tests, run against the build
+vitest.config.ts      settings for the unit, component and content tests
 astro.config.mjs      Astro settings, including the base path for GitHub Pages
 .github/workflows/pages.yml   builds, checks and tests the site, uploads a preview, and deploys to Pages from main
 CHANGELOG.md
@@ -91,6 +95,8 @@ Run `npm run build` after editing to check your changes. The build stops with a 
 - `chunkOrder` lists a chunk that has no file, or a chunk file is not in `chunkOrder`
 - a chunk's `id` does not match its file name, or its `mod` is not a module in `course.json`
 - a stage gate comes after a chunk that does not exist, or a module has no chunks
+
+Then run `npm run test:unit`. The content tests catch what the schema can not: a review prompt or definition of done asking for a file no chunk has told the learner to create, a review prompt that no longer matches its chunk's Build and done lists, a prerequisite naming a later chunk, a chunk missing from the 12 week plan, a commit command that leaves out a file, a code block that does not parse, and so on. The failing test names the chunk and the problem.
 
 To add a new field to chunks, add it to the schema in `src/content.config.ts` first.
 
@@ -121,7 +127,19 @@ You can also download the built site from a pull request's checks:
 
 ## Tests
 
-`test/e2e.cjs` drives the built site in Chromium: the home page and path, chunk steps and completion, recall nudges and grading, the review queue, progress, the guide, search, themes, old links, migration from the old progress format and the phone layout. It serves `dist/` itself. To run it locally:
+There are two kinds, and CI runs both on every pull request.
+
+**Unit, component and content tests** (`npm run test:unit`, with [Vitest](https://vitest.dev/)) need no build or browser and take a few seconds:
+
+- `test/unit/` covers the libraries: dates and durations, saved progress (repairing bad data, migration, step status, streaks, review card intervals and interleaving, the 12 week plan), reading chunk ids and prerequisites out of course text, the learning repo check (with GitHub faked) and the course cross-checks in `src/lib/course.ts`.
+- `test/components/` renders the chunk page for every chunk, the home page, the guide, the page frame, code cards and icons with Astro's Container API, and checks what a learner sees: every step, question, Build and done item, the full reviewer prompt, links that go somewhere, labelled fields and no missing values or unknown icons.
+- `test/content/` checks the course itself, beyond the schema. Every file a review prompt or definition of done asks for must be created by that chunk or an earlier one (this is what caught REVIEWER.md, which every review asks for but no chunk set up). It also checks that review prompts match their chunk, prerequisites and the 12 week plan name real, earlier chunks, every module ends with a stage gate, commit commands add every file, code blocks parse, links are https, times can be read and the writing follows the house style.
+
+Both read the content through Astro's content collections, so a test sees exactly what the build does. A setup step (`test/helpers/sync-content.ts`) syncs the collections first, so the tests never read stale content.
+
+**Browser tests** (`npm run test:e2e`): `test/e2e.cjs` drives the built site in Chromium: the home page and path, chunk steps and completion, recall nudges and grading, the review queue, progress, the guide, search, themes, old links, migration from the old progress format and the phone layout. It serves `dist/` itself.
+
+To run everything locally:
 
 ```sh
 npm install
@@ -130,13 +148,13 @@ npm run build
 npm test
 ```
 
-To test a build made for a base path, give the tests the same path, for example `BASE_PATH=/agency npm run build && BASE_PATH=/agency npm test`.
+`npm run test:watch` reruns the unit, component and content tests as you edit. To test a build made for a base path, give the tests the same path, for example `BASE_PATH=/agency npm run build && BASE_PATH=/agency npm test`.
 
 ## Checks and deployment
 
 `.github/workflows/pages.yml` has two jobs:
 
-- **Validate site** runs on every pull request and push. It checks there are no em or en dashes, then builds the site for `/agency/`. The build checks all content against the schema, as described in [Editing the content](#editing-the-content). It then runs the browser tests in `test/e2e.cjs` against that build with Playwright and Chromium, and uploads it as the `site-preview` artifact.
+- **Validate site** runs on every pull request and push. It checks there are no em or en dashes and runs the unit, component and content tests, then builds the site for `/agency/`. The build checks all content against the schema, as described in [Editing the content](#editing-the-content). It then runs the browser tests in `test/e2e.cjs` against that build with Playwright and Chromium, and uploads it as the `site-preview` artifact.
 - **Deploy to GitHub Pages** runs on every push to `main`, or when started by hand. It deploys the exact build that was tested, from the `site-preview` artifact. It is skipped if the repo is ever made private again, so runs stay green.
 
 The workflow sets `BASE_PATH` to `/<repo name>`, which is right for a project site at https://adamsuk.github.io/agency/. If the site moves to a custom domain or a user site at the root, set `BASE_PATH` to `/` in the workflow.

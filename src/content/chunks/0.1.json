@@ -10,16 +10,17 @@
   "explain": [
     "You'll keep one repo, agents-learning, for notes and small exercises. The three milestone projects get their own repos later, and your learning log links to them.",
     "The README is your learning log: one row per chunk with the date, what you committed and how the self-check went. The notes folder gets one file per chunk. Retrieval answers go in their own folder so reviews are easy to find. Reflections hold the longer explain-it-back pieces.",
-    "Commit at the end of every chunk, even if the work is rough. The commit dates are what make the spaced reviews easy to schedule: look back at what you committed 1, 7 and 21 days ago."
+    "Commit at the end of every chunk, even if the work is rough. The commit dates are what make the spaced reviews easy to schedule: look back at what you committed 1, 7 and 21 days ago.",
+    "Add REVIEWER.md too. It holds the standing instructions for your reviewer agent: it questions your work and never does it for you. Every chunk's Review step tells the agent to follow it, so it has to be there from the start. The full text is in the Build step below. Some tools read AGENTS.md instead, so copy the same text there or point your tool at REVIEWER.md. The guide shows the review flow: each chunk on its own branch, reviewed before you merge."
   ],
   "code": [
     {
       "lang": "bash",
-      "text": "gh repo create agents-learning --public --clone\ncd agents-learning\nmkdir -p notes exercises retrieval reflections reviews\ntouch notes/.gitkeep exercises/.gitkeep retrieval/.gitkeep reflections/.gitkeep reviews/.gitkeep"
+      "text": "gh repo create agents-learning --public --clone\ncd agents-learning\nmkdir -p notes exercises retrieval reflections reviews\ntouch notes/.gitkeep exercises/.gitkeep retrieval/.gitkeep reflections/.gitkeep reviews/revisit.md"
     },
     {
       "lang": "text",
-      "text": "agents-learning/\n  README.md                 learning log, one row per chunk\n  notes/                    one file per chunk, e.g. notes/1.1-foundations.md\n  exercises/                small code, one folder per chunk\n  retrieval/                answers to self-check questions, written from memory\n  reflections/              explain-it-back write-ups and design memos\n  reviews/                  spaced review answers (1, 7 and 21 days)"
+      "text": "agents-learning/\n  README.md                 learning log, one row per chunk\n  REVIEWER.md               standing instructions for your reviewer agent\n  notes/                    one file per chunk, e.g. notes/1.1-foundations.md\n  exercises/                small code, one folder per chunk\n  retrieval/                answers to self-check questions, written from memory\n  reflections/              explain-it-back write-ups and design memos\n  reviews/                  spaced review answers (1, 7 and 21 days)\n    revisit.md              questions to retry first, added as you go"
     },
     {
       "lang": "markdown",
@@ -29,12 +30,14 @@
   "repo": [
     "Create the repo and folders above.",
     "Add README.md with the learning log table.",
-    "Add a row for chunk 0.1."
+    "Add a row for chunk 0.1.",
+    "Add REVIEWER.md with the reviewer instructions below."
   ],
   "commit": "git add .\ngit commit -m \"0.1 set up learning repo\"\ngit push -u origin main",
   "done": [
     "The public repo agents-learning exists on your GitHub and is linked on the progress page.",
-    "The folder structure and learning log are committed and pushed."
+    "The folder structure and learning log are committed and pushed.",
+    "REVIEWER.md is committed at the root of agents-learning."
   ],
   "quiz": [
     {
@@ -48,5 +51,5 @@
       "href": "https://cli.github.com/manual/gh_repo_create"
     }
   ],
-  "reviewPrompt": "Review my work for chunk 0.1, Set up your learning repo.\nLearning objective: Create a public GitHub repo that holds your notes, exercise code, retrieval answers and reflections for the whole plan.\nLearning approach: Accountability and a visible record.\n\nFiles and repos for this chunk:\n- Create the repo and folders above.\n- Add README.md with the learning log table.\n- Add a row for chunk 0.1.\n\nDefinition of done:\n- The public repo agents-learning exists on your GitHub and is linked on the progress page.\n- The folder structure and learning log are committed and pushed.\n\nReview focus:\n- Check the repo structure, the README.md learning log and REVIEWER.md exist and are pushed.\n- Ask me how I plan to use the log and the review branches.\n\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGrade each definition-of-done item as pass, needs work or fail, with a reason, then give an overall verdict and suggest additions to reviews/revisit.md."
+  "reviewPrompt": "Review my work for chunk 0.1, Set up your learning repo.\nLearning objective: Create a public GitHub repo that holds your notes, exercise code, retrieval answers and reflections for the whole plan.\nLearning approach: Accountability and a visible record.\n\nFiles and repos for this chunk:\n- Create the repo and folders above.\n- Add README.md with the learning log table.\n- Add a row for chunk 0.1.\n- Add REVIEWER.md with the reviewer instructions below.\n\nDefinition of done:\n- The public repo agents-learning exists on your GitHub and is linked on the progress page.\n- The folder structure and learning log are committed and pushed.\n- REVIEWER.md is committed at the root of agents-learning.\n\nReview focus:\n- Check the repo structure, the README.md learning log and REVIEWER.md exist and are pushed.\n- Ask me how I plan to use the log and the review branches.\n\nRules: follow REVIEWER.md. Do not write or fix my answers or code. Ask me to explain in my own words before you reveal anything. Ask Socratic follow-up questions and flag misconceptions.\nGrade each definition-of-done item as pass, needs work or fail, with a reason, then give an overall verdict and suggest additions to reviews/revisit.md."
 }
